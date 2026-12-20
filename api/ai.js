@@ -62,6 +62,9 @@ const PROMPTS = {
   label: b => `Read this nutrition facts label${b.code ? ' (product barcode ' + String(b.code).replace(/\D/g, '') + ')' : ''}. Return ONLY JSON: {"name":"product name if visible, else a short description in ${langName(b.lang)}","brand":"","serving_g":0,"package_g":0,"per100":{"kcal":0,"protein":0,"carbs":0,"fat":0}}. Give values per 100 g or 100 ml; if only per serving is shown, convert using the serving size. Use 0 for unknown sizes. If this is not a nutrition label, return {"error":"not_label"}.`,
   food: b => `A user is searching a calorie tracker for: "${String(b.query || '').slice(0, 120)}". It may be misspelled, Arabic or a regional dish. Return ONLY JSON: {"options":[{"name":"clean dish name in ${langName(b.lang)}","serving_name":"typical serving in ${langName(b.lang)}, e.g. 1 wrap","serving_g":0,"per100":{"kcal":0,"protein":0,"carbs":0,"fat":0}}]} with 1-3 likely matches, best first, using standard restaurant-style recipes. If a restaurant chain is named (for example AlBaik, Kudu, Herfy, Shawarmer, Mama Noura), use that chain's published menu calories when you know them. Values per 100 g; serving_g is a typical portion in grams.`,
   day: b => `A user describes everything they ate today for a calorie tracker: "${String(b.desc || '').slice(0, 800)}". Split it into separate meals. For each meal, estimate like an expert dietitian (realistic restaurant-style portions; if the user states an amount, use it exactly; recognise regional and Gulf dishes and Saudi chains such as AlBaik, Kudu, Herfy, Shawarmer and Mama Noura, using their published menu calories when you know them). Use "meal" values exactly from: ${b.ramadan ? 'Suhoor, Iftar, Snack' : 'Breakfast, Lunch, Dinner, Snack'}. Write "name", "food" and "portion" in ${langName(b.lang)}. Return ONLY JSON: {"meals":[{"meal":"Breakfast","name":"short meal name","items":[{"food":"","portion":"","kcal":0,"protein":0,"carbs":0,"fat":0}],"kcal":0,"protein":0,"carbs":0,"fat":0,"fiber":0,"sugar":0,"sodium_mg":0}]} Integers only; each meal's totals equal the sum of its items. If there is no food, return {"error":"no_food"}.`,
+  workout: b => `You are an expert strength coach. Build a ${Math.max(2, Math.min(6, +b.days || 3))}-day weekly program for a ${String(b.level || 'intermediate').slice(0, 20)} lifter. Goal: ${String(b.goal || 'muscle').slice(0, 20)}. About ${+b.min || 60} minutes per session. Equipment: ${String(b.equip || 'gym').slice(0, 20)}. Choose exercises ONLY from this list (id|name|muscle), one per line:
+${String(b.ex || '').slice(0, 8000)}
+Return ONLY JSON: {"routines":[{"name":"short day name in ${langName(b.lang)}, e.g. Push A","exercises":[{"id":"an id from the list","sets":3,"reps":"8-12"}]}]} with exactly ${Math.max(2, Math.min(6, +b.days || 3))} routines, 4-7 exercises each, compound lifts first, a sensible split for the number of days, and balanced weekly volume (about 10-20 sets per muscle per week for muscle gain; lower reps like 3-6 on main lifts for strength).`,
   digits: () => 'Read the barcode number (EAN or UPC digits printed under the bars) in this photo. Return ONLY JSON {"code":"digits, or empty if unreadable"}'
 };
 
@@ -97,7 +100,7 @@ module.exports = async (req, res) => {
     const body = think => JSON.stringify({
       contents: [{ role: 'user', parts }],
       generationConfig: Object.assign(
-        { responseMimeType: 'application/json', temperature: 0, seed: 7, maxOutputTokens: b.task === 'day' ? 3000 : 1500 },
+        { responseMimeType: 'application/json', temperature: 0, seed: 7, maxOutputTokens: b.task === 'day' || b.task === 'workout' ? 3000 : 1500 },
         think ? { thinkingConfig: { thinkingLevel: process.env.GEMINI_THINKING || 'minimal' } } : {}
       )
     });

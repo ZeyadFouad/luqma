@@ -26,7 +26,10 @@
 :root{color-scheme:light dark;--bg:light-dark(#f2f1ee,#0e0e10);--card:light-dark(#fff,#1a1a1d);--card2:light-dark(#f7f6f3,#232327);--ink:light-dark(#151515,#f3f3f1);--mut:light-dark(#77746e,#9a9893);--line:light-dark(#e7e5e0,#2c2c31);--acc:#d4214f;--acc2:light-dark(#fde6ec,#3a1520);--pro:#e0457b;--carb:#e8a317;--fat:#3a9d8f;--water:#2f80ed;--ok:#2e9e5b;--r:22px}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
-html,body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.45 Onest,system-ui,sans-serif;overflow-x:clip}
+html,body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.45 Onest,system-ui,sans-serif;overflow-x:clip;overscroll-behavior:none;-webkit-text-size-adjust:100%}
+body.lock{overflow:hidden}
+button,a,input,select,textarea{touch-action:manipulation}
+button{-webkit-user-select:none;user-select:none}
 :lang(ar) body{font-family:Onest,"Aref Ruqaa",serif;font-size:18.5px;line-height:1.6}
 :lang(ar) input,:lang(ar) textarea,:lang(ar) select,:lang(ar) button{font-family:Onest,"Aref Ruqaa",serif}
 h1,h2,h3,p{margin:0}
@@ -39,8 +42,9 @@ svg.i{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2;stroke
 .app{max-width:440px;margin:0 auto;min-height:100dvh;padding:calc(env(safe-area-inset-top) + 14px) 16px 120px;position:relative}
 .card{background:var(--card);border-radius:var(--r);padding:16px}
 .mut{color:var(--mut)}
-.btn{display:flex;align-items:center;justify-content:center;gap:8px;min-height:54px;border-radius:99px;background:var(--ink);color:var(--bg);font-weight:700;font-size:17px;width:100%}
+.btn{display:flex;align-items:center;justify-content:center;gap:8px;min-height:52px;transition:transform .12s;border-radius:99px;background:var(--ink);color:var(--bg);font-weight:700;font-size:17px;width:100%}
 .btn.sec{background:var(--card2);color:var(--ink)}
+.btn:active,.tile:active,.fi:active{transform:scale(.98)}
 .btn:disabled{opacity:.4}
 .num{font-variant-numeric:tabular-nums}
 [hidden]{display:none!important}
@@ -56,6 +60,31 @@ svg.i{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2;stroke
 :lang(ar) .mc .l,:lang(ar) .tile small,:lang(ar) .lab,:lang(ar) .mgrid label span,:lang(ar) .ggrid label,:lang(ar) .pill,:lang(ar) .chip,:lang(ar) .seg button,:lang(ar) .strip>button,:lang(ar) .hero .sub,:lang(ar) .mut{font-size:1.16em}
 :lang(ar) .tabbar nav>button{font-size:14px}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+.cam{position:fixed;inset:0;z-index:80;background:#000;color:#fff;overflow:hidden}
+.cam video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.camTop{position:absolute;top:0;inset-inline:0;padding:calc(env(safe-area-inset-top) + 10px) 14px 10px;display:flex;align-items:center;gap:10px;background:linear-gradient(rgb(0 0 0/.55),transparent)}
+.camTop .rbtn{background:rgb(255 255 255/.18);color:#fff;backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px)}
+.camHint{flex:1;text-align:center;font-weight:700;font-size:15px;text-shadow:0 1px 4px rgb(0 0 0/.6)}
+.reticle{position:absolute;left:50%;top:44%;width:min(78vw,330px);aspect-ratio:1;transform:translate(-50%,-50%);pointer-events:none;transition:aspect-ratio .2s}
+.cam[data-m=barcode] .reticle{aspect-ratio:1.7}
+.cam[data-m=label] .reticle{aspect-ratio:.75}
+.reticle i{position:absolute;width:34px;height:34px;border:4px solid #fff;border-radius:6px}
+.reticle i:nth-child(1){top:0;left:0;border-right:0;border-bottom:0}.reticle i:nth-child(2){top:0;right:0;border-left:0;border-bottom:0}
+.reticle i:nth-child(3){bottom:0;left:0;border-right:0;border-top:0}.reticle i:nth-child(4){bottom:0;right:0;border-left:0;border-top:0}
+.reticle.ok i{border-color:#3ddc84}
+.hold{position:absolute;inset:auto 18% -22px;height:6px;border-radius:9px;background:rgb(255 255 255/.25);overflow:hidden}
+.hold b{display:block;height:100%;width:0;background:#3ddc84;border-radius:9px;transition:width .12s linear}
+.camBot{position:absolute;bottom:0;inset-inline:0;padding:16px 16px calc(env(safe-area-inset-bottom) + 18px);background:linear-gradient(transparent,rgb(0 0 0/.65));display:grid;gap:16px}
+.modes{display:flex;justify-content:center;gap:6px}
+.modes button{min-height:40px;padding:0 16px;border-radius:99px;font-weight:700;font-size:15px;color:rgb(255 255 255/.75);background:rgb(255 255 255/.12)}
+.modes button.on{background:#fff;color:#000}
+.shutRow{display:grid;grid-template-columns:1fr auto 1fr;align-items:center}
+.shutRow .rbtn{background:rgb(255 255 255/.18);color:#fff;justify-self:center;width:52px;height:52px}
+.shutter{width:78px;height:78px;border-radius:50%;border:5px solid #fff;display:grid;place-items:center}
+.shutter span{width:62px;height:62px;border-radius:50%;background:#fff;transition:transform .12s}
+.shutter:active span{transform:scale(.88)}
+.flash{position:absolute;inset:0;background:#fff;opacity:0;pointer-events:none;transition:opacity .25s}
+.flash.on{opacity:.8;transition:none}
 .scanv{position:fixed;inset:0;z-index:80;background:#000}
 .scanv video{width:100%;height:100%;object-fit:cover;display:block}
 .scanv .frame{position:absolute;left:50%;top:42%;width:78%;max-width:340px;aspect-ratio:1.6;transform:translate(-50%,-50%);border-radius:24px;box-shadow:0 0 0 100vmax rgb(0 0 0/.5);border:3px solid #fff}
@@ -82,6 +111,7 @@ svg.i{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2;stroke
 <symbol id="i-mic" viewBox="0 0 24 24"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></symbol>
 <symbol id="i-flame" viewBox="0 0 24 24"><path d="M12 22c4 0 7-3 7-7 0-5-5-7-5-12-3 2-4 5-4 7-1-1-2-2-2-4-2 2-3 5-3 9 0 4 3 7 7 7z"/></symbol>
 <symbol id="i-drop" viewBox="0 0 24 24"><path d="M12 3s6 7 6 11a6 6 0 0 1-12 0c0-4 6-11 6-11z"/></symbol>
+<symbol id="i-img" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="3"/><circle cx="9" cy="10" r="2"/><path d="M21 16l-5-5-9 9"/></symbol>
 <symbol id="i-x" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></symbol>
 <symbol id="i-back" viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></symbol>
 <symbol id="i-next" viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></symbol>
@@ -101,9 +131,9 @@ svg.i{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2;stroke
 .logo b{font-family:"Aref Ruqaa",serif;font-size:30px;color:var(--acc);font-weight:700;line-height:1}
 .pill{margin-inline-start:auto;display:flex;align-items:center;gap:5px;background:var(--card);border-radius:99px;padding:7px 12px;font-weight:700;font-size:15px}
 .pill svg{color:#f07a1a;width:18px;height:18px}
-.strip{display:grid;grid-template-columns:28px repeat(7,minmax(0,1fr)) 28px;align-items:center;gap:2px;margin-bottom:14px}
+.strip{display:grid;grid-template-columns:36px repeat(7,minmax(0,1fr)) 36px;align-items:center;gap:2px;margin-bottom:14px}
 .strip>button{display:grid;justify-items:center;gap:4px;padding:6px 0;border-radius:16px;font-size:12px;color:var(--mut);font-weight:600}
-.strip>button.arr{color:var(--mut)}
+.strip>button.arr{color:var(--mut);min-height:44px;display:grid;place-items:center}
 .strip .dr{width:34px;height:34px;position:relative;display:grid;place-items:center;font-size:14px;font-weight:700;color:var(--ink)}
 .strip .dr svg{position:absolute;inset:0;transform:rotate(-90deg)}
 .strip>button.sel{background:var(--card);color:var(--ink);box-shadow:0 1px 0 var(--line)}
@@ -125,14 +155,14 @@ svg.i{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2;stroke
 .macros{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-top:10px}
 .mc{background:var(--card);border-radius:var(--r);padding:14px 12px;display:grid;gap:8px}
 .mc .v{font-size:22px;font-weight:800;letter-spacing:-.02em;line-height:1}
-.mc .l{font-size:12.5px;color:var(--mut);font-weight:500;line-height:1.2}
+.mc .l{font-size:13px;color:var(--mut);font-weight:500;line-height:1.2}
 .mc .mr{width:52px;height:52px;position:relative;display:grid;place-items:center;font-size:12px;font-weight:700;justify-self:center;margin-top:2px}
 .mc .mr svg{position:absolute;inset:0;transform:rotate(-90deg)}
 .water{margin-top:10px;display:grid;grid-template-columns:auto minmax(0,1fr);gap:12px;align-items:center}
 .water .ic{width:44px;height:44px;border-radius:14px;background:light-dark(#e7f0fd,#14233a);color:var(--water);display:grid;place-items:center}
 .water .t{display:flex;justify-content:space-between;align-items:baseline;font-weight:700}
-.cups{display:flex;gap:6px;margin-top:8px;flex-wrap:wrap}
-.cups button{width:26px;height:32px;border-radius:6px 6px 9px 9px;border:2px solid var(--water);opacity:.35}
+.cups{display:grid;grid-template-columns:repeat(8,minmax(0,1fr));gap:6px;margin-top:8px}
+.cups button{width:100%;max-width:34px;height:36px;border-radius:6px 6px 9px 9px;border:2px solid var(--water);opacity:.35}
 .cups button.on{background:var(--water);opacity:1}
 .sec-h{display:flex;justify-content:space-between;align-items:baseline;margin:22px 4px 10px}
 .sec-h h2{font-size:20px;font-weight:800;letter-spacing:-.01em}
@@ -142,7 +172,7 @@ svg.i{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2;stroke
 .fi .th{width:76px;height:76px;border-radius:16px;object-fit:cover;display:grid;place-items:center;font-size:28px;font-weight:800;color:#fff}
 .fi .nm{font-weight:700;line-height:1.25;display:flex;justify-content:space-between;gap:8px}
 .fi .nm span:first-child{overflow:hidden;text-overflow:ellipsis;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}
-.fi .tm{font-size:12px;color:var(--mut);font-weight:500;background:var(--card2);border-radius:99px;padding:2px 8px;white-space:nowrap;height:max-content}
+.fi .tm{font-size:12.5px;color:var(--mut);font-weight:500;background:var(--card2);border-radius:99px;padding:2px 8px;white-space:nowrap;height:max-content}
 .fi .kc{display:flex;align-items:center;gap:4px;font-weight:700;margin-top:4px}
 .fi .kc svg{width:16px;height:16px}
 .fi .mm{display:flex;gap:12px;font-size:13px;color:var(--mut);margin-top:3px;font-weight:500}
@@ -152,20 +182,21 @@ svg.i{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2;stroke
 </style>
 
 <style>
-.tabbar{position:fixed;bottom:0;left:50%;transform:translateX(-50%);width:min(440px,100%);z-index:20;padding:0 12px calc(env(safe-area-inset-bottom) + 10px)}
-.tabbar nav{background:var(--card);border-radius:28px;display:grid;grid-template-columns:repeat(2,minmax(0,1fr)) 76px repeat(2,minmax(0,1fr));align-items:center;height:68px;box-shadow:0 8px 30px rgb(0 0 0/.12)}
-.tabbar nav>button{display:grid;justify-items:center;gap:2px;font-size:11px;font-weight:600;color:var(--mut);height:100%;align-content:center}
+.tabbar{position:fixed;bottom:0;left:0;right:0;margin-inline:auto;width:min(440px,100%);z-index:20;padding:0 12px calc(env(safe-area-inset-bottom) + 10px)}
+.tabbar nav{background:var(--card);border-radius:28px;display:grid;grid-template-columns:repeat(2,minmax(0,1fr)) 80px repeat(2,minmax(0,1fr));align-items:center;height:66px;box-shadow:0 8px 30px rgb(0 0 0/.12)}
+.tabbar nav>button{display:grid;justify-items:center;gap:3px;font-size:11.5px;min-height:56px;font-weight:600;color:var(--mut);height:100%;align-content:center}
 .tabbar nav>button.on{color:var(--ink)}
-.fab{width:62px;height:62px;border-radius:50%;background:var(--ink);color:var(--bg);display:grid!important;place-items:center;justify-self:center;margin-top:-30px;box-shadow:0 8px 20px rgb(0 0 0/.25);transition:transform .2s}
+.fab{width:60px;height:60px;border-radius:50%;background:var(--ink);color:var(--bg);display:grid!important;place-items:center;justify-self:center;margin-top:-26px;box-shadow:0 6px 16px rgb(0 0 0/.22);transition:transform .18s ease-out}
+.fab:active{transform:scale(.94)}
 .fab svg{width:30px;height:30px;stroke-width:2.5}
 .fab.open{transform:rotate(45deg)}
 </style>
 
 <style>
-.scrim{position:fixed;inset:0;background:rgb(0 0 0/.45);z-index:30;opacity:0;pointer-events:none;transition:opacity .25s}
+.scrim{position:fixed;inset:0;background:rgb(0 0 0/.45);z-index:30;opacity:0;pointer-events:none;transition:opacity .2s ease-out}
 .scrim.on{opacity:1;pointer-events:auto}
-.bs{position:fixed;bottom:0;left:50%;width:min(440px,100%);z-index:31;background:var(--bg);border-radius:28px 28px 0 0;padding:10px 16px calc(env(safe-area-inset-bottom) + 20px);transform:translate(-50%,105%);transition:transform .3s cubic-bezier(.2,.8,.2,1);max-height:92dvh;overflow-y:auto}
-.bs.on{transform:translate(-50%,0)}
+.bs{position:fixed;bottom:0;left:0;right:0;margin-inline:auto;width:min(440px,100%);z-index:31;background:var(--bg);border-radius:28px 28px 0 0;padding:10px 16px calc(env(safe-area-inset-bottom) + 20px);transform:translateY(105%);transition:transform .26s cubic-bezier(.2,.8,.2,1);max-height:90dvh;overflow-y:auto;overscroll-behavior:contain;will-change:transform;visibility:hidden}
+.bs.on{transform:none;visibility:visible}
 .bs .grab{width:40px;height:5px;border-radius:9px;background:var(--line);margin:0 auto 14px}
 .bs h3{font-size:20px;font-weight:800;margin-bottom:12px}
 .tiles{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
@@ -177,15 +208,15 @@ svg.i{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2;stroke
 .tile.main .ic{background:rgb(127 127 127/.25)}
 .tile.main small{color:inherit;opacity:.7}
 .qrow{display:flex;gap:8px;overflow-x:auto;margin-top:14px;padding-bottom:4px}
-.qrow button{flex:none;background:var(--card);border-radius:99px;padding:10px 14px;font-weight:600;font-size:14px;white-space:nowrap}
+.qrow button{flex:none;background:var(--card);border-radius:99px;padding:0 16px;min-height:44px;font-weight:600;font-size:15px;white-space:nowrap}
 .qrow button small{color:var(--mut);margin-inline-start:6px}
 </style>
 
 <style>
-.scr{position:fixed;inset:0;left:50%;right:auto;width:min(440px,100%);transform:translate(-50%,100%);z-index:40;background:var(--bg);overflow-y:auto;transition:transform .32s cubic-bezier(.2,.8,.2,1);padding-bottom:110px}
-.scr.on{transform:translate(-50%,0)}
+.scr{position:fixed;inset:0;margin-inline:auto;width:min(440px,100%);transform:translateY(100%);z-index:40;background:var(--bg);overflow-y:auto;overscroll-behavior:contain;transition:transform .26s cubic-bezier(.2,.8,.2,1);padding-bottom:120px;will-change:transform;visibility:hidden}
+.scr.on{transform:none;visibility:visible}
 .scr .hdr{position:sticky;top:0;z-index:2;display:flex;align-items:center;gap:10px;padding:calc(env(safe-area-inset-top) + 10px) 14px 10px}
-.rbtn{width:42px;height:42px;border-radius:50%;background:var(--card);display:grid;place-items:center;flex:none}
+.rbtn{width:44px;height:44px;border-radius:50%;background:var(--card);display:grid;place-items:center;flex:none}
 :lang(ar) .rbtn .flip{transform:scaleX(-1)}
 .scr .hdr h3{font-size:18px;font-weight:700;flex:1;text-align:center}
 .photo{height:300px;margin-top:-62px;background:var(--card2) center/cover;position:relative}
@@ -197,7 +228,7 @@ svg.i{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2;stroke
 .rname:focus{border:0;box-shadow:inset 0 -2px 0 var(--ink)}
 .stepper{display:flex;align-items:center;justify-content:space-between;background:var(--card);border-radius:var(--r);padding:8px 8px 8px 16px;margin-top:10px}
 .stepper .ctl{display:flex;align-items:center;gap:6px}
-.stepper button{width:44px;height:44px;border-radius:50%;background:var(--card2);font-size:22px;font-weight:600}
+.stepper button{width:48px;height:48px;border-radius:50%;background:var(--card2);font-size:22px;font-weight:600}
 .stepper output{min-width:54px;text-align:center;font-weight:800;font-size:20px}
 .calcard{background:var(--card);border-radius:var(--r);padding:16px;display:flex;align-items:center;gap:14px;margin-top:10px}
 .calcard .ic{width:48px;height:48px;border-radius:16px;background:var(--acc2);color:var(--acc);display:grid;place-items:center}
@@ -220,15 +251,15 @@ svg.i{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2;stroke
 .qbox{background:var(--acc2);border-radius:var(--r);padding:14px 16px;margin-top:10px}
 .qbox b{display:block;margin-bottom:10px}
 .qbox .o{display:flex;flex-wrap:wrap;gap:8px}
-.qbox .o button{background:var(--card);border-radius:99px;padding:9px 14px;font-weight:600;font-size:14px}
+.qbox .o button{background:var(--card);border-radius:99px;padding:0 16px;min-height:42px;font-weight:600;font-size:15px}
 .fix{margin-top:10px;display:grid;gap:8px}
-.foot{position:fixed;bottom:0;left:50%;transform:translateX(-50%);width:min(440px,100%);padding:12px 16px calc(env(safe-area-inset-bottom) + 14px);background:linear-gradient(transparent,var(--bg) 30%);display:flex;gap:10px;z-index:3}
+.foot{position:fixed;bottom:0;left:0;right:0;margin-inline:auto;width:min(440px,100%);padding:12px 16px calc(env(safe-area-inset-bottom) + 14px);background:linear-gradient(transparent,var(--bg) 30%);display:flex;gap:10px;z-index:3}
 .foot .btn.sec{width:auto;padding:0 18px;flex:none}
 .foot .star.on{background:var(--carb);color:#000}
 </style>
 
 <style>
-.analyze{position:fixed;inset:0;left:50%;right:auto;transform:translateX(-50%);width:min(440px,100%);z-index:50;background:#000 center/cover;color:#fff;display:grid;align-content:end;padding:24px 20px calc(env(safe-area-inset-bottom) + 30px)}
+.analyze{position:fixed;inset:0;margin-inline:auto;width:min(440px,100%);z-index:50;background:#000 center/cover;color:#fff;display:grid;align-content:end;padding:24px 20px calc(env(safe-area-inset-bottom) + 30px)}
 .analyze::before{content:"";position:absolute;inset:0;background:linear-gradient(rgb(0 0 0/.1),rgb(0 0 0/.75))}
 .analyze>*{position:relative}
 .analyze .scan{position:absolute;inset:18% 12% auto;height:3px;background:#fff;box-shadow:0 0 20px 4px rgb(255 255 255/.7);animation:sweep 1.8s ease-in-out infinite alternate}
@@ -250,7 +281,7 @@ svg.i{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2;stroke
 .gbar{height:10px;border-radius:9px;background:var(--card2);overflow:hidden;margin-top:10px}
 .gbar i{display:block;height:100%;background:var(--ok);border-radius:9px}
 .seg{display:flex;background:var(--card2);border-radius:99px;padding:4px;gap:4px}
-.seg button{flex:1;border-radius:99px;padding:8px 10px;font-weight:600;font-size:14px;color:var(--mut)}
+.seg button{flex:1;border-radius:99px;padding:0 12px;min-height:40px;font-weight:600;font-size:14.5px;color:var(--mut)}
 .seg button.on{background:var(--card);color:var(--ink);box-shadow:0 1px 3px rgb(0 0 0/.08)}
 .chart{width:100%;height:190px;display:block}
 .bmi .scale{height:12px;border-radius:9px;background:linear-gradient(90deg,#4aa3df 0 18%,#2e9e5b 18% 50%,#e8a317 50% 75%,#d4214f 75%);position:relative;margin:14px 0 6px}
@@ -275,7 +306,7 @@ svg.i{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2;stroke
 </style>
 
 <style>
-.ob{position:fixed;inset:0;left:50%;right:auto;transform:translateX(-50%);width:min(440px,100%);z-index:60;background:var(--bg);display:flex;flex-direction:column;padding:calc(env(safe-area-inset-top) + 14px) 20px calc(env(safe-area-inset-bottom) + 20px)}
+.ob{position:fixed;inset:0;margin-inline:auto;width:min(440px,100%);z-index:60;background:var(--bg);display:flex;flex-direction:column;padding:calc(env(safe-area-inset-top) + 14px) 20px calc(env(safe-area-inset-bottom) + 20px)}
 .ob .prog{display:flex;align-items:center;gap:12px}
 .ob .prog div{flex:1;height:5px;border-radius:9px;background:var(--line);overflow:hidden}
 .ob .prog i{display:block;height:100%;background:var(--ink);transition:width .3s}
@@ -299,14 +330,14 @@ svg.i{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2;stroke
 </style>
 
 <style>
-.toast{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(env(safe-area-inset-bottom) + 92px);z-index:70;background:var(--ink);color:var(--bg);border-radius:99px;padding:10px 10px 10px 18px;display:flex;align-items:center;gap:12px;font-weight:600;max-width:calc(100% - 32px);box-shadow:0 8px 24px rgb(0 0 0/.25)}
+.toast{position:fixed;left:0;right:0;margin-inline:auto;width:max-content;bottom:calc(env(safe-area-inset-bottom) + 92px);z-index:70;background:var(--ink);color:var(--bg);border-radius:99px;padding:10px 10px 10px 18px;display:flex;align-items:center;gap:12px;font-weight:600;max-width:calc(100% - 32px);box-shadow:0 8px 24px rgb(0 0 0/.25)}
 .toast button{background:var(--acc);color:#fff;border-radius:99px;padding:7px 14px;font-weight:700}
 .prod .hd{display:flex;gap:14px;align-items:center}
 .prod .hd .ic{width:64px;height:64px;border-radius:18px;background:var(--card);display:grid;place-items:center;flex:none}
 .prod .hd b{font-size:20px;display:block;line-height:1.2}
 .unitseg{margin-top:14px}
 .qa{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
-.qa button{background:var(--card);border-radius:99px;padding:9px 14px;font-weight:600;font-size:14px}
+.qa button{background:var(--card);border-radius:99px;padding:0 16px;min-height:42px;font-weight:600;font-size:15px}
 .msg{margin-top:12px;font-weight:600;color:var(--mut);min-height:1.4em}
 .msg.err{color:var(--acc)}
 .desc textarea{min-height:120px;resize:vertical}
@@ -516,7 +547,18 @@ svg.i{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2;stroke
   <button class="btn" id="lGo" data-i="verify">Sign in</button>
 </div>
 
-<!-- LIVE BARCODE SCANNER -->
+<!-- IN-APP CAMERA -->
+<div class="cam" id="cam" data-m="food" hidden>
+  <video id="camVid" playsinline muted autoplay></video>
+  <div class="flash" id="camFlashFx"></div>
+  <div class="camTop"><button class="rbtn" id="camClose" aria-label="Close"><svg class="i"><use href="#i-x"/></svg></button><span class="camHint" id="camHint"></span><span style="width:44px"></span></div>
+  <div class="reticle" id="reticle"><i></i><i></i><i></i><i></i><div class="hold"><b id="holdBar"></b></div></div>
+  <div class="camBot">
+    <div class="modes" id="camModes"><button data-cm="food" class="on" data-i="mFood">Food</button><button data-cm="barcode" data-i="barcode">Barcode</button><button data-cm="label" data-i="label">Food label</button></div>
+    <div class="shutRow"><button class="rbtn" id="camLib" aria-label="Choose a photo"><svg class="i"><use href="#i-img"/></svg></button><button class="shutter" id="camShut" aria-label="Take photo"><span></span></button><button class="rbtn" id="camType" aria-label="Type barcode" style="font-weight:800">123</button></div>
+  </div>
+</div>
+<!-- OLD SCANNER (unused) -->
 <div class="scanv" id="scanv" hidden>
   <video id="scanVid" playsinline muted autoplay></video>
   <div class="frame"></div>
@@ -545,7 +587,7 @@ steps:['Finding foods','Estimating portions','Calculating nutrition'],stepsBc:['
 noAI:'AI is not available in this view. Use Enter manually.',noFood:'No food found in the photo.',errRate:'Too many requests. Wait a minute.',errGrant:'AI access was not allowed. Manual entry still works.',errGen:"That didn't work. Try again.",noCode:'No barcode found. Try a closer, sharper photo, or type the number.',notFound:'Product not found. Scan its food label instead.',noSearch:'Product search is not available here. Scan the food label instead.',lblFail:"Couldn't read the label. Try a straight, well-lit photo.",needDesc:'Describe what you ate first.',question:'Quick question',
 conf:{low:'Low confidence',medium:'Medium confidence',high:'High confidence'},wNone:'Log your weight to see progress.',toGo:n=>`${n} kg to go`,reached:'Goal reached',avg:n=>`avg ${n} kcal`,bmiNone:'Add height in your plan to see BMI.',
 obWelcome:'Calorie tracking made effortless',obWelcomeS:'Snap a meal, scan a barcode or just say what you ate.',obStart:'Get started',obGoal:'What is your goal?',lose:'Lose weight',maintain:'Maintain',gain:'Gain weight',obSex:'Your sex',obSexS:'Used to calculate your calorie needs.',male:'Male',female:'Female',obBody:'Your body',age:'Age',height:'Height (cm)',weightKg:'Weight (kg)',obAct:'How active are you?',act1:'Mostly sitting',act1s:'Desk job, little exercise',act2:'Lightly active',act2s:'Exercise 1–3 days a week',act3:'Active',act3s:'Exercise 3–5 days a week',act4:'Very active',act4s:'Hard training most days',obPace:'How fast?',pace1:'Steady',pace2:'Recommended',pace3:'Faster',perWeek:'kg per week',obGoalW:'Goal weight',obPlan:'Your daily plan',obPlanS:'You can change these any time in Profile.',letsGo:"Let's go",
-signInT:'Sign in to Luqma',signInS:'Your meals sync between your phone and laptop.',haveAcc:'Sign in',newAcc:'Create account',password:'Password',create:'Create account',checkMail:'Account created. Open the confirmation email, tap the link, then come back and sign in.',badLogin:'Wrong email or password, or the email is not confirmed yet.',shortPass:'Use at least 6 characters.',email:'Email',code:'Code from your email',changeEmail:'Use another email',sendCode:'Send code',verify:'Sign in',codeSent:'Code sent. Check your inbox (and spam).',badCode:"That code didn't work. Check it or send a new one.",badEmail:'Enter a valid email.',aimBc:'Point the camera at the barcode',usePhoto:'Use a photo',typeNum:'Type number',camDenied:"The camera didn't start. Allow camera access, or use a photo.",signOut:'Sign out',iosInstall:'In Safari, tap Share, then Add to Home Screen.',offline:'Offline',notAllowed:'This account is not allowed to use AI.',offlineBc:"Couldn't reach the product database. Check your connection.",noConfig:'Server not configured yet. Add the environment variables in Vercel.',
+signInT:'Sign in to Luqma',signInS:'Your meals sync between your phone and laptop.',haveAcc:'Sign in',newAcc:'Create account',password:'Password',create:'Create account',checkMail:'Account created. Open the confirmation email, tap the link, then come back and sign in.',badLogin:'Wrong email or password, or the email is not confirmed yet.',shortPass:'Use at least 6 characters.',email:'Email',code:'Code from your email',changeEmail:'Use another email',sendCode:'Send code',verify:'Sign in',codeSent:'Code sent. Check your inbox (and spam).',badCode:"That code didn't work. Check it or send a new one.",badEmail:'Enter a valid email.',aimBc:'Point the camera at the barcode',mFood:'Food',hFood:'Point at your meal',hHold:'Hold still…',hBc:'Line up the barcode',hLbl:'Fit the nutrition label in the frame',hLoading:'Starting camera…',hFound:'Barcode found',usePhoto:'Use a photo',typeNum:'Type number',camDenied:"The camera didn't start. Allow camera access, or use a photo.",signOut:'Sign out',iosInstall:'In Safari, tap Share, then Add to Home Screen.',offline:'Offline',notAllowed:'This account is not allowed to use AI.',offlineBc:"Couldn't reach the product database. Check your connection.",noConfig:'Server not configured yet. Add the environment variables in Vercel.',
 meals:{Breakfast:'Breakfast',Lunch:'Lunch',Dinner:'Dinner',Snack:'Snack'}},
 ar:{brand:'Luqma',eaten:'المتناول',goal:'الهدف',calLeft:'سعرات متبقية',calOver:'سعرات زائدة',water:'الماء',recent:'آخر ما سجّلته',progress:'التقدّم',weight:'الوزن',logW:'سجّل وزنك',current:'الحالي',start:'البداية',target:'الهدف',all:'الكل',bmi:'مؤشر كتلة الجسم',under:'نحافة',healthy:'صحي',overw:'زيادة',obese:'سمنة',weekCal:'هذا الأسبوع',streak:'أيام متتالية',saved:'المحفوظ',favs:'المفضلة',products:'المنتجات',recentT:'الأخيرة',profile:'الملف',dailyGoals:'الأهداف اليومية',calories:'السعرات',protein:'بروتين (غ)',carbs:'كربوهيدرات (غ)',fat:'دهون (غ)',glasses:'الماء (أكواب)',goalW:'الوزن المستهدف (كغ)',saveGoals:'حفظ الأهداف',replan:'أعد حساب خطتي',language:'اللغة',csv:'تصدير البيانات (CSV)',install:'ثبّت التطبيق',disclaimer:'قيم الذكاء الاصطناعي والباركود تقديرية. راجع الملصق عند الحاجة للدقة.',home:'الرئيسية',logFood:'سجّل طعامك',scanFood:'صوّر وجبتك',scanFoodS:'التقط صورة للوجبة',barcode:'باركود',barcodeS:'المنتجات المعلّبة',label:'ملصق غذائي',labelS:'اقرأ جدول القيم',describe:'صِف',describeS:'اكتب أو تحدّث',manual:'إدخال يدوي',fromLib:'اختر من الصور بدلاً من ذلك',describeT:'ماذا أكلت؟',descPh:'مثلاً بيضتان وتوست بالزبدة ولاتيه',speak:'تحدّث',stop:'إيقاف',analyze:'حلّل',bcPh:'رقم الباركود',find:'بحث',rescan:'امسح مجدداً',save:'حفظ',servings:'الحصص',proteinS:'بروتين',carbsS:'كربوهيدرات',fatS:'دهون',health:'التقييم الصحي',ingredients:'المكونات',fixPh:'ما الخطأ؟ مثلاً كان مشوياً لا مقلياً، وحصة صغيرة',fixGo:'حدّث التقدير',fix:'صحّح النتيجة',done:'تم',product:'المنتج',addLog:'أضف إلى السجل',analyzing:'جارٍ تحليل وجبتك',cancel:'إلغاء',skip:'تخطَّ',continue:'متابعة',undo:'تراجع',
 left:'متبقٍ',over:'زيادة',today:'اليوم',nothingT:'لا وجبات بعد',nothingS:'اضغط + لتصوير أو مسح أو وصف وجبتك الأولى.',noSaved:'لا شيء هنا بعد. ميّز وجبة بنجمة أو امسح منتجاً لحفظه.',added:'تمت الإضافة',removed:'تم الحذف',saveFail:'تعذّر الحفظ. حاول مجدداً.',synced:'متزامن',local:'هذا الجهاز',per100:'لكل 100 غ',amount:'كم أكلت؟',unitG:'غرام',unitS:'حصص',unitP:'عبوات',serving:'حصة',half:'نصف عبوة',pack:'عبوة',g100:'100 غ',source:'المصدر',kcal:'سعرة',
@@ -553,7 +595,7 @@ steps:['التعرّف على الأطعمة','تقدير الحصص','حساب 
 noAI:'الذكاء الاصطناعي غير متاح هنا. استخدم الإدخال اليدوي.',noFood:'لا يوجد طعام في الصورة.',errRate:'طلبات كثيرة. انتظر دقيقة.',errGrant:'لم يُسمح بالوصول للذكاء الاصطناعي. الإدخال اليدوي يعمل.',errGen:'لم ينجح ذلك. حاول مجدداً.',noCode:'لم يُعثر على باركود. جرّب صورة أقرب وأوضح أو اكتب الرقم.',notFound:'لم يُعثر على المنتج. امسح الملصق الغذائي بدلاً من ذلك.',noSearch:'البحث عن المنتجات غير متاح هنا. امسح الملصق الغذائي.',lblFail:'تعذّرت قراءة الملصق. جرّب صورة مستقيمة وواضحة.',needDesc:'صِف ما أكلته أولاً.',question:'سؤال سريع',
 conf:{low:'ثقة منخفضة',medium:'ثقة متوسطة',high:'ثقة عالية'},wNone:'سجّل وزنك لترى تقدّمك.',toGo:n=>`باقٍ ${n} كغ`,reached:'وصلت إلى هدفك',avg:n=>`المتوسط ${n} سعرة`,bmiNone:'أضف طولك في خطتك لرؤية المؤشر.',
 obWelcome:'تتبّع السعرات بلا عناء',obWelcomeS:'صوّر وجبتك أو امسح الباركود أو قل ما أكلت.',obStart:'ابدأ',obGoal:'ما هدفك؟',lose:'خسارة الوزن',maintain:'الحفاظ على الوزن',gain:'زيادة الوزن',obSex:'الجنس',obSexS:'يُستخدم لحساب احتياجك من السعرات.',male:'ذكر',female:'أنثى',obBody:'جسمك',age:'العمر',height:'الطول (سم)',weightKg:'الوزن (كغ)',obAct:'ما مستوى نشاطك؟',act1:'جلوس معظم الوقت',act1s:'عمل مكتبي وتمارين قليلة',act2:'نشاط خفيف',act2s:'تمارين 1–3 أيام أسبوعياً',act3:'نشيط',act3s:'تمارين 3–5 أيام أسبوعياً',act4:'نشيط جداً',act4s:'تدريب قوي معظم الأيام',obPace:'بأي سرعة؟',pace1:'ثابت',pace2:'موصى به',pace3:'أسرع',perWeek:'كغ أسبوعياً',obGoalW:'الوزن المستهدف',obPlan:'خطتك اليومية',obPlanS:'يمكنك تغييرها في أي وقت من الملف.',letsGo:'هيا بنا',
-signInT:'سجّل الدخول إلى لقمة',signInS:'تتزامن وجباتك بين هاتفك وحاسوبك.',haveAcc:'تسجيل الدخول',newAcc:'إنشاء حساب',password:'كلمة المرور',create:'إنشاء حساب',checkMail:'تم إنشاء الحساب. افتح رسالة التأكيد واضغط الرابط، ثم ارجع وسجّل الدخول.',badLogin:'البريد أو كلمة المرور غير صحيحة، أو لم يتم تأكيد البريد بعد.',shortPass:'استخدم 6 أحرف على الأقل.',email:'البريد الإلكتروني',code:'الرمز من بريدك',changeEmail:'استخدم بريداً آخر',sendCode:'أرسل الرمز',verify:'دخول',codeSent:'تم إرسال الرمز. افحص بريدك (والرسائل غير المرغوبة).',badCode:'الرمز غير صحيح. تحقق منه أو اطلب رمزاً جديداً.',badEmail:'أدخل بريداً صحيحاً.',aimBc:'وجّه الكاميرا نحو الباركود',usePhoto:'استخدم صورة',typeNum:'اكتب الرقم',camDenied:'لم تعمل الكاميرا. اسمح بالوصول إلى الكاميرا أو استخدم صورة.',signOut:'تسجيل الخروج',iosInstall:'في Safari اضغط مشاركة ثم أضف إلى الشاشة الرئيسية.',offline:'غير متصل',notAllowed:'هذا الحساب غير مسموح له باستخدام الذكاء الاصطناعي.',offlineBc:'تعذّر الوصول إلى قاعدة المنتجات. تحقق من اتصالك.',noConfig:'الخادم غير مهيأ بعد. أضف متغيرات البيئة في Vercel.',
+signInT:'سجّل الدخول إلى لقمة',signInS:'تتزامن وجباتك بين هاتفك وحاسوبك.',haveAcc:'تسجيل الدخول',newAcc:'إنشاء حساب',password:'كلمة المرور',create:'إنشاء حساب',checkMail:'تم إنشاء الحساب. افتح رسالة التأكيد واضغط الرابط، ثم ارجع وسجّل الدخول.',badLogin:'البريد أو كلمة المرور غير صحيحة، أو لم يتم تأكيد البريد بعد.',shortPass:'استخدم 6 أحرف على الأقل.',email:'البريد الإلكتروني',code:'الرمز من بريدك',changeEmail:'استخدم بريداً آخر',sendCode:'أرسل الرمز',verify:'دخول',codeSent:'تم إرسال الرمز. افحص بريدك (والرسائل غير المرغوبة).',badCode:'الرمز غير صحيح. تحقق منه أو اطلب رمزاً جديداً.',badEmail:'أدخل بريداً صحيحاً.',aimBc:'وجّه الكاميرا نحو الباركود',mFood:'طعام',hFood:'وجّه الكاميرا نحو وجبتك',hHold:'ثبّت الهاتف…',hBc:'ضع الباركود داخل الإطار',hLbl:'ضع جدول القيم الغذائية داخل الإطار',hLoading:'جارٍ تشغيل الكاميرا…',hFound:'تم العثور على الباركود',usePhoto:'استخدم صورة',typeNum:'اكتب الرقم',camDenied:'لم تعمل الكاميرا. اسمح بالوصول إلى الكاميرا أو استخدم صورة.',signOut:'تسجيل الخروج',iosInstall:'في Safari اضغط مشاركة ثم أضف إلى الشاشة الرئيسية.',offline:'غير متصل',notAllowed:'هذا الحساب غير مسموح له باستخدام الذكاء الاصطناعي.',offlineBc:'تعذّر الوصول إلى قاعدة المنتجات. تحقق من اتصالك.',noConfig:'الخادم غير مهيأ بعد. أضف متغيرات البيئة في Vercel.',
 meals:{Breakfast:'فطور',Lunch:'غداء',Dinner:'عشاء',Snack:'وجبة خفيفة'}}
 };
 let lang=(navigator.language||'').toLowerCase().startsWith('ar')?'ar':'en';try{lang=localStorage.getItem('luqma.lang')||lang}catch{}
@@ -578,15 +620,30 @@ const LS='luqma.cache.';
 const nowISO=()=>new Date().toISOString();
 function lsSave(){if(!uid)return;try{localStorage.setItem(LS+uid,JSON.stringify({goals,profile,cols:Object.fromEntries(COLS.map(c=>[c,[...D[c].values()]]))}))}catch{}}
 function lsLoad(){try{const o=JSON.parse(localStorage.getItem(LS+uid)||'null');if(!o)return false;if(o.goals)goals={...goals,...o.goals};profile=o.profile||null;for(const c of COLS){D[c]=new Map();for(const r of(o.cols?.[c]||[]))D[c].set(r.id,r)}return true}catch{return false}}
-async function put(col,id,val){const {id:_x,...v}=val;D[col].set(id,{...v,id});render();lsSave();const {error}=await sb.from('items').upsert({user_id:uid,col,id,data:v,updated_at:nowISO()},{onConflict:'user_id,col,id'});if(error)throw error}
-async function del(col,id){D[col].delete(id);render();lsSave();const {error}=await sb.from('items').delete().match({col,id});if(error)throw error}
-async function saveSettings(){render();lsSave();const v={goals};if(profile)v.profile=profile;const {error}=await sb.from('items').upsert({user_id:uid,col:'settings',id:'main',data:v,updated_at:nowISO()},{onConflict:'user_id,col,id'});if(error)throw error}
-async function pull(){
+let pendingW=0,lastPull=0;
+const OUTBOX='luqma.outbox.';
+const outLoad=()=>{try{return JSON.parse(localStorage.getItem(OUTBOX+uid)||'[]')}catch{return[]}};
+const outSave=q=>{try{localStorage.setItem(OUTBOX+uid,JSON.stringify(q))}catch{}};
+async function doOp(op){
+  if(op.t==='put'){const {error}=await sb.from('items').upsert({user_id:uid,col:op.col,id:op.id,data:op.v,updated_at:op.at},{onConflict:'user_id,col,id'});if(error)throw error}
+  else{const {error}=await sb.from('items').delete().match({col:op.col,id:op.id});if(error)throw error}
+}
+function queue(op){const q=outLoad().filter(o=>!(o.col===op.col&&o.id===op.id));q.push(op);outSave(q)}
+async function send(op){pendingW++;try{await doOp(op);const q=outLoad().filter(o=>!(o.col===op.col&&o.id===op.id&&o.at<=op.at));outSave(q)}catch(e){queue(op);console.warn('queued for retry',e?.message||e)}finally{pendingW--}}
+async function flushOutbox(){if(!sb||!uid)return;const q=outLoad();if(!q.length)return;const left=[];for(const op of q){try{await doOp(op)}catch{left.push(op)}}outSave(left)}
+async function put(col,id,val){const {id:_x,...v}=val;D[col].set(id,{...v,id});render();lsSave();await send({t:'put',col,id,v,at:nowISO()})}
+async function del(col,id){D[col].delete(id);render();lsSave();await send({t:'del',col,id,at:nowISO()})}
+async function saveSettings(){render();lsSave();const v={goals};if(profile)v.profile=profile;await send({t:'put',col:'settings',id:'main',v,at:nowISO()})}
+async function pull(force){
+  if(pendingW||(!force&&Date.now()-lastPull<15000))return;
+  await flushOutbox();if(pendingW)return;
   const rows=[];
   for(let from=0;;from+=1000){const {data,error}=await sb.from('items').select('col,id,data').range(from,from+999);if(error)throw error;rows.push(...data);if(data.length<1000)break}
   COLS.forEach(c=>D[c]=new Map());
+  if(pendingW)return;
   for(const r of rows){if(r.col==='settings'){if(r.data?.goals)goals={...goals,...r.data.goals};profile=r.data?.profile||null;continue}if(D[r.col])D[r.col].set(r.id,{...r.data,id:r.id})}
-  mode='db';profileLoaded=true;lsSave();render();
+  for(const op of outLoad()){if(op.col==='settings'){if(op.v?.goals)goals={...goals,...op.v.goals};if(op.v?.profile)profile=op.v.profile;continue}if(!D[op.col])continue;if(op.t==='put')D[op.col].set(op.id,{...op.v,id:op.id});else D[op.col].delete(op.id)}
+  lastPull=Date.now();mode='db';profileLoaded=true;lsSave();render();
 }
 const mealsArr=()=>[...D.meals.values()];
 const dayMeals=k=>mealsArr().filter(m=>m.date===k);
@@ -703,8 +760,9 @@ $('#wRange').addEventListener('click',e=>{const b=e.target.closest('[data-r]');i
 
 /* sheets */
 let openSheet=null;
-function sheet(id){closeSheet();openSheet=$(id);openSheet.classList.add('on');$('#scrim').classList.add('on');if(id==='#addSheet')$('#fab').classList.add('open')}
-function closeSheet(){if(openSheet)openSheet.classList.remove('on');openSheet=null;$('#scrim').classList.remove('on');$('#fab').classList.remove('open')}
+function lockScroll(){document.body.classList.toggle('lock',!!(openSheet||$$('.scr.on').length||!$('#cam').hidden))}
+function sheet(id){closeSheet();openSheet=$(id);openSheet.classList.add('on');$('#scrim').classList.add('on');lockScroll();if(id==='#addSheet')$('#fab').classList.add('open')}
+function closeSheet(){if(openSheet)openSheet.classList.remove('on');openSheet=null;$('#scrim').classList.remove('on');$('#fab').classList.remove('open');lockScroll()}
 $('#scrim').onclick=closeSheet;
 $('#fab').onclick=()=>{if(openSheet)closeSheet();else{renderQuick();sheet('#addSheet')}};
 function renderQuick(){
@@ -774,7 +832,7 @@ function openResult(r,existing){
   const fav=[...D.favs.values()].some(f=>(f.name||'').toLowerCase()===(r.name||'').toLowerCase()&&r.name);est.fav=fav;$('#rFav').classList.toggle('on',fav);$('#rFav').setAttribute('aria-pressed',fav);
   $('#fixBox').hidden=true;$('#fixBtn').hidden=est.manual||!!existing||!sample;$('#resMsg').textContent='';
   applyX();renderIngs();
-  $('#res').classList.add('on');$('#res').scrollTop=0;
+  $('#res').classList.add('on');$('#res').scrollTop=0;lockScroll();
   if(est.manual)setTimeout(()=>$('#rName').focus(),350);
 }
 function renderIngs(){
@@ -790,7 +848,7 @@ $('#rQO').addEventListener('click',e=>{const b=e.target.closest('[data-o]');if(!
 $('#fixBtn').onclick=()=>{$('#fixBox').hidden=!$('#fixBox').hidden;if(!$('#fixBox').hidden)$('#fixTxt').focus()};
 $('#fixGo').onclick=()=>{const t=$('#fixTxt').value.trim();if(!t)return;est.fix=t;$('#fixTxt').value='';closeRes();runEstimate()};
 $('#rFav').onclick=()=>{est.fav=!est.fav;$('#rFav').classList.toggle('on',est.fav);$('#rFav').setAttribute('aria-pressed',est.fav)};
-function closeRes(){$('#res').classList.remove('on')}
+function closeRes(){$('#res').classList.remove('on');lockScroll()}
 $('#resBack').onclick=closeRes;
 $('#rDone').onclick=async()=>{
   const b=$('#rDone');b.disabled=true;
@@ -817,9 +875,9 @@ function resetEst(){if(est.url)URL.revokeObjectURL(est.url);Object.assign(est,{b
 $('#feed').addEventListener('click',e=>{const b=e.target.closest('[data-open]');if(!b)return;const m=D.meals.get(b.dataset.open);if(!m)return;resetEst();openResult({name:m.name,kcal:m.kcal,p:m.p,c:m.c,f:m.f,items:(m.items||[]).map(i=>({...i})),health_score:m.score,_manual:true},m)});
 
 /* add sheet actions */
-$('#tScan').onclick=()=>$('#fScan').click();
+$('#tScan').onclick=()=>openCam('food');
 $('#fromLib').onclick=()=>$('#fScanUp').click();
-async function onMealPhoto(f){if(!f)return;closeSheet();resetEst();est.blob=await shrink(f);est.url=URL.createObjectURL(est.blob);$('#fScan').value='';$('#fScanUp').value='';runEstimate()}
+async function onMealPhoto(f){if(!f)return;closeSheet();resetEst();est.blob=f.size&&f.type==='image/jpeg'&&f.size<400000?f:await shrink(f,1024);est.url=URL.createObjectURL(est.blob);$('#fScan').value='';$('#fScanUp').value='';runEstimate()}
 $('#fScan').onchange=e=>onMealPhoto(e.target.files[0]);
 $('#fScanUp').onchange=e=>onMealPhoto(e.target.files[0]);
 $('#tDesc').onclick=()=>{sheet('#descSheet');$('#descMsg').textContent='';setTimeout(()=>$('#descTxt').focus(),300)};
@@ -829,7 +887,7 @@ $('#tManual').onclick=()=>{closeSheet();resetEst();openResult({_manual:true,kcal
 /* ---------- barcode + label ---------- */
 const bc={code:'',prod:null,unit:'g',amt:100};
 let zxP=null;
-function loadZX(){return zxP??=new Promise(r=>{if(self.ZXing)return r(true);const s=document.createElement('script');s.src='https://cdn.jsdelivr.net/npm/@zxing/library@0.21.3/umd/index.min.js';s.onload=()=>r(true);s.onerror=()=>r(false);document.head.append(s)})}
+function loadZX(){return zxP??=new Promise(r=>{if(self.ZXing)return r(true);const s=document.createElement('script');s.src='/zxing.min.js';s.onload=()=>r(true);s.onerror=()=>r(false);document.head.append(s)})}
 loadZX();
 async function decodeImg(blob){
   if('BarcodeDetector' in self){try{const r=await new BarcodeDetector().detect(await createImageBitmap(blob));if(r[0]?.rawValue)return r[0].rawValue}catch{}}
@@ -858,10 +916,10 @@ function gotCode(c){if(scanDone)return;navigator.vibrate?.(40);closeScanner();$(
 $('#scanClose').onclick=closeScanner;
 $('#scanPhoto').onclick=()=>{closeScanner();$('#fBar').click()};
 $('#scanType').onclick=()=>{closeScanner();barMsg('');setTimeout(()=>$('#bcCode').focus(),300)};
-$('#tBar').onclick=openScanner;
-$('#tLbl').onclick=()=>$('#fLbl').click();
-$('#bcRetry').onclick=openScanner;
-$('#bcLblBtn').onclick=()=>$('#fLbl').click();
+$('#tBar').onclick=()=>openCam('barcode');
+$('#tLbl').onclick=()=>openCam('label');
+$('#bcRetry').onclick=()=>openCam('barcode');
+$('#bcLblBtn').onclick=()=>openCam('label');
 function barMsg(t,err,lbl){sheet('#barSheet');$('#bcMsg').textContent=t||'';$('#bcMsg').classList.toggle('err',!!err);$('#bcLblBtn').hidden=!lbl}
 $('#fBar').onchange=async e=>{
   const f=e.target.files[0];e.target.value='';if(!f)return;closeSheet();
@@ -892,18 +950,19 @@ async function lookup(code){
     await put('products',code,p).catch(()=>{});openProduct(p);
   }catch(e){if(!anzAbort){anz(false);barMsg(T('offlineBc'),true,true)}}
 }
-$('#fLbl').onchange=async e=>{
-  const f=e.target.files[0];e.target.value='';if(!f)return;closeSheet();
+async function onLabelPhoto(f){
+  if(!f)return;closeSheet();
   const u=URL.createObjectURL(f);anz(true,T('stepsLbl'),u);
   try{
-    const r=await api('label',{image:await b64(await shrink(f,1600)),mime:'image/jpeg',code:bc.code});
+    const r=await api('label',{image:await b64(await shrink(f,1400)),mime:'image/jpeg',code:bc.code});
     URL.revokeObjectURL(u);if(anzAbort)return;anz(false);
     if(!r||r.error||!r.per100)throw{message:T('lblFail')};
     const code=bc.code||('lbl'+Date.now()),p=normProd(r,code);await put('products',code,p).catch(()=>{});bc.code='';openProduct(p);
   }catch(err){if(!anzAbort){anz(false);toast(errMsg(err))}}
-};
+}
+$('#fLbl').onchange=e=>{const f=e.target.files[0];e.target.value='';onLabelPhoto(f)};
 function openProduct(p){
-  bc.prod=p;bc.unit=p.serving?'s':'g';bc.amt=p.serving?1:100;drawProduct();$('#prodScr').classList.add('on');$('#prodScr').scrollTop=0;
+  bc.prod=p;bc.unit=p.serving?'s':'g';bc.amt=p.serving?1:100;drawProduct();$('#prodScr').classList.add('on');$('#prodScr').scrollTop=0;lockScroll();
 }
 function grams(){const p=bc.prod;return bc.amt*(bc.unit==='s'?p.serving:bc.unit==='p'?p.pack:1)}
 function drawProduct(){
@@ -924,17 +983,110 @@ $('#prodBody').addEventListener('click',e=>{
   const q=e.target.closest('[data-qa]');if(q){const [un,a]=q.dataset.qa.split(':');bc.unit=un;bc.amt=+a;drawProduct()}
 });
 $('#prodBody').addEventListener('change',e=>{if(e.target.id==='pAmt'){bc.amt=Math.max(0,+e.target.value||0);drawProduct()}});
-$('#prodBack').onclick=()=>$('#prodScr').classList.remove('on');
+$('#prodBack').onclick=()=>{$('#prodScr').classList.remove('on');lockScroll()};
 $('#prodAdd').onclick=async()=>{
   const p=bc.prod,g=grams(),f=g/100,id=newId();
   const m={date:dkey(day),at:stampFor(),name:`${p.name} · ${fmt(g)} g`,meal:defMeal(),kcal:num(p.per100.kcal*f),p:num(p.per100.p*f),c:num(p.per100.c*f),f:num(p.per100.f*f),src:'barcode',code:p.code};
-  try{await put('meals',id,m);$('#prodScr').classList.remove('on');go('home');toast(T('added')+' · '+p.name,()=>del('meals',id))}catch{toast(T('saveFail'))}
+  try{await put('meals',id,m);$('#prodScr').classList.remove('on');lockScroll();go('home');toast(T('added')+' · '+p.name,()=>del('meals',id))}catch{toast(T('saveFail'))}
 };
 $('#sList').addEventListener('click',e=>{
   const b=e.target.closest('[data-saved]');if(!b)return;const [k,id]=b.dataset.saved.split(/:(.+)/);
   if(k==='prod'){const p=D.products.get(id);if(p)openProduct(p);return}
   const it=k==='fav'?D.favs.get(id):D.meals.get(id);if(it)quickLog(it);
 });
+
+
+/* ---------- in-app camera: auto barcode + food detection ---------- */
+const cam={stream:null,mode:'food',tmr:0,stopped:true,prev:null,steady:0,last:0,opened:0,tick:0,lastCode:'',codeHits:0};
+const NEED={food:900,label:1100};
+const FOOD=/pizza|burger|hotdog|hot dog|sandwich|burrito|taco|bagel|pretzel|loaf|bread|plate|bowl|soup|consomme|hot pot|trifle|ice cream|lolly|mashed potato|cabbage|broccoli|cauliflower|zucchini|squash|cucumber|artichoke|bell pepper|cardoon|mushroom|granny smith|strawberry|orange|lemon|fig|pineapple|banana|jackfruit|custard apple|pomegranate|carbonara|chocolate sauce|dough|meat loaf|potpie|guacamole|espresso|eggnog|cup|tray|wok|frying pan|dutch oven|corn|spaghetti|dining table|restaurant|chocolate|cake|cookie|waffle|pancake|french fries|omelet|meat|salad|rice|noodle|sushi|grocery|butcher shop|bakery|confectionery|red wine|beer|cocktail|pop bottle|water bottle|carton|packet/i;
+const gcv=document.createElement('canvas'),gctx=gcv.getContext('2d',{willReadFrequently:true});gcv.width=gcv.height=32;
+const bcv=document.createElement('canvas'),bctx=bcv.getContext('2d',{willReadFrequently:true});
+let zxReader=null,nativeBD=null;
+async function initDecoders(){
+  if('BarcodeDetector' in self&&!nativeBD){try{const f=await BarcodeDetector.getSupportedFormats();if(f.includes('ean_13'))nativeBD=new BarcodeDetector({formats:['ean_13','ean_8','upc_a','upc_e','code_128']})}catch{}}
+  if(!zxReader&&await loadZX()&&self.ZXing){const Z=ZXing,hn=new Map();hn.set(Z.DecodeHintType.POSSIBLE_FORMATS,[Z.BarcodeFormat.EAN_13,Z.BarcodeFormat.EAN_8,Z.BarcodeFormat.UPC_A,Z.BarcodeFormat.UPC_E,Z.BarcodeFormat.CODE_128]);hn.set(Z.DecodeHintType.TRY_HARDER,true);zxReader=new Z.MultiFormatReader();zxReader.setHints(hn)}
+}
+let clf=null,clfP=null,clfAt=0,clfScore=-1;
+function loadClf(){return clfP??=(async()=>{try{
+  const V='0.10.14',m=await import(`https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@${V}/vision_bundle.mjs`);
+  const fs=await m.FilesetResolver.forVisionTasks(`https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@${V}/wasm`);
+  clf=await m.ImageClassifier.createFromOptions(fs,{baseOptions:{modelAssetPath:'https://storage.googleapis.com/mediapipe-models/image_classifier/efficientnet_lite0/int8/1/efficientnet_lite0.tflite'},runningMode:'VIDEO',maxResults:8});
+}catch(e){console.warn('food detector unavailable',e);clf=null}})()}
+function frameStats(v){
+  gctx.drawImage(v,0,0,32,32);const d=gctx.getImageData(0,0,32,32).data,g=new Float32Array(1024);let s=0,s2=0;
+  for(let i=0;i<1024;i++){const y=d[i*4]*.299+d[i*4+1]*.587+d[i*4+2]*.114;g[i]=y;s+=y;s2+=y*y}
+  let diff=99;if(cam.prev){diff=0;for(let i=0;i<1024;i++)diff+=Math.abs(g[i]-cam.prev[i]);diff/=1024}
+  cam.prev=g;const mean=s/1024;return {diff,variance:s2/1024-mean*mean,mean};
+}
+async function readBarcode(v){
+  const vw=v.videoWidth,vh=v.videoHeight;if(!vw)return '';
+  if(nativeBD){try{const r=await nativeBD.detect(v);if(r[0]?.rawValue)return r[0].rawValue}catch{}}
+  if(!zxReader)return '';
+  const sw=vw*.9,sh=Math.min(vh*.42,sw*.7),sx=(vw-sw)/2,sy=(vh-sh)/2*0.88,W=900,H=Math.round(W*sh/sw);
+  bcv.width=W;bcv.height=H;bctx.drawImage(v,sx,sy,sw,sh,0,0,W,H);
+  try{const src=new ZXing.HTMLCanvasElementLuminanceSource(bcv),bmp=new ZXing.BinaryBitmap(new ZXing.HybridBinarizer(src));return zxReader.decode(bmp).getText()}catch{return ''}finally{try{zxReader.reset()}catch{}}
+}
+function foodScore(v,now){
+  if(!clf)return -1;if(now-clfAt<350)return clfScore;clfAt=now;
+  try{const r=clf.classifyForVideo(v,now),c=r?.classifications?.[0]?.categories||[];clfScore=c.filter(x=>FOOD.test(x.categoryName||x.displayName||'')).reduce((a,x)=>a+x.score,0)}catch{}
+  return clfScore;
+}
+function camHint(k){$('#camHint').textContent=T(k)}
+function setCamMode(m){cam.mode=m;cam.steady=0;$('#cam').dataset.m=m;$$('#camModes button').forEach(b=>b.classList.toggle('on',b.dataset.cm===m));camHint(m==='barcode'?'hBc':m==='label'?'hLbl':'hFood');$('#holdBar').style.width='0';$('#reticle').classList.remove('ok')}
+async function openCam(m='food'){
+  closeSheet();setCamMode(m);$('#cam').hidden=false;lockScroll();camHint('hLoading');
+  cam.stopped=false;cam.prev=null;cam.steady=0;cam.tick=0;cam.lastCode='';cam.codeHits=0;
+  initDecoders();loadClf();
+  try{
+    cam.stream=await navigator.mediaDevices.getUserMedia({video:{facingMode:{ideal:'environment'},width:{ideal:1920},height:{ideal:1080}},audio:false});
+    if(cam.stopped){cam.stream.getTracks().forEach(t=>t.stop());return}
+    const v=$('#camVid');v.srcObject=cam.stream;await v.play().catch(()=>{});
+  }catch(e){closeCam();toast(T('camDenied'));return}
+  setCamMode(cam.mode);cam.opened=cam.last=performance.now();loop();
+}
+function closeCam(){cam.stopped=true;clearTimeout(cam.tmr);cam.stream?.getTracks().forEach(t=>t.stop());cam.stream=null;const v=$('#camVid');v.pause?.();v.srcObject=null;$('#cam').hidden=true;lockScroll()}
+async function loop(){
+  if(cam.stopped)return;const v=$('#camVid');
+  if(v.readyState<2||!v.videoWidth){cam.tmr=setTimeout(loop,120);return}
+  const now=performance.now(),dt=Math.min(250,now-cam.last);cam.last=now;cam.tick++;
+  const st=frameStats(v),steady=st.diff<7,detailed=st.variance>180&&st.mean>25;
+  if(cam.mode!=='label'&&(cam.mode==='barcode'||cam.tick%2===0)){
+    const code=String(await readBarcode(v)||'').replace(/\D/g,'');
+    if(cam.stopped)return;
+    if(code.length>=8){if(code===cam.lastCode)cam.codeHits++;else{cam.lastCode=code;cam.codeHits=1}
+      if(cam.codeHits>=(nativeBD?1:2)){camHint('hFound');$('#reticle').classList.add('ok');navigator.vibrate?.(30);const c=code;closeCam();$('#bcCode').value=c;lookup(c);return}}
+  }
+  let ok=false;
+  if(cam.mode==='food'){const s=foodScore(v,now);ok=steady&&detailed&&(s<0?now-cam.opened>1600:s>0.12)}
+  else if(cam.mode==='label')ok=steady&&detailed;
+  if(now-cam.opened<700)ok=false;
+  if(cam.mode!=='barcode'){
+    cam.steady=ok?cam.steady+dt:Math.max(0,cam.steady-dt*1.5);
+    const need=NEED[cam.mode],pct=Math.min(1,cam.steady/need);
+    $('#holdBar').style.width=pct*100+'%';$('#reticle').classList.toggle('ok',pct>0.05);
+    camHint(pct>0.05?'hHold':cam.mode==='label'?'hLbl':'hFood');
+    if(cam.steady>=need){snap();return}
+  }
+  cam.tmr=setTimeout(loop,110);
+}
+async function grab(max=1024){
+  const v=$('#camVid'),vw=v.videoWidth,vh=v.videoHeight,s=Math.min(1,max/Math.max(vw,vh)),c=document.createElement('canvas');
+  c.width=Math.round(vw*s);c.height=Math.round(vh*s);c.getContext('2d').drawImage(v,0,0,c.width,c.height);
+  return await new Promise(r=>c.toBlob(b=>r(b),'image/jpeg',.82));
+}
+async function snap(){
+  if(cam.stopped)return;const m=cam.mode;
+  const fx=$('#camFlashFx');fx.classList.add('on');setTimeout(()=>fx.classList.remove('on'),60);navigator.vibrate?.(20);
+  const blob=await grab(m==='label'?1400:1024);closeCam();
+  if(!blob){toast(T('errGen'));return}
+  if(m==='label')onLabelPhoto(blob);else onMealPhoto(blob);
+}
+$('#camShut').onclick=()=>{if(cam.mode==='barcode')setCamMode('food');snap()};
+$('#camClose').onclick=closeCam;
+$('#camModes').onclick=e=>{const b=e.target.closest('[data-cm]');if(b)setCamMode(b.dataset.cm)};
+$('#camLib').onclick=()=>{const m=cam.mode;closeCam();(m==='label'?$('#fLbl'):$('#fScanUp')).click()};
+$('#camType').onclick=()=>{closeCam();barMsg('');setTimeout(()=>$('#bcCode').focus(),300)};
 
 /* ---------- weight ---------- */
 let wv=70;
@@ -1045,10 +1197,11 @@ for(const id of ['#lEmail','#lPass'])$(id).addEventListener('keydown',e=>{if(e.k
 async function start(s){
   if(uid===s.user.id)return;uid=s.user.id;$('#login').hidden=true;$('#whoami').textContent=s.user.email||'';
   if(lsLoad()){mode='local';render()}
-  try{await pull()}catch{mode='local';render()}
+  try{await pull(true)}catch{mode='local';render()}
   if(!profile&&!mealsArr().length)startOb(0);
 }
-document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'&&uid)pull().catch(()=>{})});
+document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'&&uid&&$('#cam').hidden&&$('#anz').hidden)pull().catch(()=>{})});
+addEventListener('online',()=>{if(uid)flushOutbox().then(()=>pull(true)).catch(()=>{})});
 
 /* ---------- boot ---------- */
 applyLang();

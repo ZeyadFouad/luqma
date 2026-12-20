@@ -6,8 +6,12 @@ const MODEL = process.env.GEMINI_MODEL || 'gemini-3.8-flash';
 const langName = l => (l === 'ar' ? 'Arabic' : 'English');
 
 function mealPrompt(b) {
-  let p = `You are a careful nutrition estimator. Identify each food, estimate its portion from visual cues (plate size, utensils, hands) or the description, and estimate nutrition including likely cooking oil, sauces and dressings. Write "name", "food", "portion", "note", "question" and "options" in ${langName(b.lang)}.
-Return ONLY JSON: {"name":"short meal name","items":[{"food":"","portion":"e.g. 1 cup / 150 g","kcal":0,"protein":0,"carbs":0,"fat":0}],"kcal":0,"protein":0,"carbs":0,"fat":0,"health_score":7,"confidence":"low|medium|high","note":"one short sentence on why it got that health score","question":"","options":[]}
+  let p = `You are an expert dietitian estimating a meal for a calorie tracker. Work in this order:
+1. Identify every distinct food and drink, including sauces, oil, butter, dressings and sides. Recognise regional dishes (Middle Eastern, Malaysian, South Asian, Western) by name.
+2. Estimate each item's weight in grams from visual scale: a dinner plate is about 26 cm, a fork 19 cm, a hand about 18 cm, a can 330 ml. Packaged items: use the visible size.
+3. Compute nutrition from standard USDA-style values per 100 g for that item as cooked/served. Add oil absorbed by fried or sauteed food.
+Be realistic, not conservative: restaurant portions are large. Write "name", "food", "portion", "note", "question" and "options" in ${langName(b.lang)}.
+Return ONLY JSON: {"name":"short meal name","items":[{"food":"","grams":0,"portion":"e.g. 1 cup (150 g)","kcal":0,"protein":0,"carbs":0,"fat":0}],"kcal":0,"protein":0,"carbs":0,"fat":0,"health_score":7,"confidence":"low|medium|high","note":"one short sentence on why it got that health score","question":"","options":[]}
 Integers only; totals equal the sum of the items. health_score is 1-10 for overall nutritional quality. Set "question" with 2-4 short "options" ONLY if confidence is low and one answer (cooking method, portion) would change the total by more than 20%; otherwise "" and []. If there is no food, return {"error":"no_food"}.`;
   if (b.image) p += '\nA photo of the meal is attached.';
   if (b.desc) p += '\nThe user describes it as: ' + String(b.desc).slice(0, 600);
@@ -54,15 +58,20 @@ module.exports = async (req, res) => {
     if (b.image) parts.push({ inline_data: { mime_type: b.mime || 'image/jpeg', data: String(b.image) } });
     parts.push({ text: build(b) });
 
-    const g = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${MODEL}:generateContent`, {
+    const call = thinking => fetch(`https://generativelanguage.googleapis.com/v1beta/models/${MODEL}:generateContent`, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json', 'x-goog-api-key': process.env.GEMINI_API_KEY },
       body: JSON.stringify({
         contents: [{ role: 'user', parts }],
-        generationConfig: { responseMimeType: 'application/json', temperature: 0.2 }
+        generationConfig: Object.assign(
+          { responseMimeType: 'application/json', temperature: 0.1, maxOutputTokens: 2048 },
+          thinking ? { thinkingConfig: { thinkingLevel: b.task === 'digits' ? 'minimal' : 'low' } } : {}
+        )
       })
     });
-    const j = await g.json();
+    let g = await call(true);
+    let j = await g.json();
+    if (g.status === 400 && /thinking/i.test(j?.error?.message || '')) { g = await call(false); j = await g.json(); }
     if (!g.ok) {
       const code = g.status === 429 ? 'rate_limited' : 'ai_error';
       return res.status(g.status === 429 ? 429 : 502).json({ error: code, detail: j?.error?.message || '' });

@@ -12,8 +12,8 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <link rel="manifest" href="/manifest.webmanifest">
 <link rel="icon" href="/icon.svg" type="image/svg+xml">
-<link rel="apple-touch-icon" href="/apple-touch-icon.png">
-<script>try{var u=JSON.parse(localStorage.getItem("luqma.ui")||"{}"),r=document.documentElement;if(u.theme&&u.theme!=="auto")r.dataset.theme=u.theme;if(u.acc&&u.acc!=="pom")r.dataset.acc=u.acc}catch(e){}</script>
+<link rel="apple-touch-icon" id="appleIcon" href="/apple-touch-icon.png">
+<script>try{var u=JSON.parse(localStorage.getItem("luqma.ui")||"{}"),r=document.documentElement,dk=u.theme==="dark"||((!u.theme||u.theme==="auto")&&matchMedia("(prefers-color-scheme: dark)").matches);if(u.theme&&u.theme!=="auto")r.dataset.theme=u.theme;if(u.acc&&u.acc!=="pom")r.dataset.acc=u.acc;document.getElementById("appleIcon").href="/icons/"+(u.acc||"pom")+"-"+(dk?"d":"l")+".png"}catch(e){}</script>
 <script src="/foods.js" defer></script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.49.4/dist/umd/supabase.min.js"></script>
 <link rel="preload" href="/onest-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
@@ -217,6 +217,9 @@ html.thx,html.thx *{transition:background-color .35s ease,color .35s ease,border
 .accs button.on{color:var(--ink);background:var(--acc2)}
 .accs i svg{width:18px;height:18px;opacity:0}
 .accs button.on i svg{opacity:1}
+.icoRow{display:flex;gap:14px;align-items:center;margin-top:16px;padding-top:14px;border-top:1px solid var(--line)}
+.icoRow img{width:56px;height:56px;border-radius:13px;flex:none;box-shadow:0 0 0 1px var(--line)}
+.icoRow b{display:block;font-size:15px}.icoRow span{display:block;font-size:13px;line-height:1.4;margin-top:2px}
 .rlist{display:grid;gap:8px}
 .ri{display:flex;align-items:center;gap:12px;background:var(--card);border-radius:18px;padding:10px 10px 10px 12px}
 .ri .th{width:46px;height:46px;border-radius:14px;flex:none;display:grid;place-items:center;color:#fff;font-weight:800;font-size:18px;object-fit:cover}
@@ -589,6 +592,7 @@ html.thx,html.thx *{transition:background-color .35s ease,color .35s ease,border
       <b style="font-size:18px" data-i="appearance">Appearance</b>
       <div class="seg" id="thSeg" style="margin-top:12px"><button data-th="auto" data-i="thAuto">Auto</button><button data-th="light" data-i="thLight">Light</button><button data-th="dark" data-i="thDark">Dark</button></div>
       <div class="accs" id="accs"></div>
+      <div class="icoRow"><img id="icoPrev" src="/icons/pom-l.png" alt="" width="56" height="56"><div><b data-i="homeIcon">Home Screen icon</b><span class="mut" data-i="homeIconS">To use this icon, remove Luqma from your Home Screen and add it again from Safari.</span></div></div>
     </div>
     <div class="card">
       <b style="font-size:18px" data-i="dailyGoals">Daily goals</b>
@@ -807,8 +811,8 @@ meals:{Breakfast:'فطور',Lunch:'غداء',Dinner:'عشاء',Snack:'وجبة �
 };
 let lang=(navigator.language||'').toLowerCase().startsWith('ar')?'ar':'en';try{lang=localStorage.getItem('luqma.lang')||lang}catch{}
 function setLang(l){lang=l;try{localStorage.setItem('luqma.lang',l)}catch{}applyLang()}
-Object.assign(I18N.en,{greetM:'Good morning',greetA:'Good afternoon',greetE:'Good evening',todayW:'Today',kcalLeftS:'kcal left',kcalOverS:'kcal over',qScan:'Scan',qSearch:'Search',qType:'Type',qRecent:'Recent',emptyT:'Your plate is empty',emptyS:'Scan your first meal or search for it. It takes a few seconds.',appearance:'Appearance',thAuto:'Auto',thLight:'Light',thDark:'Dark',acc_pom:'Pomegranate',acc_indigo:'Indigo',acc_zaatar:"Za'atar",acc_saffron:'Saffron',acc_gulf:'Gulf',acc_qahwa:'Qahwa',copyY:"Copy yesterday's meals",copiedN:n=>`Copied ${n} ${n===1?'meal':'meals'}`,noYday:'Nothing logged yesterday',frequent:'Your usual meals',noRecent:'Meals you log show up here, ready to add in one tap.',swipeDel:'Delete',swipeEdit:'Edit',deletedT:'Meal deleted',swipeTip:'Swipe a meal left to delete it or right to edit it. Swipe the ring to change days.',gotIt:'Got it',timesN:n=>`${n}×`});
-Object.assign(I18N.ar,{greetM:'صباح الخير',greetA:'مساء الخير',greetE:'مساء الخير',todayW:'اليوم',kcalLeftS:'سعرة متبقية',kcalOverS:'سعرة زائدة',qScan:'تصوير',qSearch:'بحث',qType:'كتابة',qRecent:'الأخيرة',emptyT:'طبقك فارغ',emptyS:'صوّر وجبتك الأولى أو ابحث عنها، الأمر يستغرق ثوانٍ.',appearance:'المظهر',thAuto:'تلقائي',thLight:'فاتح',thDark:'داكن',acc_pom:'رمّان',acc_indigo:'نيلي',acc_zaatar:'زعتر',acc_saffron:'زعفران',acc_gulf:'خليج',acc_qahwa:'قهوة',copyY:'انسخ وجبات الأمس',copiedN:n=>`تم نسخ ${n} ${n===1?'وجبة':'وجبات'}`,noYday:'لا شيء مسجّل بالأمس',frequent:'وجباتك المعتادة',noRecent:'ستظهر هنا الوجبات التي تسجّلها لتضيفها بلمسة واحدة.',swipeDel:'حذف',swipeEdit:'تعديل',deletedT:'تم حذف الوجبة',swipeTip:'اسحب الوجبة لليسار لحذفها أو لليمين لتعديلها، واسحب الحلقة لتغيير اليوم.',gotIt:'حسناً',timesN:n=>`${n}×`});
+Object.assign(I18N.en,{greetM:'Good morning',greetA:'Good afternoon',greetE:'Good evening',todayW:'Today',kcalLeftS:'kcal left',kcalOverS:'kcal over',qScan:'Scan',qSearch:'Search',qType:'Type',qRecent:'Recent',emptyT:'Your plate is empty',emptyS:'Scan your first meal or search for it. It takes a few seconds.',appearance:'Appearance',thAuto:'Auto',thLight:'Light',thDark:'Dark',acc_pom:'Pomegranate',acc_indigo:'Indigo',acc_zaatar:"Za'atar",acc_saffron:'Saffron',acc_gulf:'Gulf',acc_qahwa:'Qahwa',copyY:"Copy yesterday's meals",copiedN:n=>`Copied ${n} ${n===1?'meal':'meals'}`,noYday:'Nothing logged yesterday',frequent:'Your usual meals',noRecent:'Meals you log show up here, ready to add in one tap.',swipeDel:'Delete',swipeEdit:'Edit',deletedT:'Meal deleted',homeIcon:'Home Screen icon',homeIconS:'To use this icon, remove Luqma from your Home Screen and add it again from Safari.',swipeTip:'Swipe a meal left to delete it or right to edit it. Swipe the ring to change days.',gotIt:'Got it',timesN:n=>`${n}×`});
+Object.assign(I18N.ar,{greetM:'صباح الخير',greetA:'مساء الخير',greetE:'مساء الخير',todayW:'اليوم',kcalLeftS:'سعرة متبقية',kcalOverS:'سعرة زائدة',qScan:'تصوير',qSearch:'بحث',qType:'كتابة',qRecent:'الأخيرة',emptyT:'طبقك فارغ',emptyS:'صوّر وجبتك الأولى أو ابحث عنها، الأمر يستغرق ثوانٍ.',appearance:'المظهر',thAuto:'تلقائي',thLight:'فاتح',thDark:'داكن',acc_pom:'رمّان',acc_indigo:'نيلي',acc_zaatar:'زعتر',acc_saffron:'زعفران',acc_gulf:'خليج',acc_qahwa:'قهوة',copyY:'انسخ وجبات الأمس',copiedN:n=>`تم نسخ ${n} ${n===1?'وجبة':'وجبات'}`,noYday:'لا شيء مسجّل بالأمس',frequent:'وجباتك المعتادة',noRecent:'ستظهر هنا الوجبات التي تسجّلها لتضيفها بلمسة واحدة.',swipeDel:'حذف',swipeEdit:'تعديل',deletedT:'تم حذف الوجبة',homeIcon:'أيقونة الشاشة الرئيسية',homeIconS:'لاستخدام هذه الأيقونة، احذف لقمة من الشاشة الرئيسية ثم أضفه مجدداً من Safari.',swipeTip:'اسحب الوجبة لليسار لحذفها أو لليمين لتعديلها، واسحب الحلقة لتغيير اليوم.',gotIt:'حسناً',timesN:n=>`${n}×`});
 const T=k=>I18N[lang][k]??I18N.en[k]??k;
 const loc=()=>lang==='ar'?'ar-EG-u-nu-latn':'en';
 function applyLang(){
@@ -1652,12 +1656,14 @@ let ui={theme:'auto',acc:'pom'};try{Object.assign(ui,JSON.parse(localStorage.get
 function applyTheme(anim){const r=document.documentElement;if(anim){r.classList.add('thx');clearTimeout(applyTheme.t);applyTheme.t=setTimeout(()=>r.classList.remove('thx'),450)}
   if(ui.theme==='auto')delete r.dataset.theme;else r.dataset.theme=ui.theme;if(ui.acc&&ui.acc!=='pom')r.dataset.acc=ui.acc;else delete r.dataset.acc;
   try{localStorage.setItem('luqma.ui',JSON.stringify(ui))}catch{}
+  const ic=iconURL();$('#appleIcon').href=ic;const pv=$('#icoPrev');if(pv)pv.src=ic;
   requestAnimationFrame(()=>{const m=document.querySelector('meta[name=theme-color]');if(m)m.content=getComputedStyle(document.body).backgroundColor})}
+function iconURL(){const dk=ui.theme==='dark'||(ui.theme==='auto'&&matchMedia('(prefers-color-scheme: dark)').matches);return `/icons/${ui.acc||'pom'}-${dk?'d':'l'}.png`}
 matchMedia('(prefers-color-scheme: dark)').addEventListener?.('change',()=>applyTheme());
 function drawAppearance(){
   $$('#thSeg button').forEach(b=>b.classList.toggle('on',b.dataset.th===ui.theme));
   $('#accs').innerHTML=ACCS.map(([k,l,d])=>`<button data-acc="${k}" class="${ui.acc===k?'on':''}" aria-label="${esc(T('acc_'+k))}"><i style="background:light-dark(${l},${d})"><svg class="i"><use href="#i-check"/></svg></i>${esc(T('acc_'+k))}</button>`).join('')}
-function setUI(patch){ui={...ui,...patch};applyTheme(true);drawAppearance();goals={...goals,ui:{...ui}};saveSettings().catch(()=>{})}
+function setUI(patch){const before=iconURL();ui={...ui,...patch};applyTheme(true);drawAppearance();goals={...goals,ui:{...ui}};saveSettings().catch(()=>{});if(iconURL()!==before&&navigator.standalone)toast(T('homeIconS'))}
 $('#thSeg').addEventListener('click',e=>{const b=e.target.closest('[data-th]');if(b)setUI({theme:b.dataset.th})});
 $('#accs').addEventListener('click',e=>{const b=e.target.closest('[data-acc]');if(b)setUI({acc:b.dataset.acc})});
 function syncUI(){if(goals.ui&&(goals.ui.theme!==ui.theme||goals.ui.acc!==ui.acc)){ui={...ui,...goals.ui};applyTheme(true)}}

@@ -921,7 +921,9 @@ async function runEstimate(){
   try{
     const payload={desc:est.desc,answers:est.answers,fix:est.fix,prev:est.fix?{name:$('#rName').value,items:est.items}:null};
     if(est.blob){payload.image=await b64(est.blob);payload.mime='image/jpeg'}
-    const r=await api('meal',payload);
+    const ck=textOnly&&!est.answers.length&&!est.fix?'luqma.est.'+lang+'.'+AR_N(est.desc):'';
+    let r=null;if(ck){try{r=JSON.parse(localStorage.getItem(ck)||'null')}catch{}}
+    if(!r){r=await api('meal',payload);if(ck&&r&&!r.error){try{localStorage.setItem(ck,JSON.stringify(r))}catch{}}}
     if(anzAbort)return;
     if(!r||typeof r!=='object')throw{};
     if(r.error)throw{message:r.error==='no_food'?T('noFood'):String(r.error)};

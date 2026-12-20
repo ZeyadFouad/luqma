@@ -17,3 +17,6 @@ create policy "own rows" on public.items
   with check (auth.uid() = user_id);
 
 create index if not exists items_user_col on public.items (user_id, col);
+
+-- New Supabase projects do not grant Data API access by default
+grant select, insert, update, delete on public.items to authenticated, service_role;

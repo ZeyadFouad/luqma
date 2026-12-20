@@ -228,6 +228,71 @@ html.thx,html.thx *{transition:background-color .35s ease,color .35s ease,border
 .icoRow{display:flex;gap:14px;align-items:center;margin-top:16px;padding-top:14px;border-top:1px solid var(--line)}
 .icoRow img{width:56px;height:56px;border-radius:13px;flex:none;box-shadow:0 0 0 1px var(--line)}
 .icoRow b{display:block;font-size:15px}.icoRow span{display:block;font-size:13px;line-height:1.4;margin-top:2px}
+.pcard{background:var(--card);border-radius:28px;padding:18px}
+.pc-top{display:flex;align-items:center;gap:14px}
+.av{width:58px;height:58px;border-radius:20px;background:var(--acc);color:var(--on-acc);display:grid;place-items:center;font-size:26px;font-weight:800;flex:none}
+.pc-id{flex:1;min-width:0;display:grid}
+.pc-id b{font-size:20px;font-weight:800;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.pc-id b[contenteditable=true]{outline:2px solid var(--acc);border-radius:8px;padding:0 6px}
+.pc-id span{font-size:13px;color:var(--mut);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.rbtn.sm{width:40px;height:40px;background:var(--card2)}
+.rbtn.sm svg{width:18px;height:18px}
+.pc-stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));margin-top:16px;background:var(--card2);border-radius:18px;padding:12px 4px}
+.pc-stats>div{display:grid;justify-items:center;gap:1px}
+.pc-stats>div+div{border-inline-start:1px solid var(--line)}
+.pc-stats b{font-size:17px;font-weight:800;white-space:nowrap}
+.pc-stats span{font-size:12px;color:var(--mut);font-weight:600}
+.pc-chips{display:flex;gap:8px;margin-top:12px;flex-wrap:wrap}
+.chip2{display:inline-flex;align-items:center;gap:5px;background:var(--acc2);color:var(--ink);border-radius:99px;padding:6px 12px;font-size:13px;font-weight:600}
+.chip2 svg{width:16px;height:16px;color:var(--acc)}
+.plan2{display:block;width:100%;text-align:start;background:var(--card);border-radius:24px;padding:16px;margin-top:10px}
+.p2h{display:flex;justify-content:space-between;align-items:center}
+.p2h b{font-size:17px;font-weight:800}
+.p2h .edit{display:flex;align-items:center;gap:5px;color:var(--acc);font-weight:700;font-size:14px}
+.p2h .edit svg{width:16px;height:16px}
+.p2b{display:grid;grid-template-columns:110px minmax(0,1fr);gap:16px;align-items:center;margin-top:12px}
+.p2ring{width:110px;height:110px;position:relative;display:grid;place-items:center;text-align:center}
+.p2ring svg{position:absolute;inset:0;transform:rotate(-90deg)}
+.p2ring b{font-size:22px;font-weight:800;display:block;line-height:1}
+.p2ring span{font-size:11.5px;color:var(--mut);font-weight:600}
+.p2m{display:grid;gap:10px}
+.p2m .mr2{display:grid;grid-template-columns:10px minmax(0,1fr) auto;gap:8px;align-items:center;font-size:14px;font-weight:600}
+.p2m .mr2 i{width:10px;height:10px;border-radius:3px}
+.p2m .mr2 b{font-weight:800}
+.p2m .mr2 small{color:var(--mut);font-weight:600;margin-inline-start:4px}
+.sgrp{font-size:13px;font-weight:700;color:var(--mut);margin:20px 8px 8px}
+.gl{font-size:13px;font-weight:700;color:var(--mut);margin-bottom:10px}
+.kstep{display:flex;align-items:center;gap:10px}
+.kstep button{width:52px;height:52px;border-radius:50%;background:var(--card2);font-size:24px;font-weight:600;flex:none}
+.kstep input{flex:1;text-align:center;font-size:40px;font-weight:800;border:0;background:none;padding:0;letter-spacing:-.02em}
+.presets{display:flex;gap:8px;overflow-x:auto;padding-bottom:4px;scrollbar-width:none}
+.presets button{flex:none;border-radius:99px;padding:0 14px;min-height:40px;background:var(--card2);font-weight:600;font-size:14px}
+.presets button.on{background:var(--acc);color:var(--on-acc)}
+.msl{display:grid;gap:16px;margin-top:16px}
+.msl .h{display:flex;justify-content:space-between;font-weight:700;font-size:14.5px}
+.msl .h span{color:var(--mut);font-weight:600}
+.msl input[type=range]{width:100%;padding:0;border:0;background:none;accent-color:var(--c);height:32px;min-height:32px}
+.msl .bar3{display:flex;height:10px;border-radius:9px;overflow:hidden;gap:2px}
+.msl .bar3 i{display:block;height:100%;transition:width .25s}
+.nst{background:var(--card);border-radius:24px;padding:20px;text-align:center}
+.nst .bell{width:64px;height:64px;border-radius:22px;margin:0 auto 12px;display:grid;place-items:center;background:var(--acc2);color:var(--acc)}
+.nst .bell svg{width:30px;height:30px}
+.nst b{display:block;font-size:19px;font-weight:800}
+.nst p{color:var(--mut);font-size:14.5px;margin:6px auto 14px;max-width:32ch}
+.nst ol{text-align:start;margin:0 0 4px;padding-inline-start:22px;font-size:14.5px;line-height:1.7}
+.tg{display:flex;align-items:center;gap:12px;padding:14px 0;border-bottom:1px solid var(--line)}
+.tg:last-child{border-bottom:0}
+.tg .tx{flex:1;min-width:0}.tg .tx b{display:block;font-size:15.5px}.tg .tx span{font-size:13px;color:var(--mut)}
+.sw2{position:relative;width:52px;height:32px;flex:none}
+.sw2 input{position:absolute;inset:0;opacity:0;margin:0;min-height:0;cursor:pointer;z-index:1}
+.sw2 i{position:absolute;inset:0;border-radius:99px;background:var(--line);transition:background .2s}
+.sw2 i::after{content:"";position:absolute;top:3px;inset-inline-start:3px;width:26px;height:26px;border-radius:50%;background:#fff;box-shadow:0 1px 3px rgb(0 0 0/.25);transition:transform .2s}
+.sw2 input:checked+i{background:var(--acc)}
+.sw2 input:checked+i::after{transform:translateX(20px)}
+:lang(ar) .sw2 input:checked+i::after{transform:translateX(-20px)}
+.tms{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;padding:0 0 14px;border-bottom:1px solid var(--line)}
+.tms label{display:grid;gap:4px;font-size:12.5px;color:var(--mut);font-weight:600}
+.tms input,.tms select{padding:10px 4px;font-size:15px;text-align:center;min-width:0}
 .rlist{display:grid;gap:8px}
 .ri{display:flex;align-items:center;gap:12px;background:var(--card);border-radius:18px;padding:10px 10px 10px 12px}
 .ri .th{width:46px;height:46px;border-radius:14px;flex:none;display:grid;place-items:center;color:#fff;font-weight:800;font-size:18px;object-fit:cover}
@@ -247,6 +312,8 @@ html.thx,html.thx *{transition:background-color .35s ease,color .35s ease,border
 <symbol id="i-check" viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></symbol>
 <symbol id="i-copy" viewBox="0 0 24 24"><rect x="8" y="8" width="12" height="12" rx="3"/><path d="M16 8V6a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h2"/></symbol>
 <symbol id="i-moon" viewBox="0 0 24 24"><path d="M20 14.5A8 8 0 0 1 9.5 4 8 8 0 1 0 20 14.5z"/></symbol>
+<symbol id="i-bell" viewBox="0 0 24 24"><path d="M6 16V11a6 6 0 0 1 12 0v5l2 2H4zM10 20a2 2 0 0 0 4 0"/></symbol>
+<symbol id="i-palette" viewBox="0 0 24 24"><path d="M12 3a9 9 0 1 0 0 18c1.5 0 2-1 2-2s-1-1.5-1-2.5S14 15 15 15h2a4 4 0 0 0 4-4c0-4.4-4-8-9-8z"/><circle cx="7.5" cy="11" r="1.2"/><circle cx="10.5" cy="7.5" r="1.2"/><circle cx="15" cy="8" r="1.2"/></symbol>
 <symbol id="i-home" viewBox="0 0 24 24"><path d="M3 10.5 12 3l9 7.5V20a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/></symbol>
 <symbol id="i-chart" viewBox="0 0 24 24"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></symbol>
 <symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol>
@@ -602,31 +669,31 @@ html.thx,html.thx *{transition:background-color .35s ease,color .35s ease,border
   <!-- PROFILE -->
   <section id="v-prof" hidden>
     <div class="top"><div class="logo" data-i="profile">Profile</div><span class="pill" id="syncPill" style="font-weight:600;font-size:13px"></span></div>
-    <div class="card" style="margin-bottom:10px">
-      <b style="font-size:18px" data-i="appearance">Appearance</b>
-      <div class="seg" id="thSeg" style="margin-top:12px"><button data-th="auto" data-i="thAuto">Auto</button><button data-th="light" data-i="thLight">Light</button><button data-th="dark" data-i="thDark">Dark</button></div>
-      <div class="accs" id="accs"></div>
-      <div class="icoRow"><img id="icoPrev" src="/icons/pom-l.png" alt="" width="56" height="56"><div><b data-i="homeIcon">Home Screen icon</b><span class="mut" data-i="homeIconS">To use this icon, remove Luqma from your Home Screen and add it again from Safari.</span></div></div>
+    <div class="pcard">
+      <div class="pc-top"><div class="av" id="pAv">Z</div><div class="pc-id"><b id="pName">You</b><span id="pEmail"></span><span id="pSince"></span></div><button class="rbtn sm" id="pNameEd" aria-label="Edit name"><svg class="i"><use href="#i-pen"/></svg></button></div>
+      <div class="pc-stats"><div><b class="num" id="psW">–</b><span data-i="current">Current</span></div><div><b class="num" id="psG">–</b><span data-i="target">Goal</span></div><div><b class="num" id="psB">–</b><span>BMI</span></div><div><b class="num" id="psL">–</b><span id="psLl" data-i="lostL">Lost</span></div></div>
+      <div class="pc-chips"><span class="chip2"><svg class="i"><use href="#i-flame"/></svg><b class="num" id="pStk">0</b> <span data-i="dayStreak">day streak</span></span><span class="chip2"><svg class="i"><use href="#i-check"/></svg><b class="num" id="pDays">0</b> <span data-i="daysLogged">days logged</span></span></div>
     </div>
-    <div class="card">
-      <b style="font-size:18px" data-i="dailyGoals">Daily goals</b>
-      <form class="ggrid" id="goalForm" style="margin-top:12px">
-        <label><span data-i="calories">Calories</span><input id="gK" type="number" inputmode="numeric" min="0"></label>
-        <label><span data-i="protein">Protein (g)</span><input id="gP" type="number" inputmode="numeric" min="0"></label>
-        <label><span data-i="carbs">Carbs (g)</span><input id="gC" type="number" inputmode="numeric" min="0"></label>
-        <label><span data-i="fat">Fat (g)</span><input id="gF" type="number" inputmode="numeric" min="0"></label>
-        <label><span data-i="glasses">Water (glasses)</span><input id="gW" type="number" inputmode="numeric" min="1"></label>
-        <label><span data-i="goalW">Goal weight (kg)</span><input id="gGW" type="number" inputmode="decimal" step="0.1" min="0"></label>
-        <label style="grid-column:1/-1;display:flex;align-items:center;gap:10px;font-size:15px;color:var(--ink)"><input type="checkbox" id="gBurn" style="width:22px;min-height:22px;accent-color:var(--acc)"><span data-i="addBurn">Add calories burned to my daily budget</span></label>
-        <button class="btn" style="grid-column:1/-1;margin-top:4px" type="submit" data-i="saveGoals">Save goals</button>
-      </form>
-    </div>
-    <div class="list" style="margin-top:10px">
-      <button class="row" id="replanBtn"><span class="ic"><svg class="i"><use href="#i-target"/></svg></span><span data-i="replan">Recalculate my plan</span><svg class="i r flip"><use href="#i-next"/></svg></button>
+    <button class="plan2" id="planCard">
+      <div class="p2h"><b data-i="yourPlan">Your daily plan</b><span class="edit"><svg class="i"><use href="#i-pen"/></svg><span data-i="edit">Edit</span></span></div>
+      <div class="p2b"><div class="p2ring" id="p2ring"></div><div class="p2m" id="p2m"></div></div>
+    </button>
+    <div class="sgrp" data-i="sPlan">Plan</div>
+    <div class="list">
+      <button class="row" data-scr="goalScr"><span class="ic"><svg class="i"><use href="#i-target"/></svg></span><span data-i="goalsPlan">Goals &amp; plan</span><svg class="i r flip"><use href="#i-next"/></svg></button>
+      <button class="row" data-scr="fastScr"><span class="ic"><svg class="i"><use href="#i-moon"/></svg></span><span data-i="fastRow">Fasting &amp; Ramadan</span><span class="r" id="fastV"></span></button>
       <button class="row" id="healthBtn"><span class="ic"><svg class="i"><use href="#i-heart"/></svg></span><span data-i="healthRow">Apple Health &amp; band</span><span class="r" id="healthV"></span></button>
+    </div>
+    <div class="sgrp" data-i="sApp">App</div>
+    <div class="list">
+      <button class="row" data-scr="notifScr"><span class="ic"><svg class="i"><use href="#i-bell"/></svg></span><span data-i="notifs">Notifications</span><span class="r" id="notifV"></span></button>
+      <button class="row" data-scr="apprScr"><span class="ic"><svg class="i"><use href="#i-palette"/></svg></span><span data-i="appearance">Appearance</span><span class="r" id="apprV"></span></button>
       <button class="row" id="langBtn"><span class="ic"><svg class="i"><use href="#i-globe"/></svg></span><span data-i="language">Language</span><span class="r" id="langV">English</span></button>
-      <button class="row" id="csvBtn"><span class="ic"><svg class="i"><use href="#i-dl"/></svg></span><span data-i="csv">Export data (CSV)</span></button>
       <button class="row" id="instBtn" hidden><span class="ic"><svg class="i"><use href="#i-desk"/></svg></span><span id="instTxt" data-i="install">Install app</span></button>
+    </div>
+    <div class="sgrp" data-i="sData">Data &amp; account</div>
+    <div class="list">
+      <button class="row" id="csvBtn"><span class="ic"><svg class="i"><use href="#i-dl"/></svg></span><span data-i="csv">Export data (CSV)</span></button>
       <button class="row" id="outBtn"><span class="ic"><svg class="i flip"><use href="#i-back"/></svg></span><span data-i="signOut">Sign out</span><span class="r" id="whoami"></span></button>
     </div>
     <p class="mut" style="font-size:13px;margin:14px 6px" data-i="disclaimer">AI and barcode values are estimates. Check labels when accuracy matters.</p>
@@ -736,6 +803,50 @@ html.thx,html.thx *{transition:background-color .35s ease,color .35s ease,border
   <div class="body hs" id="hsBody"></div>
 </div>
 
+
+<!-- GOALS & PLAN -->
+<div class="scr" id="goalScr" role="dialog" aria-label="Goals">
+  <div class="hdr"><button class="rbtn" data-back aria-label="Back"><svg class="i flip"><use href="#i-back"/></svg></button><h3 data-i="goalsPlan">Goals &amp; plan</h3><span style="width:44px"></span></div>
+  <div class="body">
+    <div class="card">
+      <div class="gl" data-i="calories">Calories</div>
+      <div class="kstep"><button type="button" data-k="-50" aria-label="-50">−</button><input id="gK" type="number" inputmode="numeric" min="800" max="6000" class="num"><button type="button" data-k="50" aria-label="+50">+</button></div>
+      <div class="mut" style="text-align:center;font-size:13px" data-i="kcalDay">kcal per day</div>
+    </div>
+    <div class="card" style="margin-top:10px">
+      <div class="gl" data-i="macroSplit">Macro split</div>
+      <div class="presets" id="presets"></div>
+      <div class="msl" id="msl"></div>
+    </div>
+    <div class="card" style="margin-top:10px">
+      <div class="ggrid">
+        <label><span data-i="glasses">Water (glasses)</span><input id="gW" type="number" inputmode="numeric" min="1"></label>
+        <label><span data-i="goalW">Goal weight (kg)</span><input id="gGW" type="number" inputmode="decimal" step="0.1" min="0"></label>
+        <label style="grid-column:1/-1;display:flex;align-items:center;gap:10px;font-size:15px;color:var(--ink)"><input type="checkbox" id="gBurn" style="width:22px;min-height:22px;accent-color:var(--acc)"><span data-i="addBurn">Add calories burned to my daily budget</span></label>
+      </div>
+    </div>
+    <button class="btn sec" id="replanBtn" style="margin-top:10px"><svg class="i"><use href="#i-target"/></svg><span data-i="replan">Recalculate my plan</span></button>
+  </div>
+  <div class="foot"><button class="btn" id="goalSave" data-i="saveGoals">Save goals</button></div>
+</div>
+
+<!-- APPEARANCE -->
+<div class="scr" id="apprScr" role="dialog" aria-label="Appearance">
+  <div class="hdr"><button class="rbtn" data-back aria-label="Back"><svg class="i flip"><use href="#i-back"/></svg></button><h3 data-i="appearance">Appearance</h3><span style="width:44px"></span></div>
+  <div class="body"><div class="card">
+      <div class="seg" id="thSeg" style="margin-top:12px"><button data-th="auto" data-i="thAuto">Auto</button><button data-th="light" data-i="thLight">Light</button><button data-th="dark" data-i="thDark">Dark</button></div>
+      <div class="accs" id="accs"></div>
+      <div class="icoRow"><img id="icoPrev" src="/icons/pom-l.png" alt="" width="56" height="56"><div><b data-i="homeIcon">Home Screen icon</b><span class="mut" data-i="homeIconS">To use this icon, remove Luqma from your Home Screen and add it again from Safari.</span></div></div>
+  </div></div>
+</div>
+
+
+<!-- NOTIFICATIONS -->
+<div class="scr" id="notifScr" role="dialog" aria-label="Notifications">
+  <div class="hdr"><button class="rbtn" data-back aria-label="Back"><svg class="i flip"><use href="#i-back"/></svg></button><h3 data-i="notifs">Notifications</h3><span style="width:44px"></span></div>
+  <div class="body" id="nBody"></div>
+</div>
+
 <!-- SEARCH -->
 <div class="scr" id="searchScr" role="dialog" aria-label="Search foods">
   <div class="hdr"><button class="rbtn" id="srBack" aria-label="Back"><svg class="i flip"><use href="#i-back"/></svg></button><div class="sbox"><svg class="i"><use href="#i-search"/></svg><input id="srQ" type="search" data-ip="searchPh" placeholder="Search foods, e.g. shawarma" autocomplete="off" enterkeyhint="search"></div></div>
@@ -825,8 +936,8 @@ meals:{Breakfast:'فطور',Lunch:'غداء',Dinner:'عشاء',Snack:'وجبة �
 };
 let lang=(navigator.language||'').toLowerCase().startsWith('ar')?'ar':'en';try{lang=localStorage.getItem('luqma.lang')||lang}catch{}
 function setLang(l){lang=l;try{localStorage.setItem('luqma.lang',l)}catch{}applyLang()}
-Object.assign(I18N.en,{greetM:'Good morning',greetA:'Good afternoon',greetE:'Good evening',todayW:'Today',kcalLeftS:'kcal left',kcalOverS:'kcal over',qScan:'Scan',qSearch:'Search',qType:'Type',qRecent:'Recent',emptyT:'Your plate is empty',emptyS:'Scan your first meal or search for it. It takes a few seconds.',appearance:'Appearance',thAuto:'Auto',thLight:'Light',thDark:'Dark',acc_pom:'Pomegranate',acc_indigo:'Indigo',acc_zaatar:"Za'atar",acc_saffron:'Saffron',acc_gulf:'Gulf',acc_qahwa:'Qahwa',copyY:"Copy yesterday's meals",copiedN:n=>`Copied ${n} ${n===1?'meal':'meals'}`,noYday:'Nothing logged yesterday',frequent:'Your usual meals',noRecent:'Meals you log show up here, ready to add in one tap.',swipeDel:'Delete',swipeEdit:'Edit',deletedT:'Meal deleted',homeIcon:'Home Screen icon',homeIconS:'To use this icon, remove Luqma from your Home Screen and add it again from Safari.',swipeTip:'Swipe a meal left to delete it or right to edit it. Swipe the ring to change days.',gotIt:'Got it',timesN:n=>`${n}×`});
-Object.assign(I18N.ar,{greetM:'صباح الخير',greetA:'مساء الخير',greetE:'مساء الخير',todayW:'اليوم',kcalLeftS:'سعرة متبقية',kcalOverS:'سعرة زائدة',qScan:'تصوير',qSearch:'بحث',qType:'كتابة',qRecent:'الأخيرة',emptyT:'طبقك فارغ',emptyS:'صوّر وجبتك الأولى أو ابحث عنها، الأمر يستغرق ثوانٍ.',appearance:'المظهر',thAuto:'تلقائي',thLight:'فاتح',thDark:'داكن',acc_pom:'رمّان',acc_indigo:'نيلي',acc_zaatar:'زعتر',acc_saffron:'زعفران',acc_gulf:'خليج',acc_qahwa:'قهوة',copyY:'انسخ وجبات الأمس',copiedN:n=>`تم نسخ ${n} ${n===1?'وجبة':'وجبات'}`,noYday:'لا شيء مسجّل بالأمس',frequent:'وجباتك المعتادة',noRecent:'ستظهر هنا الوجبات التي تسجّلها لتضيفها بلمسة واحدة.',swipeDel:'حذف',swipeEdit:'تعديل',deletedT:'تم حذف الوجبة',homeIcon:'أيقونة الشاشة الرئيسية',homeIconS:'لاستخدام هذه الأيقونة، احذف لقمة من الشاشة الرئيسية ثم أضفه مجدداً من Safari.',swipeTip:'اسحب الوجبة لليسار لحذفها أو لليمين لتعديلها، واسحب الحلقة لتغيير اليوم.',gotIt:'حسناً',timesN:n=>`${n}×`});
+Object.assign(I18N.en,{greetM:'Good morning',greetA:'Good afternoon',greetE:'Good evening',todayW:'Today',kcalLeftS:'kcal left',kcalOverS:'kcal over',qScan:'Scan',qSearch:'Search',qType:'Type',qRecent:'Recent',emptyT:'Your plate is empty',emptyS:'Scan your first meal or search for it. It takes a few seconds.',appearance:'Appearance',thAuto:'Auto',thLight:'Light',thDark:'Dark',acc_pom:'Pomegranate',acc_indigo:'Indigo',acc_zaatar:"Za'atar",acc_saffron:'Saffron',acc_gulf:'Gulf',acc_qahwa:'Qahwa',copyY:"Copy yesterday's meals",copiedN:n=>`Copied ${n} ${n===1?'meal':'meals'}`,noYday:'Nothing logged yesterday',frequent:'Your usual meals',noRecent:'Meals you log show up here, ready to add in one tap.',swipeDel:'Delete',swipeEdit:'Edit',deletedT:'Meal deleted',homeIcon:'Home Screen icon',nHomeT:'Add Luqma to your Home Screen first',nHomeP:'On iPhone, notifications only work from the Home Screen app.',nHomeSteps:['Open luqma-nine.vercel.app in Safari','Tap Share, then Add to Home Screen','Open Luqma from the new icon and come back here'],nBlockedT:'Notifications are blocked',nBlockedP:'Turn them on in iPhone Settings → Notifications → Luqma.',nOffT:'Stay on track with reminders',nOffP:'Meal reminders, a daily summary and streak alerts. You choose what and when.',nEnable:'Turn on notifications',nOnT:'Notifications are on',nFail:"Couldn't turn on notifications. Try again.",nDenied:'Notifications were not allowed',nAll:'Notifications',nAllS:'Turn all Luqma notifications on or off',nMeals:'Meal reminders',nMealsS:"Only if you haven't logged that meal yet",nSum:'Daily summary',nSumS:'Calories and protein at the end of the day',nAt:'Time',nStreak:'Streak alert',nStreakS:'At 9 pm if nothing is logged and your streak is at risk',nWeekly:'Weekly report',nWeeklyS:'Your Luqma Score every Sunday at 8 pm',nWeigh:'Weigh-in reminder',nWeighS:'At 8 am on your weigh-in day',nDay:'Day',nQuiet:'Quiet hours',nQuietS:'No notifications during this time',nFrom:'From',nTo:'To',nTest:'Send a test notification',nTestSent:'Test sent. It should arrive in a few seconds.',you:'You',lostL:'Lost',gainedL:'Gained',dayStreak:'day streak',daysLogged:'days logged',yourPlan:'Your daily plan',edit:'Edit',sPlan:'Plan',sApp:'App',sData:'Data & account',goalsPlan:'Goals & plan',fastRow:'Fasting & Ramadan',notifs:'Notifications',kcalDay:'kcal per day',macroSplit:'Macro split',pre_bal:'Balanced',pre_hp:'High protein',pre_lc:'Low carb',pre_keto:'Keto',pre_custom:'Custom',memberSince:d=>`Member since ${d}`,onL:'On',offL:'Off',fatRem:'Fat (the rest)',savedT:'Saved',homeIconS:'To use this icon, remove Luqma from your Home Screen and add it again from Safari.',swipeTip:'Swipe a meal left to delete it or right to edit it. Swipe the ring to change days.',gotIt:'Got it',timesN:n=>`${n}×`});
+Object.assign(I18N.ar,{greetM:'صباح الخير',greetA:'مساء الخير',greetE:'مساء الخير',todayW:'اليوم',kcalLeftS:'سعرة متبقية',kcalOverS:'سعرة زائدة',qScan:'تصوير',qSearch:'بحث',qType:'كتابة',qRecent:'الأخيرة',emptyT:'طبقك فارغ',emptyS:'صوّر وجبتك الأولى أو ابحث عنها، الأمر يستغرق ثوانٍ.',appearance:'المظهر',thAuto:'تلقائي',thLight:'فاتح',thDark:'داكن',acc_pom:'رمّان',acc_indigo:'نيلي',acc_zaatar:'زعتر',acc_saffron:'زعفران',acc_gulf:'خليج',acc_qahwa:'قهوة',copyY:'انسخ وجبات الأمس',copiedN:n=>`تم نسخ ${n} ${n===1?'وجبة':'وجبات'}`,noYday:'لا شيء مسجّل بالأمس',frequent:'وجباتك المعتادة',noRecent:'ستظهر هنا الوجبات التي تسجّلها لتضيفها بلمسة واحدة.',swipeDel:'حذف',swipeEdit:'تعديل',deletedT:'تم حذف الوجبة',homeIcon:'أيقونة الشاشة الرئيسية',nHomeT:'أضف لقمة إلى الشاشة الرئيسية أولاً',nHomeP:'في الآيفون تعمل الإشعارات فقط من تطبيق الشاشة الرئيسية.',nHomeSteps:['افتح luqma-nine.vercel.app في Safari','اضغط مشاركة ثم أضف إلى الشاشة الرئيسية','افتح لقمة من الأيقونة الجديدة وارجع إلى هنا'],nBlockedT:'الإشعارات محظورة',nBlockedP:'فعّلها من إعدادات الآيفون ← الإشعارات ← لقمة.',nOffT:'ابقَ على المسار مع التذكيرات',nOffP:'تذكير بالوجبات وملخص يومي وتنبيه للسلسلة. أنت تختار ماذا ومتى.',nEnable:'فعّل الإشعارات',nOnT:'تم تفعيل الإشعارات',nFail:'تعذّر تفعيل الإشعارات. حاول مجدداً.',nDenied:'لم يتم السماح بالإشعارات',nAll:'الإشعارات',nAllS:'تشغيل أو إيقاف كل إشعارات لقمة',nMeals:'تذكير بالوجبات',nMealsS:'فقط إذا لم تسجّل الوجبة بعد',nSum:'الملخص اليومي',nSumS:'السعرات والبروتين في نهاية اليوم',nAt:'الوقت',nStreak:'تنبيه السلسلة',nStreakS:'الساعة 9 مساءً إذا لم تسجّل شيئاً وسلسلتك مهددة',nWeekly:'التقرير الأسبوعي',nWeeklyS:'نقاط لقمة كل أحد الساعة 8 مساءً',nWeigh:'تذكير الوزن',nWeighS:'الساعة 8 صباحاً في يوم الوزن',nDay:'اليوم',nQuiet:'ساعات الهدوء',nQuietS:'لا إشعارات خلال هذا الوقت',nFrom:'من',nTo:'إلى',nTest:'أرسل إشعاراً تجريبياً',nTestSent:'تم الإرسال. سيصل خلال ثوانٍ.',you:'أنت',lostL:'نزلت',gainedL:'زدت',dayStreak:'يوم متتالي',daysLogged:'يوم مسجّل',yourPlan:'خطتك اليومية',edit:'تعديل',sPlan:'الخطة',sApp:'التطبيق',sData:'البيانات والحساب',goalsPlan:'الأهداف والخطة',fastRow:'الصيام ورمضان',notifs:'الإشعارات',kcalDay:'سعرة في اليوم',macroSplit:'توزيع المغذيات',pre_bal:'متوازن',pre_hp:'بروتين عالٍ',pre_lc:'كربوهيدرات قليلة',pre_keto:'كيتو',pre_custom:'مخصص',memberSince:d=>`عضو منذ ${d}`,onL:'مفعّل',offL:'متوقف',fatRem:'الدهون (الباقي)',savedT:'تم الحفظ',homeIconS:'لاستخدام هذه الأيقونة، احذف لقمة من الشاشة الرئيسية ثم أضفه مجدداً من Safari.',swipeTip:'اسحب الوجبة لليسار لحذفها أو لليمين لتعديلها، واسحب الحلقة لتغيير اليوم.',gotIt:'حسناً',timesN:n=>`${n}×`});
 const T=k=>I18N[lang][k]??I18N.en[k]??k;
 const loc=()=>lang==='ar'?'ar-EG-u-nu-latn':'en';
 function applyLang(){
@@ -902,7 +1013,7 @@ function render(){
   s+=`<button class="arr" data-wk="1" aria-label="Next week" ${ws.getTime()+7*864e5>todayNoon()?'disabled style="opacity:.2"':''}><svg class="i"><use href="#i-next"/></svg></button>`;
   $('#strip').innerHTML=s;
   // greeting
-  const hr=new Date().getHours();$('#greet').textContent=T(hr>=5&&hr<12?'greetM':hr>=12&&hr<17?'greetA':'greetE');
+  const hr=new Date().getHours();$('#greet').textContent=T(hr>=5&&hr<12?'greetM':hr>=12&&hr<17?'greetA':'greetE')+(profile?.name||uEmail?(lang==='ar'?'، ':', ')+userName():'');
   $('#greetD').textContent=(k===dkey(new Date())?T('todayW')+' · ':'')+day.toLocaleDateString(loc(),{weekday:k===dkey(new Date())?undefined:'long',day:'numeric',month:'long'});
   // hero
   const left=g-t.kcal,C=578.05,pct=Math.min(1,t.kcal/g);
@@ -985,10 +1096,24 @@ function renderSaved(){
   else{const seen=new Set();for(const m of mealsArr().sort((a,b)=>(b.at||0)-(a.at||0))){const key=(m.name||'').toLowerCase();if(seen.has(key))continue;seen.add(key);items.push({...m,_k:'rec'});if(items.length>=20)break}}
   $('#sList').innerHTML=items.length?items.map(it=>`<button class="fi" data-saved="${esc(it._k)}:${esc(it.id)}"><span class="th" style="background:${tint(it.name)}">${esc((it.name||'?').trim().charAt(0).toUpperCase())}</span><div><div class="nm"><span>${esc(it.name)}</span>${it.brand?`<span class="tm">${esc(it.brand)}</span>`:''}</div><div class="kc"><svg class="i"><use href="#i-flame"/></svg><span class="num">${fmt(num(it.kcal))} ${esc(T('kcal'))}${it._k==='prod'?' · '+esc(T('per100')):''}</span></div>${it._k!=='prod'?`<div class="mm num"><span><i style="background:var(--pro)"></i>${num(it.p)}g</span><span><i style="background:var(--carb)"></i>${num(it.c)}g</span><span><i style="background:var(--fat)"></i>${num(it.f)}g</span></div>`:''}</div></button>`).join(''):`<div class="empty"><span class="mut">${esc(T('noSaved'))}</span></div>`;
 }
+function userName(){return (profile?.name||'').trim()||((uEmail||'').split('@')[0].replace(/[._\d]+/g,' ').trim().replace(/^\w/,c=>c.toUpperCase()))||T('you')}
 function renderProf(){
   drawAppearance();
-  if($('#goalForm').contains(document.activeElement))return;
-  $('#gK').value=num(goals.kcal);$('#gP').value=num(goals.p);$('#gC').value=num(goals.c);$('#gF').value=num(goals.f);$('#gW').value=num(goals.water)||8;$('#gGW').value=goals.goalW||profile?.goalW||'';$('#gBurn').checked=goals.eatBurn===true;
+  const nm=userName();if(document.activeElement!==$('#pName'))$('#pName').textContent=nm;$('#pAv').textContent=(nm.trim()[0]||'L').toUpperCase();
+  $('#pEmail').textContent=uEmail||'';
+  const first=[...mealsArr().map(m=>m.date)].sort()[0];const since=uCreated?new Date(uCreated):first?new Date(first):null;
+  $('#pSince').textContent=since?T('memberSince')(since.toLocaleDateString(loc(),{month:'long',year:'numeric'})):'';
+  const ws=[...D.weights.values()].filter(w=>+w.kg>0).sort((a,b)=>a.date<b.date?-1:1);const cur=+(ws.at(-1)?.kg||profile?.weight||0),st=+(profile?.weight||ws[0]?.kg||0),gw=+(goals.goalW||profile?.goalW||0),h=+profile?.height;
+  $('#psW').textContent=cur?cur.toFixed(1):'–';$('#psG').textContent=gw?(+gw).toFixed(1):'–';$('#psB').textContent=h&&cur?(cur/((h/100)**2)).toFixed(1):'–';
+  const d=st&&cur?st-cur:0;$('#psL').textContent=d?Math.abs(d).toFixed(1):'–';$('#psLl').textContent=d<0?T('gainedL'):T('lostL');
+  $('#pStk').textContent=streak();$('#pDays').textContent=new Set(mealsArr().map(m=>m.date)).size;
+  const k=num(goals.kcal)||2000,P=num(goals.p),Cb=num(goals.c),F=num(goals.f),tot=P*4+Cb*4+F*9||1;
+  const segs=[[P*4/tot,'--pro'],[Cb*4/tot,'--carb'],[F*9/tot,'--fat']];let off=0;const R0=46,CC=2*Math.PI*R0;
+  $('#p2ring').innerHTML=`<svg viewBox="0 0 110 110"><circle cx="55" cy="55" r="${R0}" fill="none" stroke="var(--card2)" stroke-width="12"/>${segs.map(([f,c])=>{const L=Math.max(0,f*CC-3);const el=`<circle cx="55" cy="55" r="${R0}" fill="none" stroke="var(${c})" stroke-width="12" stroke-dasharray="${L} ${CC}" stroke-dashoffset="${-off}"/>`;off+=f*CC;return el}).join('')}</svg><div><b class="num">${fmt(k)}</b><span>${esc(T('kcal'))}</span></div>`;
+  $('#p2m').innerHTML=[['protein',P,'--pro',P*4],['carbs',Cb,'--carb',Cb*4],['fat',F,'--fat',F*9]].map(([n,g,c,kc])=>`<div class="mr2"><i style="background:var(${c})"></i><span>${esc(String(T(n)).replace(/\s*\(.*\)/,''))}</span><span class="num"><b>${fmt(g)}g</b><small>${Math.round(kc/tot*100)}%</small></span></div>`).join('');
+  $('#notifV').textContent=notifOn()?T('onL'):T('offL');
+  $('#apprV').textContent=T(ui.theme==='auto'?'thAuto':ui.theme==='dark'?'thDark':'thLight')+' · '+T('acc_'+(ui.acc||'pom'));
+  if(typeof fastLabel==='function')$('#fastV').textContent=fastLabel();
 }
 
 /* ---------- navigation ---------- */
@@ -1555,7 +1680,6 @@ for(const [id,d] of [['#wDn',-.1],['#wUp',.1]]){const b=$(id);b.onpointerdown=()
 $('#wSave').onclick=async()=>{const k=dkey(day);try{await put('weights',k,{date:k,kg:wv});closeSheet()}catch{toast(T('saveFail'))}};
 
 /* ---------- profile ---------- */
-$('#goalForm').addEventListener('submit',async e=>{e.preventDefault();goals={...goals,kcal:num($('#gK').value)||2000,p:num($('#gP').value),c:num($('#gC').value),f:num($('#gF').value),water:num($('#gW').value)||8,goalW:+$('#gGW').value||0,eatBurn:$("#gBurn").checked};try{await saveSettings();document.activeElement.blur();toast('✓')}catch{toast(T('saveFail'))}});
 $('#langBtn').onclick=()=>setLang(lang==='ar'?'en':'ar');
 $('#outBtn').onclick=()=>sb?.auth.signOut();
 $('#replanBtn').onclick=()=>startOb(1);
@@ -1653,10 +1777,10 @@ $('#lGo').onclick=async()=>{
 };
 for(const id of ['#lEmail','#lPass'])$(id).addEventListener('keydown',e=>{if(e.key==='Enter')$('#lGo').click()});
 async function start(s){
-  if(uid===s.user.id)return;uid=s.user.id;$('#login').hidden=true;$('#whoami').textContent=s.user.email||'';
+  if(uid===s.user.id)return;uid=s.user.id;uEmail=s.user.email||'';uCreated=s.user.created_at||null;$('#login').hidden=true;$('#whoami').textContent=s.user.email||'';
   if(lsLoad()){mode='local';syncUI();render();hideSplash()}
   try{await pull(true);syncUI()}catch{mode='local';render()}
-  hideSplash();
+  hideSplash();dispatchEvent(new Event('luqma:ready'));
   if(!profile&&!mealsArr().length)startOb(0);
 }
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'&&uid&&$('#cam').hidden&&$('#anz').hidden)pull().catch(()=>{})});
@@ -1742,6 +1866,98 @@ function hideSplash(){if(spDone)return;spDone=true;setTimeout(()=>{$('#splash').
 setTimeout(hideSplash,4500);
 
 $$('.scr').forEach(el=>el.addEventListener('scroll',()=>el.classList.toggle('sc',el.scrollTop>30),{passive:true}));
+
+/* ---------- profile screens ---------- */
+let uEmail='',uCreated=null;
+function openScr(id){closeSheet();const el=$('#'+id);if(id==='goalScr')initGoalEd();if(id==='notifScr')drawNotif?.();if(id==='fastScr')drawFast?.();el.classList.add('on');el.scrollTop=0;lockScroll()}
+document.addEventListener('click',e=>{const o=e.target.closest('[data-scr]');if(o){openScr(o.dataset.scr);return}const b=e.target.closest('[data-back]');if(b){b.closest('.scr').classList.remove('on');lockScroll();render()}});
+$('#planCard').onclick=()=>openScr('goalScr');
+$('#pNameEd').onclick=()=>{const n=$('#pName');n.contentEditable='true';n.focus();const r=document.createRange();r.selectNodeContents(n);const sl=getSelection();sl.removeAllRanges();sl.addRange(r)};
+$('#pName').addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();e.target.blur()}});
+$('#pName').addEventListener('blur',async e=>{if(e.target.contentEditable!=='true')return;e.target.contentEditable='false';const v=e.target.textContent.trim().slice(0,40);profile={...(profile||{}),name:v};try{await saveSettings()}catch{}render()});
+const PRESETS={bal:[30,40,30],hp:[40,35,25],lc:[35,20,45],keto:[25,5,70]};
+let gEd={k:2000,p:30,c:40,preset:'custom'};
+function initGoalEd(){const k=num(goals.kcal)||2000,P=num(goals.p),C=num(goals.c),F=num(goals.f),tot=P*4+C*4+F*9;
+  gEd={k,p:tot?Math.round(P*4/tot*100):30,c:tot?Math.round(C*4/tot*100):40,preset:goals.preset||'custom'};
+  $('#gK').value=k;$('#gW').value=num(goals.water)||8;$('#gGW').value=goals.goalW||profile?.goalW||'';$('#gBurn').checked=goals.eatBurn===true;drawGoalEd()}
+function drawGoalEd(){const f=100-gEd.p-gEd.c,k=+$('#gK').value||gEd.k;
+  $('#presets').innerHTML=['bal','hp','lc','keto','custom'].map(x=>`<button type="button" data-pre="${x}" class="${gEd.preset===x?'on':''}">${esc(T('pre_'+x))}</button>`).join('');
+  const g=(pc,d)=>Math.round(k*pc/100/d);
+  $('#msl').innerHTML=`<div class="bar3"><i style="width:${gEd.p}%;background:var(--pro)"></i><i style="width:${gEd.c}%;background:var(--carb)"></i><i style="width:${f}%;background:var(--fat)"></i></div>`+
+   [['p','protein','--pro',gEd.p,4,10,60],['c','carbs','--carb',gEd.c,4,5,65]].map(([key,n,col,v,d,mn,mx])=>`<div><div class="h"><span style="color:var(--ink)">${esc(String(T(n)).replace(/\s*\(.*\)/,''))}</span><span class="num">${g(v,d)}g · ${v}%</span></div><input type="range" min="${mn}" max="${mx}" value="${v}" data-m="${key}" style="--c:var(${col})" aria-label="${esc(T(n))}"></div>`).join('')+
+   `<div><div class="h"><span style="color:var(--ink)">${esc(T('fatRem'))}</span><span class="num">${g(f,9)}g · ${f}%</span></div></div>`}
+$('#presets').addEventListener('click',e=>{const b=e.target.closest('[data-pre]');if(!b)return;gEd.preset=b.dataset.pre;if(PRESETS[gEd.preset])[gEd.p,gEd.c]=PRESETS[gEd.preset];drawGoalEd()});
+$('#msl').addEventListener('input',e=>{const r=e.target.closest('[data-m]');if(!r)return;let v=+r.value;if(r.dataset.m==='p'){gEd.p=Math.min(v,90-gEd.c)}else{gEd.c=Math.min(v,90-gEd.p)}gEd.preset='custom';
+  const f=100-gEd.p-gEd.c,k=+$('#gK').value||gEd.k;const bar=$('#msl .bar3').children;bar[0].style.width=gEd.p+'%';bar[1].style.width=gEd.c+'%';bar[2].style.width=f+'%';
+  const hs=$$('#msl .h span.num');hs[0].textContent=`${Math.round(k*gEd.p/400)}g · ${gEd.p}%`;hs[1].textContent=`${Math.round(k*gEd.c/400)}g · ${gEd.c}%`;hs[2].textContent=`${Math.round(k*f/900)}g · ${f}%`;
+  $$('#presets button').forEach(b=>b.classList.toggle('on',b.dataset.pre==='custom'))});
+$('#msl').addEventListener('change',()=>drawGoalEd());
+$('#gK').addEventListener('input',()=>drawGoalEd());
+$$('.kstep [data-k]').forEach(b=>b.onclick=()=>{$('#gK').value=Math.max(800,Math.min(6000,(+$('#gK').value||0)+ +b.dataset.k));drawGoalEd()});
+$('#goalSave').onclick=async()=>{const k=Math.max(800,num($('#gK').value)||2000),f=100-gEd.p-gEd.c;
+  goals={...goals,kcal:k,p:Math.round(k*gEd.p/400),c:Math.round(k*gEd.c/400),f:Math.round(k*f/900),preset:gEd.preset,water:num($('#gW').value)||8,goalW:+$('#gGW').value||0,eatBurn:$('#gBurn').checked};
+  try{await saveSettings();$('#goalScr').classList.remove('on');lockScroll();render();toast(T('savedT'))}catch{toast(T('saveFail'))}};
+$('#replanBtn').addEventListener('click',()=>{$('#goalScr').classList.remove('on');lockScroll()},true);
+
+
+/* ---------- notifications ---------- */
+const NDEF={on:false,meals:true,b:'09:30',l:'14:00',d:'20:30',su:'03:30',ift:'19:00',summary:true,st:'21:30',streak:true,weekly:true,weigh:true,wday:5,qf:'23:30',qt:'07:00'};
+const pushOK=()=>'serviceWorker' in navigator&&'PushManager' in window&&'Notification' in window;
+const isIOS=/iphone|ipad|ipod/i.test(navigator.userAgent);
+const isStandalone=()=>navigator.standalone===true||matchMedia('(display-mode: standalone)').matches;
+function notifOn(){return !!goals.notif?.on&&pushOK()&&Notification.permission==='granted'}
+async function pushApi(body){const {data:{session}}=await sb.auth.getSession();const r=await fetch('/api/push',{method:'POST',headers:{'Content-Type':'application/json',Authorization:'Bearer '+session.access_token},body:JSON.stringify(body)});return r.json().catch(()=>({}))}
+const b64ToU8=b=>{const s=atob(b.replace(/-/g,'+').replace(/_/g,'/')+'='.repeat((4-b.length%4)%4));return Uint8Array.from(s,c=>c.charCodeAt(0))};
+async function enablePush(){
+  const btn=$('#nEnable');if(btn)btn.disabled=true;
+  try{
+    const perm=await Notification.requestPermission();if(perm!=='granted'){toast(T('nDenied'));return drawNotif()}
+    const reg=await navigator.serviceWorker.ready;const {publicKey}=await fetch('/api/push').then(r=>r.json());
+    let sub=await reg.pushManager.getSubscription();if(!sub)sub=await reg.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:b64ToU8(publicKey)});
+    const r=await pushApi({action:'subscribe',sub:sub.toJSON(),ua:navigator.userAgent});if(!r.ok)throw 0;
+    await saveNotif({on:true});toast(T('nOnT'))
+  }catch(e){toast(T('nFail'))}finally{drawNotif()}}
+async function saveNotif(patch){goals={...goals,notif:{...NDEF,...(goals.notif||{}),...patch},tz:Intl.DateTimeFormat().resolvedOptions().timeZone,lang};await saveSettings()}
+function drawNotif(){
+  const N={...NDEF,...(goals.notif||{})},b=$('#nBody');let h='';
+  const ram=!!goals.fast?.ramadan;
+  if(!pushOK()||(isIOS&&!isStandalone())){
+    h=`<div class="nst"><div class="bell"><svg class="i"><use href="#i-bell"/></svg></div><b>${esc(T('nHomeT'))}</b><p>${esc(T('nHomeP'))}</p><ol>${T('nHomeSteps').map(x=>`<li>${esc(x)}</li>`).join('')}</ol></div>`;
+  }else if(Notification.permission==='denied'){
+    h=`<div class="nst"><div class="bell"><svg class="i"><use href="#i-bell"/></svg></div><b>${esc(T('nBlockedT'))}</b><p>${esc(T('nBlockedP'))}</p></div>`;
+  }else if(!N.on||Notification.permission!=='granted'){
+    h=`<div class="nst"><div class="bell"><svg class="i"><use href="#i-bell"/></svg></div><b>${esc(T('nOffT'))}</b><p>${esc(T('nOffP'))}</p><button class="btn" id="nEnable">${esc(T('nEnable'))}</button></div>`;
+  }else{
+    const tg=(k,t,sub)=>`<div class="tg"><div class="tx"><b>${esc(T(t))}</b><span>${esc(T(sub))}</span></div><label class="sw2"><input type="checkbox" data-nk="${k}" ${N[k]?'checked':''} aria-label="${esc(T(t))}"><i></i></label></div>`;
+    const tm=(k,l)=>`<label><span>${esc(l)}</span><input type="time" data-nt="${k}" value="${esc(N[k])}"></label>`;
+    const days=[0,1,2,3,4,5,6].map(i=>{const d=new Date(2026,0,4+i);return `<option value="${i}" ${+N.wday===i?'selected':''}>${esc(d.toLocaleDateString(loc(),{weekday:'long'}))}</option>`}).join('');
+    h=`<div class="card" style="padding:4px 16px">
+      <div class="tg"><div class="tx"><b>${esc(T('nAll'))}</b><span>${esc(T('nAllS'))}</span></div><label class="sw2"><input type="checkbox" data-nk="on" checked aria-label="${esc(T('nAll'))}"><i></i></label></div>
+      ${tg('meals','nMeals','nMealsS')}
+      <div class="tms" ${N.meals?'':'hidden'}>${ram?tm('su',T('meals').Suhoor||'Suhoor')+tm('ift',T('meals').Iftar||'Iftar'):tm('b',T('meals').Breakfast)+tm('l',T('meals').Lunch)+tm('d',T('meals').Dinner)}</div>
+      ${tg('summary','nSum','nSumS')}
+      <div class="tms" ${N.summary?'':'hidden'}>${tm('st',T('nAt'))}</div>
+      ${tg('streak','nStreak','nStreakS')}
+      ${tg('weekly','nWeekly','nWeeklyS')}
+      ${tg('weigh','nWeigh','nWeighS')}
+      <div class="tms" ${N.weigh?'':'hidden'}><label style="grid-column:1/-1"><span>${esc(T('nDay'))}</span><select data-nt="wday">${days}</select></label></div>
+      <div class="tg" style="border-bottom:0"><div class="tx"><b>${esc(T('nQuiet'))}</b><span>${esc(T('nQuietS'))}</span></div></div>
+      <div class="tms" style="border-bottom:0">${tm('qf',T('nFrom'))}${tm('qt',T('nTo'))}</div>
+    </div>
+    <button class="btn sec" id="nTest" style="margin-top:10px"><svg class="i"><use href="#i-bell"/></svg>${esc(T('nTest'))}</button>`;
+  }
+  b.innerHTML=h;
+}
+$('#nBody').addEventListener('click',async e=>{if(e.target.closest('#nEnable'))return enablePush();
+  if(e.target.closest('#nTest')){const r=await pushApi({action:'test',lang}).catch(()=>({}));toast(r.ok?T('nTestSent'):T('nFail'))}});
+$('#nBody').addEventListener('change',async e=>{const k=e.target.dataset.nk,t=e.target.dataset.nt;
+  if(k){if(k==='on'&&!e.target.checked){try{const reg=await navigator.serviceWorker.ready;const s=await reg.pushManager.getSubscription();if(s){await pushApi({action:'unsubscribe',endpoint:s.endpoint});await s.unsubscribe()}}catch{}}
+    await saveNotif({[k]:e.target.checked}).catch(()=>{});drawNotif()}
+  else if(t){await saveNotif({[t]:t==='wday'?+e.target.value:e.target.value}).catch(()=>{})}});
+// deep links from notifications
+(()=>{const q=new URLSearchParams(location.search);if(!q.toString())return;history.replaceState(null,'','/');
+  addEventListener('luqma:ready',()=>{if(q.get('go'))go(q.get('go'));if(q.get('add'))setTimeout(()=>$('#fab').click(),300);if(q.get('weigh'))setTimeout(()=>$('#logWBtn').click(),400)},{once:true})})();
+
 /* ---------- boot ---------- */
 applyLang();
 if('serviceWorker' in navigator)navigator.serviceWorker.register('/sw.js').catch(()=>{});

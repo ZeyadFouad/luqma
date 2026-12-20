@@ -1,5 +1,5 @@
 // Luqma service worker: caches the app shell so it opens instantly and offline.
-const CACHE = 'luqma-v17';
+const CACHE = 'luqma-v18';
 const SHELL = ['/', '/index.html', '/manifest.webmanifest', '/icon.svg', '/icon-192.png', '/apple-touch-icon.png',
   '/onest-latin-wght-normal.woff2', '/zxing.min.js', '/foods.js', '/tajawal-arabic-400-normal.woff2', '/tajawal-arabic-500-normal.woff2', '/tajawal-arabic-700-normal.woff2', '/tajawal-arabic-800-normal.woff2'];
 
@@ -20,4 +20,21 @@ self.addEventListener('fetch', e => {
       return r;
     }).catch(() => caches.match(e.request).then(m => m || caches.match('/index.html')))
   );
+});
+
+// ---- notifications ----
+self.addEventListener('push', e => {
+  let d = {};
+  try { d = e.data ? e.data.json() : {}; } catch { d = { body: e.data && e.data.text() }; }
+  e.waitUntil(self.registration.showNotification(d.title || 'Luqma', {
+    body: d.body || '', tag: d.tag || 'luqma', icon: '/icon-192.png', badge: '/icon-192.png', data: { url: d.url || '/' }
+  }));
+});
+self.addEventListener('notificationclick', e => {
+  e.notification.close();
+  const url = new URL((e.notification.data && e.notification.data.url) || '/', self.location.origin).href;
+  e.waitUntil(self.clients.matchAll({ type: 'window', includeUncontrolled: true }).then(cs => {
+    for (const c of cs) { if ('focus' in c) { c.navigate ? c.navigate(url).catch(() => {}) : 0; return c.focus(); } }
+    return self.clients.openWindow(url);
+  }));
 });

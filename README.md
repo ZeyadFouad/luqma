@@ -9,7 +9,8 @@ luqma/
 ├── index.html            the whole app
 ├── manifest.webmanifest  install as an app
 ├── sw.js                 offline app shell
-├── icons/                logo + app icons
+├── icon*.png, *.svg      logo + app icons
+├── *.woff2               Onest + Aref Ruqaa fonts
 ├── api/ai.js             Gemini proxy (checks your login + ALLOWED_EMAIL)
 ├── api/config.js         sends the public Supabase URL + anon key to the app
 └── supabase.sql          database table + row level security

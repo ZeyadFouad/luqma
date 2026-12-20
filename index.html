@@ -385,6 +385,8 @@ html.thx,html.thx *{transition:background-color .35s ease,color .35s ease,border
 <style>
 .scr{position:fixed;inset:0;margin-inline:auto;width:min(440px,100%);transform:translateY(100%);z-index:40;background:var(--bg);overflow-y:auto;overscroll-behavior:contain;transition:transform .26s cubic-bezier(.2,.8,.2,1);padding-bottom:120px;will-change:transform;visibility:hidden}
 .scr.on{transform:none;visibility:visible;will-change:auto}
+.scr .hdr{transition:background-color .2s,box-shadow .2s}
+.scr.sc .hdr{background:var(--bg);box-shadow:0 1px 0 var(--line)}
 .scr .body{padding-bottom:calc(env(safe-area-inset-bottom) + 40px)}
 .scr .hdr{position:sticky;top:0;z-index:2;display:flex;align-items:center;gap:10px;padding:calc(env(safe-area-inset-top) + 10px) 14px 10px}
 .rbtn{width:44px;height:44px;border-radius:50%;background:var(--card);display:grid;place-items:center;flex:none}
@@ -1739,6 +1741,7 @@ const spT0=performance.now();let spDone=false;
 function hideSplash(){if(spDone)return;spDone=true;setTimeout(()=>{$('#splash').classList.add('out');setTimeout(()=>$('#splash').remove(),600)},Math.max(0,(RM()?300:1800)-(performance.now()-spT0)))}
 setTimeout(hideSplash,4500);
 
+$$('.scr').forEach(el=>el.addEventListener('scroll',()=>el.classList.toggle('sc',el.scrollTop>30),{passive:true}));
 /* ---------- boot ---------- */
 applyLang();
 if('serviceWorker' in navigator)navigator.serviceWorker.register('/sw.js').catch(()=>{});

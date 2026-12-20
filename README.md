@@ -1,5 +1,7 @@
 # Luqma · لقمة
 
+**Live:** https://luqma-nine.vercel.app
+
 AI calorie and macro tracker you install on your phone. Snap a meal, scan a barcode live, read a food label, or describe what you ate (typed or spoken). English and Arabic.
 
 **Stack:** one static `index.html` (PWA) + two Vercel serverless functions (`/api/ai` → Gemini, `/api/config`) + Supabase (email + password login and a single `items` table). Product barcodes come from Open Food Facts (free, no key).

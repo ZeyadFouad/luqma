@@ -1,6 +1,15 @@
 // Luqma built-in foods: generic per-100 g values (USDA-style averages; restaurant dishes vary).
 // [id, English, Arabic, kcal, protein, carbs, fat, serving g, serving (en), serving (ar), extra search words]
 window.FOODS = [
+  // ---- Saudi restaurants (whole-meal calories from AlBaik's published menu; macros estimated) ----
+  ['albaik-4pc','AlBaik chicken meal, 4 pcs (with fries & bun)','وجبة دجاج البيك 4 قطع',190,10.5,15.7,9.5,600,'1 meal','وجبة','albaik al baik البيك بيك broast بروست chicken meal'],
+  ['albaik-nug10','AlBaik chicken nuggets meal, 10 pcs','وجبة ناجتس البيك 10 قطع',225,14.7,27.6,6.3,550,'1 meal','وجبة','albaik al baik البيك nuggets ناجتس فيليه'],
+  ['albaik-bigbaik','AlBaik Big Baik sandwich','ساندويتش بيج بيك',279,12.5,27.9,13,330,'1 sandwich','ساندويتش','albaik al baik البيك big baik بيج بيك'],
+  ['albaik-burger','AlBaik chicken fillet burger','برجر فيليه دجاج البيك',239,11.9,26.8,9.3,140,'1 burger','برجر','albaik al baik البيك fillet burger'],
+  ['albaik-fish','AlBaik fish fillet sandwich','ساندويتش فيليه سمك البيك',200,9,22.5,8.2,200,'1 sandwich','ساندويتش','albaik al baik البيك fish سمك'],
+  ['albaik-shrimp','AlBaik shrimp sandwich','ساندويتش روبيان البيك',235,8.8,26.4,10.4,230,'1 sandwich','ساندويتش','albaik al baik البيك shrimp جمبري روبيان'],
+  ['albaik-falafel','AlBaik falafel snack','سناك فلافل البيك',230,6.9,27.6,10.2,200,'1 snack','سناك','albaik al baik البيك falafel فلافل'],
+  ['albaik-egg','AlBaik egg sandwich','ساندويتش بيض البيك',235,9.4,23.5,11.5,200,'1 sandwich','ساندويتش','albaik al baik البيك egg بيض breakfast'],
   // ---- Middle Eastern ----
   ['shw-ch-wrap','Chicken shawarma wrap','ساندويتش شاورما دجاج',215,12,20,9,300,'1 wrap','ساندويتش','shawarma shwarma sharwma shawerma shawirma شاورما شورما'],
   ['shw-bf-wrap','Beef shawarma wrap','ساندويتش شاورما لحم',240,12,20,12,300,'1 wrap','ساندويتش','shawarma shwarma sharwma meat لحمة شاورما'],

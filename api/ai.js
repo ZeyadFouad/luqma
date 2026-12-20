@@ -43,8 +43,8 @@ function mealPrompt(b) {
 2. Estimate each item's weight in grams from visual scale: a dinner plate is about 26 cm, a fork 19 cm, a hand about 18 cm, a can 330 ml. Packaged items: use the visible size.
 3. Compute nutrition from standard USDA-style values per 100 g for that item as cooked/served. Add oil absorbed by fried or sauteed food.
 If the user states a weight, count or size (e.g. 250 g, a quarter chicken, 2 eggs, small cup), use exactly that amount and do not change it. Otherwise be realistic, not conservative: restaurant portions are large. Write "name", "food", "portion", "note", "question" and "options" in ${langName(b.lang)}.
-Return ONLY JSON: {"name":"short meal name","items":[{"food":"","grams":0,"portion":"e.g. 1 cup (150 g)","kcal":0,"protein":0,"carbs":0,"fat":0}],"kcal":0,"protein":0,"carbs":0,"fat":0,"health_score":7,"confidence":"low|medium|high","note":"one short sentence on why it got that health score","question":"","options":[]}
-Integers only; totals equal the sum of the items. health_score is 1-10 for overall nutritional quality. Set "question" with 2-4 short "options" ONLY if confidence is low and one answer (cooking method, portion) would change the total by more than 20%; otherwise "" and []. If there is no food, return {"error":"no_food"}.`;
+Return ONLY JSON: {"name":"short meal name","items":[{"food":"","grams":0,"portion":"e.g. 1 cup (150 g)","kcal":0,"protein":0,"carbs":0,"fat":0}],"kcal":0,"protein":0,"carbs":0,"fat":0,"fiber":0,"sugar":0,"sodium_mg":0,"health_score":7,"confidence":"low|medium|high","note":"one short sentence on why it got that health score","question":"","options":[]}
+Integers only; kcal, protein, carbs and fat totals equal the sum of the items; fiber and sugar are grams and sodium_mg is milligrams for the whole meal. health_score is 1-10 for overall nutritional quality. Set "question" with 2-4 short "options" ONLY if confidence is low and one answer (cooking method, portion) would change the total by more than 20%; otherwise "" and []. If there is no food, return {"error":"no_food"}.`;
   if (b.image) p += '\nA photo of the meal is attached.';
   if (b.desc) p += '\nThe user describes it as: ' + String(b.desc).slice(0, 600);
   if (Array.isArray(b.answers) && b.answers.length) {
@@ -60,7 +60,8 @@ Integers only; totals equal the sum of the items. health_score is 1-10 for overa
 const PROMPTS = {
   meal: mealPrompt,
   label: b => `Read this nutrition facts label${b.code ? ' (product barcode ' + String(b.code).replace(/\D/g, '') + ')' : ''}. Return ONLY JSON: {"name":"product name if visible, else a short description in ${langName(b.lang)}","brand":"","serving_g":0,"package_g":0,"per100":{"kcal":0,"protein":0,"carbs":0,"fat":0}}. Give values per 100 g or 100 ml; if only per serving is shown, convert using the serving size. Use 0 for unknown sizes. If this is not a nutrition label, return {"error":"not_label"}.`,
-  food: b => `A user is searching a calorie tracker for: "${String(b.query || '').slice(0, 120)}". It may be misspelled, Arabic or a regional dish. Return ONLY JSON: {"options":[{"name":"clean dish name in ${langName(b.lang)}","serving_name":"typical serving in ${langName(b.lang)}, e.g. 1 wrap","serving_g":0,"per100":{"kcal":0,"protein":0,"carbs":0,"fat":0}}]} with 1-3 likely matches, best first, using standard restaurant-style recipes. Values per 100 g; serving_g is a typical portion in grams.`,
+  food: b => `A user is searching a calorie tracker for: "${String(b.query || '').slice(0, 120)}". It may be misspelled, Arabic or a regional dish. Return ONLY JSON: {"options":[{"name":"clean dish name in ${langName(b.lang)}","serving_name":"typical serving in ${langName(b.lang)}, e.g. 1 wrap","serving_g":0,"per100":{"kcal":0,"protein":0,"carbs":0,"fat":0}}]} with 1-3 likely matches, best first, using standard restaurant-style recipes. If a restaurant chain is named (for example AlBaik, Kudu, Herfy, Shawarmer, Mama Noura), use that chain's published menu calories when you know them. Values per 100 g; serving_g is a typical portion in grams.`,
+  day: b => `A user describes everything they ate today for a calorie tracker: "${String(b.desc || '').slice(0, 800)}". Split it into separate meals. For each meal, estimate like an expert dietitian (realistic restaurant-style portions; if the user states an amount, use it exactly; recognise regional and Gulf dishes and Saudi chains such as AlBaik, Kudu, Herfy, Shawarmer and Mama Noura, using their published menu calories when you know them). Use "meal" values exactly from: ${b.ramadan ? 'Suhoor, Iftar, Snack' : 'Breakfast, Lunch, Dinner, Snack'}. Write "name", "food" and "portion" in ${langName(b.lang)}. Return ONLY JSON: {"meals":[{"meal":"Breakfast","name":"short meal name","items":[{"food":"","portion":"","kcal":0,"protein":0,"carbs":0,"fat":0}],"kcal":0,"protein":0,"carbs":0,"fat":0,"fiber":0,"sugar":0,"sodium_mg":0}]} Integers only; each meal's totals equal the sum of its items. If there is no food, return {"error":"no_food"}.`,
   digits: () => 'Read the barcode number (EAN or UPC digits printed under the bars) in this photo. Return ONLY JSON {"code":"digits, or empty if unreadable"}'
 };
 
@@ -96,7 +97,7 @@ module.exports = async (req, res) => {
     const body = think => JSON.stringify({
       contents: [{ role: 'user', parts }],
       generationConfig: Object.assign(
-        { responseMimeType: 'application/json', temperature: 0, seed: 7, maxOutputTokens: 1500 },
+        { responseMimeType: 'application/json', temperature: 0, seed: 7, maxOutputTokens: b.task === 'day' ? 3000 : 1500 },
         think ? { thinkingConfig: { thinkingLevel: process.env.GEMINI_THINKING || 'minimal' } } : {}
       )
     });

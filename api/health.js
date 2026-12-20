@@ -44,6 +44,22 @@ module.exports = async (req, res) => {
     });
 
     const patch = { healthAt: new Date().toISOString() };
+    // sleep: minutes, hours, seconds, "7:12", or "7 hr 12 min"
+    const dur = v => {
+      if (v == null || v === '') return null;
+      if (typeof v === 'string' && /[a-z:]/i.test(v)) {
+        const t = v.toLowerCase(); let m = 0, hit = false;
+        const hm = t.match(/^(\d{1,2}):(\d{2})/); if (hm) return +hm[1] * 60 + +hm[2];
+        const h = t.match(/([\d.]+)\s*(h|hr|hrs|hour|hours|س)/); if (h) { m += parseFloat(h[1]) * 60; hit = true; }
+        const mi = t.match(/([\d.]+)\s*(m|min|mins|minute|minutes|د)(?![a-z])/); if (mi) { m += parseFloat(mi[1]); hit = true; }
+        const sec = t.match(/([\d.]+)\s*(s|sec|secs|seconds)\b/); if (sec && !hit) return parseFloat(sec[1]) / 60;
+        if (hit) return m;
+      }
+      const x = n(v); if (x == null) return null;
+      return x > 1440 ? x / 60 : x <= 24 ? x * 60 : x;
+    };
+    const sleep = dur(b.sleep_min ?? b.sleep ?? b.sleep_h);
+    if (sleep != null && sleep > 0 && sleep < 1200) patch.sleepMin = Math.round(sleep);
     const steps = n(b.steps), active = n(b.active_kcal ?? b.activeKcal ?? b.calories), ex = n(b.exercise_min ?? b.exerciseMin);
     if (steps != null) patch.steps = Math.round(steps);
     if (active != null) patch.activeKcal = Math.round(active);
@@ -58,8 +74,8 @@ module.exports = async (req, res) => {
       body: JSON.stringify({ user_id: uid, col: 'days', id: date, data, updated_at: new Date().toISOString() })
     });
     if (!up.ok) return res.status(502).json({ error: 'save_failed', detail: (await up.text()).slice(0, 200) });
-    console.log(JSON.stringify({ luqma: 'health', date, steps: patch.steps, activeKcal: patch.activeKcal, workouts: workouts.length }));
-    return res.status(200).json({ ok: true, date, steps: patch.steps ?? null, active_kcal: patch.activeKcal ?? null });
+    console.log(JSON.stringify({ luqma: 'health', date, steps: patch.steps, activeKcal: patch.activeKcal, sleepMin: patch.sleepMin, sleepRaw: String(b.sleep_min ?? b.sleep ?? b.sleep_h ?? '').slice(0, 40), workouts: workouts.length }));
+    return res.status(200).json({ ok: true, date, steps: patch.steps ?? null, active_kcal: patch.activeKcal ?? null, sleep_min: patch.sleepMin ?? null });
   } catch (e) {
     return res.status(500).json({ error: 'server', detail: String(e?.message || e).slice(0, 200) });
   }

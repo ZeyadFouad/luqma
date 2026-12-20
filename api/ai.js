@@ -71,6 +71,8 @@ Conversation so far: ${JSON.stringify((b.msgs || []).slice(-10)).slice(0, 4000)}
 Return ONLY JSON: {"reply":"your answer","foods":[{"name":"dish with portion","kcal":0,"protein":0,"carbs":0,"fat":0}]} with "foods" empty unless you suggested specific things to eat.`,
   mealplan: b => `Create a ${Math.max(1, Math.min(7, +b.days || 3))}-day meal plan in ${langName(b.lang)} for someone with a daily target of ${+b.kcal || 2000} kcal and about ${+b.p || 120} g protein, ${+b.c || 200} g carbs, ${+b.f || 65} g fat. ${+b.meals || 3} meals per day${b.ramadan ? ' for Ramadan: use the meals Suhoor, Iftar and Snack' : ' using Breakfast, Lunch, Dinner and Snack'}. Cuisine preference: ${String(b.cuisine || 'Gulf, Egyptian, Levantine').slice(0, 120)}. Notes: ${String(b.notes || 'none').slice(0, 200)}. Foods the user already likes: ${String(b.likes || '').slice(0, 400)}. Use simple, realistic home or restaurant dishes, vary them across days, and keep each day within about 5% of the targets.
 Return ONLY JSON: {"days":[{"meals":[{"meal":"Breakfast","name":"dish name","kcal":0,"protein":0,"carbs":0,"fat":0,"ingredients":["150 g chicken breast"]}]}],"grocery":[{"item":"name","qty":"total amount for all days","cat":"Produce|Meat & fish|Dairy & eggs|Bakery|Pantry|Frozen|Drinks"}]} Integers only. The grocery list combines every ingredient across all days.`,
+  menu: b => `This is a photo of a restaurant menu. Read every dish you can see (up to 30). For each, estimate a typical restaurant portion and its calories and macros like an expert dietitian (count oil, sauces and sides that normally come with it; recognise Gulf, Middle Eastern, Asian and Western dishes and chains). The user has ${Math.round(+b.left || 0)} kcal and ${Math.round(+b.pleft || 0)} g protein left today and their goal is to ${b.goal === 'gain' ? 'gain weight' : b.goal === 'maintain' ? 'maintain weight' : 'lose weight'}. Set "tag" to "best" for the 1-3 dishes that fit best (fit within the calories left, high protein, not fried), "heavy" for dishes using more than about 60% of the calories left or very high in fat or sugar, otherwise "ok". Give a short reason in "why" for best and heavy dishes, in ${langName(b.lang)}. Keep dish names as printed, but write them in ${langName(b.lang)} if the menu uses another language. Keep "section" as the menu heading, and "price" as printed or "".
+Return ONLY JSON: {"restaurant":"name if visible, else \"\"","dishes":[{"name":"","section":"","price":"","kcal":0,"protein":0,"carbs":0,"fat":0,"tag":"best|ok|heavy","why":""}],"tip":"one short practical tip for ordering here, in ${langName(b.lang)}"} Integers only. If the photo is not a menu, return {"error":"not_menu"}.`,
   digits: () => 'Read the barcode number (EAN or UPC digits printed under the bars) in this photo. Return ONLY JSON {"code":"digits, or empty if unreadable"}'
 };
 
@@ -106,7 +108,7 @@ module.exports = async (req, res) => {
     const body = think => JSON.stringify({
       contents: [{ role: 'user', parts }],
       generationConfig: Object.assign(
-        { responseMimeType: 'application/json', temperature: 0, seed: 7, maxOutputTokens: b.task === 'mealplan' ? 8000 : ['day', 'workout', 'coach'].includes(b.task) ? 3000 : 1500 },
+        { responseMimeType: 'application/json', temperature: 0, seed: 7, maxOutputTokens: b.task === 'mealplan' ? 8000 : b.task === 'menu' ? 5000 : ['day', 'workout', 'coach'].includes(b.task) ? 3000 : 1500 },
         think ? { thinkingConfig: { thinkingLevel: process.env.GEMINI_THINKING || 'minimal' } } : {}
       )
     });
@@ -116,7 +118,7 @@ module.exports = async (req, res) => {
       const m = chain[i];
       const left = 27000 - (Date.now() - started);
       if (left < 4000) break;
-      const heavy = ['mealplan', 'workout', 'day', 'coach'].includes(b.task);
+      const heavy = ['mealplan', 'workout', 'day', 'coach', 'menu'].includes(b.task);
       const limit = Math.min(heavy ? 26000 : /lite/.test(m) ? 9000 : 15000, left);
       const t0 = Date.now();
       try {

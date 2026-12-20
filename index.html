@@ -743,7 +743,7 @@ const ring=(r,w,pct,col,bg)=>{const C=2*Math.PI*r;return `<svg viewBox="0 0 ${2*
 function streak(){const has=new Set(mealsArr().map(m=>m.date));let d=todayNoon(),n=0;if(!has.has(dkey(d)))d.setDate(d.getDate()-1);while(has.has(dkey(d))){n++;d.setDate(d.getDate()-1)}return n}
 let view='home';
 function render(){
-  const k=dkey(day),list=dayMeals(k),t=total(list),dd=D.days.get(k)||{},burned=num(dd.activeKcal),addB=goals.addBurn!==false,g=(num(goals.kcal)||1)+(addB?burned:0);
+  const k=dkey(day),list=dayMeals(k),t=total(list),dd=D.days.get(k)||{},burned=num(dd.activeKcal),addB=goals.eatBurn===true,g=(num(goals.kcal)||1)+(addB?burned:0);
   $('#streakN').textContent=streak();
   $('#syncPill').textContent=mode==='db'?T('synced'):mode==='local'?T('offline'):'…';
   // strip
@@ -823,7 +823,7 @@ function renderSaved(){
 }
 function renderProf(){
   if($('#goalForm').contains(document.activeElement))return;
-  $('#gK').value=num(goals.kcal);$('#gP').value=num(goals.p);$('#gC').value=num(goals.c);$('#gF').value=num(goals.f);$('#gW').value=num(goals.water)||8;$('#gGW').value=goals.goalW||profile?.goalW||'';$('#gBurn').checked=goals.addBurn!==false;
+  $('#gK').value=num(goals.kcal);$('#gP').value=num(goals.p);$('#gC').value=num(goals.c);$('#gF').value=num(goals.f);$('#gW').value=num(goals.water)||8;$('#gGW').value=goals.goalW||profile?.goalW||'';$('#gBurn').checked=goals.eatBurn===true;
 }
 
 /* ---------- navigation ---------- */
@@ -1387,7 +1387,7 @@ for(const [id,d] of [['#wDn',-.1],['#wUp',.1]]){const b=$(id);b.onpointerdown=()
 $('#wSave').onclick=async()=>{const k=dkey(day);try{await put('weights',k,{date:k,kg:wv});closeSheet()}catch{toast(T('saveFail'))}};
 
 /* ---------- profile ---------- */
-$('#goalForm').addEventListener('submit',async e=>{e.preventDefault();goals={...goals,kcal:num($('#gK').value)||2000,p:num($('#gP').value),c:num($('#gC').value),f:num($('#gF').value),water:num($('#gW').value)||8,goalW:+$('#gGW').value||0,addBurn:$('#gBurn').checked};try{await saveSettings();document.activeElement.blur();toast('✓')}catch{toast(T('saveFail'))}});
+$('#goalForm').addEventListener('submit',async e=>{e.preventDefault();goals={...goals,kcal:num($('#gK').value)||2000,p:num($('#gP').value),c:num($('#gC').value),f:num($('#gF').value),water:num($('#gW').value)||8,goalW:+$('#gGW').value||0,eatBurn:$("#gBurn").checked};try{await saveSettings();document.activeElement.blur();toast('✓')}catch{toast(T('saveFail'))}});
 $('#langBtn').onclick=()=>setLang(lang==='ar'?'en':'ar');
 $('#outBtn').onclick=()=>sb?.auth.signOut();
 $('#replanBtn').onclick=()=>startOb(1);

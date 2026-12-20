@@ -1,7 +1,38 @@
 // Luqma AI endpoint (Vercel serverless function, Node runtime)
 // Env: GEMINI_API_KEY, SUPABASE_URL, SUPABASE_ANON_KEY, ALLOWED_EMAIL, optional GEMINI_MODEL
 
-const MODEL = process.env.GEMINI_MODEL || 'gemini-3.8-flash';
+
+
+const SLOW = new Set(), NO_THINK = new Set();
+let MODELS = null, modelsAt = 0;
+const ver = n => { const m = /gemini-(\d+(?:\.\d+)?)/.exec(n); return m ? parseFloat(m[1]) : 0; };
+async function modelChain(key) {
+  if (!MODELS || Date.now() - modelsAt > 6 * 3600e3) {
+    let names = [];
+    try {
+      const r = await fetch('https://generativelanguage.googleapis.com/v1beta/models?pageSize=200', { headers: { 'x-goog-api-key': key } });
+      const j = await r.json();
+      names = (j.models || []).filter(m => (m.supportedGenerationMethods || []).includes('generateContent')).map(m => m.name.replace('models/', ''))
+        .filter(n => /^gemini-[\d.]+-flash(-lite)?(-latest)?$/.test(n));
+    } catch {}
+    const flash = names.filter(n => !/lite/.test(n)).sort((a, b) => ver(b) - ver(a));
+    const lite = names.filter(n => /lite/.test(n)).sort((a, b) => ver(b) - ver(a));
+    const want = process.env.GEMINI_MODEL;
+    MODELS = [...new Set([want, flash[0], lite[0], flash[1], 'gemini-3.8-flash'].filter(Boolean))];
+    modelsAt = Date.now();
+    console.log(JSON.stringify({ luqma: 'models', chain: MODELS, available: names.slice(0, 12) }));
+  }
+  // models that timed out recently go last
+  return [...MODELS.filter(m => !SLOW.has(m)), ...MODELS.filter(m => SLOW.has(m))].slice(0, 3);
+}
+function timedFetch(model, key, body, ms) {
+  const ctl = new AbortController();
+  const t = setTimeout(() => ctl.abort(), ms);
+  return fetch(`https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent`, {
+    method: 'POST', signal: ctl.signal,
+    headers: { 'Content-Type': 'application/json', 'x-goog-api-key': key }, body
+  }).finally(() => clearTimeout(t));
+}
 
 const langName = l => (l === 'ar' ? 'Arabic' : 'English');
 
@@ -59,24 +90,43 @@ module.exports = async (req, res) => {
     if (b.image) parts.push({ inline_data: { mime_type: b.mime || 'image/jpeg', data: String(b.image) } });
     parts.push({ text: build(b) });
 
-    const call = thinking => fetch(`https://generativelanguage.googleapis.com/v1beta/models/${MODEL}:generateContent`, {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json', 'x-goog-api-key': process.env.GEMINI_API_KEY },
-      body: JSON.stringify({
-        contents: [{ role: 'user', parts }],
-        generationConfig: Object.assign(
-          { responseMimeType: 'application/json', temperature: 0.1, maxOutputTokens: 1500 },
-          thinking ? { thinkingConfig: { thinkingLevel: process.env.GEMINI_THINKING || 'minimal' } } : {}
-        )
-      })
+    const key = process.env.GEMINI_API_KEY;
+    const chain = await modelChain(key);
+    const body = think => JSON.stringify({
+      contents: [{ role: 'user', parts }],
+      generationConfig: Object.assign(
+        { responseMimeType: 'application/json', temperature: 0.1, maxOutputTokens: 1500 },
+        think ? { thinkingConfig: { thinkingLevel: process.env.GEMINI_THINKING || 'minimal' } } : {}
+      )
     });
-    let g = await call(true);
-    let j = await g.json();
-    if (g.status === 400 && /thinking/i.test(j?.error?.message || '')) { g = await call(false); j = await g.json(); }
-    if (!g.ok) {
-      const code = g.status === 429 ? 'rate_limited' : 'ai_error';
-      return res.status(g.status === 429 ? 429 : 502).json({ error: code, detail: j?.error?.message || '' });
+    const started = Date.now();
+    let g = null, j = null, used = '';
+    for (let i = 0; i < chain.length; i++) {
+      const m = chain[i];
+      const left = 27000 - (Date.now() - started);
+      if (left < 4000) break;
+      const limit = Math.min(i === 0 ? 12000 : 14000, left);
+      const t0 = Date.now();
+      try {
+        g = await timedFetch(m, key, body(!NO_THINK.has(m)), limit);
+        j = await g.json();
+        if (g.status === 400 && /thinking/i.test(j?.error?.message || '')) {
+          NO_THINK.add(m);
+          g = await timedFetch(m, key, body(false), Math.max(3000, 27000 - (Date.now() - started)));
+          j = await g.json();
+        }
+        console.log(JSON.stringify({ luqma: 'ai', task: b.task, model: m, status: g.status, ms: Date.now() - t0, image: !!b.image }));
+        if (g.ok) { used = m; break; }
+        if (g.status === 429 || g.status >= 500 || g.status === 404) { SLOW.add(m); continue; }
+        break;
+      } catch (e) {
+        console.log(JSON.stringify({ luqma: 'ai', task: b.task, model: m, status: 'timeout', ms: Date.now() - t0, image: !!b.image }));
+        SLOW.add(m); g = null;
+      }
     }
+    if (!g) return res.status(504).json({ error: 'slow' });
+    res.setHeader('x-luqma-model', used || 'none');
+    res.setHeader('x-luqma-ms', String(Date.now() - started));
     const text = (j.candidates?.[0]?.content?.parts || []).map(p => p.text || '').join('');
     let out;
     try { out = JSON.parse(text); } catch { out = JSON.parse(text.replace(/^[^{]*/, '').replace(/[^}]*$/, '')); }

@@ -1,5 +1,5 @@
 // Luqma service worker: caches the app shell so it opens instantly and offline.
-const CACHE = 'luqma-v4';
+const CACHE = 'luqma-v5';
 const SHELL = ['/', '/index.html', '/manifest.webmanifest', '/icon.svg', '/icon-192.png', '/apple-touch-icon.png',
   '/onest-latin-wght-normal.woff2', '/aref-ruqaa-arabic-400-normal.woff2', '/aref-ruqaa-arabic-700-normal.woff2', '/zxing.min.js', '/foods.js'];
 

@@ -70,6 +70,12 @@ Then on vercel.com: **Add New → Project → import `luqma`**, add the four env
 3. Open Luqma from the home screen, tap **Create account**, confirm the email link, then **Sign in** and do the setup.
 4. Allow the camera the first time you scan a barcode.
 
+## Apple Health & Xiaomi band (optional)
+
+1. In Vercel add `SUPABASE_SERVICE_ROLE_KEY` (Supabase → Project Settings → API Keys → **secret** key). Server-only; never sent to the browser.
+2. In Luqma: Profile → **Apple Health & band** → **Create my sync key**, then follow the on-screen Shortcut steps.
+3. Mi Fitness / Zepp Life → Apple Health sharing on, so band steps and workouts reach Health.
+
 ## Run locally
 
 ```bash

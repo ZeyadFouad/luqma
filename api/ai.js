@@ -18,7 +18,8 @@ async function modelChain(key) {
     const flash = names.filter(n => !/lite/.test(n)).sort((a, b) => ver(b) - ver(a));
     const lite = names.filter(n => /lite/.test(n)).sort((a, b) => ver(b) - ver(a));
     const want = process.env.GEMINI_MODEL;
-    MODELS = [...new Set([want, flash[0], lite[0], flash[1], 'gemini-3.8-flash'].filter(Boolean))];
+    // speed first: newest Flash-Lite answers, newest Flash is the backup
+    MODELS = [...new Set([want, lite[0], flash[0], lite[1], 'gemini-3.5-flash-lite'].filter(Boolean))];
     modelsAt = Date.now();
     console.log(JSON.stringify({ luqma: 'models', chain: MODELS, available: names.slice(0, 12) }));
   }
@@ -105,7 +106,7 @@ module.exports = async (req, res) => {
       const m = chain[i];
       const left = 27000 - (Date.now() - started);
       if (left < 4000) break;
-      const limit = Math.min(i === 0 ? 12000 : 14000, left);
+      const limit = Math.min(/lite/.test(m) ? 9000 : 15000, left);
       const t0 = Date.now();
       try {
         g = await timedFetch(m, key, body(!NO_THINK.has(m)), limit);

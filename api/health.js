@@ -24,8 +24,11 @@ module.exports = async (req, res) => {
 
   try {
     const own = await fetch(`${SB}/rest/v1/items?col=eq.healthkey&id=eq.${hash}&select=user_id`, { headers: h });
-    const rows = await own.json();
-    if (!own.ok || !Array.isArray(rows) || !rows[0]) return res.status(401).json({ error: 'auth' });
+    const rows = await own.json().catch(() => null);
+    const keyType = KEY.startsWith('sb_secret_') ? 'secret' : KEY.startsWith('sb_publishable_') ? 'publishable' : KEY.startsWith('eyJ') ? 'jwt' : 'other';
+    if (!own.ok) { console.log(JSON.stringify({ luqma: 'health', err: 'db', status: own.status, keyType })); return res.status(500).json({ error: 'db', status: own.status, keyType }); }
+    if (keyType === 'publishable') return res.status(500).json({ error: 'wrong_server_key', hint: 'SUPABASE_SERVICE_ROLE_KEY must be the secret (sb_secret_) key' });
+    if (!Array.isArray(rows) || !rows[0]) { console.log(JSON.stringify({ luqma: 'health', err: 'nokey', keyType })); return res.status(401).json({ error: 'auth' }); }
     const uid = rows[0].user_id;
 
     let b = req.body || {};

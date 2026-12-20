@@ -43,8 +43,8 @@ function mealPrompt(b) {
 2. Estimate each item's weight in grams from visual scale: a dinner plate is about 26 cm, a fork 19 cm, a hand about 18 cm, a can 330 ml. Packaged items: use the visible size.
 3. Compute nutrition from standard USDA-style values per 100 g for that item as cooked/served. Add oil absorbed by fried or sauteed food.
 If the user states a weight, count or size (e.g. 250 g, a quarter chicken, 2 eggs, small cup), use exactly that amount and do not change it. Otherwise be realistic, not conservative: restaurant portions are large. Write "name", "food", "portion", "note", "question" and "options" in ${langName(b.lang)}.
-Return ONLY JSON: {"name":"short meal name","items":[{"food":"","grams":0,"portion":"e.g. 1 cup (150 g)","kcal":0,"protein":0,"carbs":0,"fat":0}],"kcal":0,"protein":0,"carbs":0,"fat":0,"fiber":0,"sugar":0,"sodium_mg":0,"health_score":7,"confidence":"low|medium|high","note":"one short sentence on why it got that health score","question":"","options":[]}
-Integers only; kcal, protein, carbs and fat totals equal the sum of the items; fiber and sugar are grams and sodium_mg is milligrams for the whole meal. health_score is 1-10 for overall nutritional quality. Set "question" with 2-4 short "options" ONLY if confidence is low and one answer (cooking method, portion) would change the total by more than 20%; otherwise "" and []. If there is no food, return {"error":"no_food"}.`;
+Return ONLY JSON: {"name":"short meal name","items":[{"food":"","grams":0,"portion":"e.g. 1 cup (150 g)","kcal":0,"protein":0,"carbs":0,"fat":0}],"kcal":0,"protein":0,"carbs":0,"fat":0,"fiber":0,"sugar":0,"sodium_mg":0,"caffeine_mg":0,"health_score":7,"confidence":"low|medium|high","note":"one short sentence on why it got that health score","question":"","options":[]}
+Integers only; kcal, protein, carbs and fat totals equal the sum of the items; fiber and sugar are grams; sodium_mg and caffeine_mg are milligrams for the whole meal (caffeine 0 if none). health_score is 1-10 for overall nutritional quality. Set "question" with 2-4 short "options" ONLY if confidence is low and one answer (cooking method, portion) would change the total by more than 20%; otherwise "" and []. If there is no food, return {"error":"no_food"}.`;
   if (b.image) p += '\nA photo of the meal is attached.';
   if (b.desc) p += '\nThe user describes it as: ' + String(b.desc).slice(0, 600);
   if (Array.isArray(b.answers) && b.answers.length) {
@@ -65,6 +65,12 @@ const PROMPTS = {
   workout: b => `You are an expert strength coach. Build a ${Math.max(2, Math.min(6, +b.days || 3))}-day weekly program for a ${String(b.level || 'intermediate').slice(0, 20)} lifter. Goal: ${String(b.goal || 'muscle').slice(0, 20)}. About ${+b.min || 60} minutes per session. Equipment: ${String(b.equip || 'gym').slice(0, 20)}. Choose exercises ONLY from this list (id|name|muscle), one per line:
 ${String(b.ex || '').slice(0, 8000)}
 Return ONLY JSON: {"routines":[{"name":"short day name in ${langName(b.lang)}, e.g. Push A","exercises":[{"id":"an id from the list","sets":3,"reps":"8-12"}]}]} with exactly ${Math.max(2, Math.min(6, +b.days || 3))} routines, 4-7 exercises each, compound lifts first, a sensible split for the number of days, and balanced weekly volume (about 10-20 sets per muscle per week for muscle gain; lower reps like 3-6 on main lifts for strength).`,
+  coach: b => `You are Luqma's friendly, expert nutrition and fitness coach (like a good dietitian and personal trainer). Reply in ${langName(b.lang)}, warm and practical, at most about 120 words, using short lines or a short list. Use the user's real data below to personalise every answer. Prefer foods the user already eats and Gulf / Middle Eastern options when relevant. Never diagnose or give medical treatment advice; for medical conditions, pregnancy, eating disorders or medication questions, suggest seeing a doctor or dietitian. If the user asks what to eat, suggest up to 3 concrete options with realistic portions that fit their remaining calories and protein, and put them in "foods".
+User data (JSON): ${JSON.stringify(b.ctx || {}).slice(0, 4000)}
+Conversation so far: ${JSON.stringify((b.msgs || []).slice(-10)).slice(0, 4000)}
+Return ONLY JSON: {"reply":"your answer","foods":[{"name":"dish with portion","kcal":0,"protein":0,"carbs":0,"fat":0}]} with "foods" empty unless you suggested specific things to eat.`,
+  mealplan: b => `Create a ${Math.max(1, Math.min(7, +b.days || 3))}-day meal plan in ${langName(b.lang)} for someone with a daily target of ${+b.kcal || 2000} kcal and about ${+b.p || 120} g protein, ${+b.c || 200} g carbs, ${+b.f || 65} g fat. ${+b.meals || 3} meals per day${b.ramadan ? ' for Ramadan: use the meals Suhoor, Iftar and Snack' : ' using Breakfast, Lunch, Dinner and Snack'}. Cuisine preference: ${String(b.cuisine || 'Gulf, Egyptian, Levantine').slice(0, 120)}. Notes: ${String(b.notes || 'none').slice(0, 200)}. Foods the user already likes: ${String(b.likes || '').slice(0, 400)}. Use simple, realistic home or restaurant dishes, vary them across days, and keep each day within about 5% of the targets.
+Return ONLY JSON: {"days":[{"meals":[{"meal":"Breakfast","name":"dish name","kcal":0,"protein":0,"carbs":0,"fat":0,"ingredients":["150 g chicken breast"]}]}],"grocery":[{"item":"name","qty":"total amount for all days","cat":"Produce|Meat & fish|Dairy & eggs|Bakery|Pantry|Frozen|Drinks"}]} Integers only. The grocery list combines every ingredient across all days.`,
   digits: () => 'Read the barcode number (EAN or UPC digits printed under the bars) in this photo. Return ONLY JSON {"code":"digits, or empty if unreadable"}'
 };
 
@@ -100,7 +106,7 @@ module.exports = async (req, res) => {
     const body = think => JSON.stringify({
       contents: [{ role: 'user', parts }],
       generationConfig: Object.assign(
-        { responseMimeType: 'application/json', temperature: 0, seed: 7, maxOutputTokens: b.task === 'day' || b.task === 'workout' ? 3000 : 1500 },
+        { responseMimeType: 'application/json', temperature: 0, seed: 7, maxOutputTokens: b.task === 'mealplan' ? 8000 : ['day', 'workout', 'coach'].includes(b.task) ? 3000 : 1500 },
         think ? { thinkingConfig: { thinkingLevel: process.env.GEMINI_THINKING || 'minimal' } } : {}
       )
     });
@@ -110,7 +116,8 @@ module.exports = async (req, res) => {
       const m = chain[i];
       const left = 27000 - (Date.now() - started);
       if (left < 4000) break;
-      const limit = Math.min(/lite/.test(m) ? 9000 : 15000, left);
+      const heavy = ['mealplan', 'workout', 'day', 'coach'].includes(b.task);
+      const limit = Math.min(heavy ? 26000 : /lite/.test(m) ? 9000 : 15000, left);
       const t0 = Date.now();
       try {
         g = await timedFetch(m, key, body(!NO_THINK.has(m)), limit);

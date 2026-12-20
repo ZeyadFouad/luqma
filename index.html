@@ -17,13 +17,11 @@
 <script src="/foods.js" defer></script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.49.4/dist/umd/supabase.min.js"></script>
 <link rel="preload" href="/onest-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="/tajawal-arabic-800-normal.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="/tajawal-arabic-400-normal.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="preload" href="/aref-ruqaa-arabic-700-normal.woff2" as="font" type="font/woff2" crossorigin>
 <style>
 @font-face{font-family:Onest;font-style:normal;font-display:swap;font-weight:100 900;src:url(/onest-latin-wght-normal.woff2) format("woff2-variations");unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
 @font-face{font-family:Onest;font-style:normal;font-display:swap;font-weight:100 900;src:url(/onest-latin-ext-wght-normal.woff2) format("woff2-variations");unicode-range:U+0100-02BA,U+02BD-02C5,U+02C7-02CC,U+02CE-02D7,U+02DD-02FF,U+0304,U+0308,U+0329,U+1D00-1DBF,U+1E00-1E9F,U+1EF2-1EFF,U+2020,U+20A0-20AB,U+20AD-20C0,U+2113,U+2C60-2C7F,U+A720-A7FF}
-@font-face{font-family:"Aref Ruqaa";font-style:normal;font-display:swap;font-weight:400;src:url(/aref-ruqaa-arabic-400-normal.woff2) format("woff2");unicode-range:U+0600-06FF,U+0750-077F,U+0870-088E,U+0890-0891,U+0897-08E1,U+08E3-08FF,U+200C-200E,U+2010-2011,U+204F,U+2E41,U+FB50-FDFF,U+FE70-FE74,U+FE76-FEFC}
-@font-face{font-family:"Aref Ruqaa";font-style:normal;font-display:swap;font-weight:700;src:url(/aref-ruqaa-arabic-700-normal.woff2) format("woff2");unicode-range:U+0600-06FF,U+0750-077F,U+0870-088E,U+0890-0891,U+0897-08E1,U+08E3-08FF,U+200C-200E,U+2010-2011,U+204F,U+2E41,U+FB50-FDFF,U+FE70-FE74,U+FE76-FEFC}
 @font-face{font-family:Tajawal;font-style:normal;font-display:swap;font-weight:400;src:url(/tajawal-arabic-400-normal.woff2) format("woff2");unicode-range:U+0600-06FF,U+0750-077F,U+0870-088E,U+0890-0891,U+0897-08E1,U+08E3-08FF,U+200C-200E,U+2010-2011,U+204F,U+2E41,U+FB50-FDFF,U+FE70-FE74,U+FE76-FEFC}
 @font-face{font-family:Tajawal;font-style:normal;font-display:swap;font-weight:500;src:url(/tajawal-arabic-500-normal.woff2) format("woff2");unicode-range:U+0600-06FF,U+0750-077F,U+0870-088E,U+0890-0891,U+0897-08E1,U+08E3-08FF,U+200C-200E,U+2010-2011,U+204F,U+2E41,U+FB50-FDFF,U+FE70-FE74,U+FE76-FEFC}
 @font-face{font-family:Tajawal;font-style:normal;font-display:swap;font-weight:700;src:url(/tajawal-arabic-700-normal.woff2) format("woff2");unicode-range:U+0600-06FF,U+0750-077F,U+0870-088E,U+0890-0891,U+0897-08E1,U+08E3-08FF,U+200C-200E,U+2010-2011,U+204F,U+2E41,U+FB50-FDFF,U+FE70-FE74,U+FE76-FEFC}
@@ -56,7 +54,7 @@ svg.i{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2;stroke
 .btn:disabled{opacity:.4}
 .num{font-variant-numeric:tabular-nums}
 [hidden]{display:none!important}
-:lang(ar) h1,:lang(ar) h2,:lang(ar) h3,:lang(ar) .logo,:lang(ar) .scr .hdr h3,:lang(ar) .bs h3,:lang(ar) .top2 .gr b,:lang(ar) .mg-h b,:lang(ar) .emp2 b,:lang(ar) .card>b,:lang(ar) .card>div>b:first-child,:lang(ar) .empty b,:lang(ar) .plan>span{font-family:Onest,"Aref Ruqaa",serif;font-weight:700;letter-spacing:0}
+:lang(ar) .__none,:lang(ar) .scr .hdr h3,:lang(ar) .bs h3,:lang(ar) .top2 .gr b,:lang(ar) .mg-h b,:lang(ar) .emp2 b,:lang(ar) .card>b,:lang(ar) .card>div>b:first-child,:lang(ar) .empty b,:lang(ar) .plan>span{font-family:Onest,Tajawal,sans-serif;font-weight:800;letter-spacing:0}
 :lang(ar) h2{font-size:1.12em}
 :lang(ar) .logo>span{font-family:Onest,sans-serif;font-weight:800}
 :lang(ar) .ob h2{font-size:36px;line-height:1.35}
@@ -283,7 +281,7 @@ html.thx,html.thx *{transition:background-color .35s ease,color .35s ease,border
 <style>
 .top{display:flex;align-items:center;gap:10px;margin-bottom:14px}
 .logo{font-weight:800;font-size:26px;letter-spacing:-.02em;display:flex;align-items:baseline;gap:8px}
-.logo b{font-family:"Aref Ruqaa",serif;font-size:30px;color:var(--acc);font-weight:700;line-height:1}
+.logo b{font-family:Tajawal,sans-serif;font-size:30px;color:var(--acc);font-weight:700;line-height:1}
 .pill{margin-inline-start:auto;display:flex;align-items:center;gap:5px;background:var(--card);border-radius:99px;padding:7px 12px;font-weight:700;font-size:15px}
 .pill svg{color:#f07a1a;width:18px;height:18px}
 .strip{display:grid;grid-template-columns:36px repeat(7,minmax(0,1fr)) 36px;align-items:center;gap:2px;margin-bottom:14px}
@@ -386,7 +384,8 @@ html.thx,html.thx *{transition:background-color .35s ease,color .35s ease,border
 
 <style>
 .scr{position:fixed;inset:0;margin-inline:auto;width:min(440px,100%);transform:translateY(100%);z-index:40;background:var(--bg);overflow-y:auto;overscroll-behavior:contain;transition:transform .26s cubic-bezier(.2,.8,.2,1);padding-bottom:120px;will-change:transform;visibility:hidden}
-.scr.on{transform:none;visibility:visible}
+.scr.on{transform:none;visibility:visible;will-change:auto}
+.scr .body{padding-bottom:calc(env(safe-area-inset-bottom) + 40px)}
 .scr .hdr{position:sticky;top:0;z-index:2;display:flex;align-items:center;gap:10px;padding:calc(env(safe-area-inset-top) + 10px) 14px 10px}
 .rbtn{width:44px;height:44px;border-radius:50%;background:var(--card);display:grid;place-items:center;flex:none}
 :lang(ar) .rbtn .flip{transform:scaleX(-1)}
@@ -397,7 +396,10 @@ html.thx,html.thx *{transition:background-color .35s ease,color .35s ease,border
 .body{padding:0 16px;position:relative;z-index:1}
 .chip{display:inline-flex;align-items:center;gap:6px;background:var(--card);border-radius:99px;padding:5px 12px;font-size:13px;font-weight:600}
 .rname{font-size:23px;font-weight:800;letter-spacing:-.02em;line-height:1.2;border:0;background:none;padding:6px 0;border-radius:0;resize:none;display:block;field-sizing:content;min-height:1.4em}
-.rname:focus{border:0;box-shadow:inset 0 -2px 0 var(--ink)}
+.rname[readonly]{cursor:default;-webkit-user-select:text;user-select:text}
+.rname:not([readonly]){background:var(--card);border-radius:14px;padding:8px 12px;box-shadow:0 0 0 2px var(--acc)}
+.rname:focus{border:0}
+.hbtns{display:flex;gap:8px}
 .stepper{display:flex;align-items:center;justify-content:space-between;background:var(--card);border-radius:var(--r);padding:8px 8px 8px 16px;margin-top:10px}
 .stepper .ctl{display:flex;align-items:center;gap:6px}
 .stepper button{width:48px;height:48px;border-radius:50%;background:var(--card2);font-size:22px;font-weight:600}
@@ -497,7 +499,7 @@ html.thx,html.thx *{transition:background-color .35s ease,color .35s ease,border
 .plan .m div{background:rgb(255 255 255/.15);border-radius:16px;padding:10px 4px;font-size:13px}
 .plan .m strong{display:block;font-size:20px}
 .welcome{text-align:center;display:grid;justify-items:center;gap:10px;padding-top:12vh}
-.welcome .lg{font-family:"Aref Ruqaa",serif;font-size:96px;color:var(--acc);line-height:1}
+.welcome .lg{font-family:Tajawal,sans-serif;font-size:96px;color:var(--acc);line-height:1}
 .welcome h2{font-size:34px}
 </style>
 
@@ -697,11 +699,11 @@ html.thx,html.thx *{transition:background-color .35s ease,color .35s ease,border
 
 <!-- RESULT SCREEN -->
 <div class="scr" id="res" role="dialog" aria-label="Meal details">
-  <div class="hdr"><button class="rbtn" id="resBack" aria-label="Back"><svg class="i flip"><use href="#i-back"/></svg></button><h3 id="resH"></h3><button class="rbtn" id="resDel" aria-label="Delete" hidden><svg class="i"><use href="#i-trash"/></svg></button></div>
+  <div class="hdr"><button class="rbtn" id="resBack" aria-label="Back"><svg class="i flip"><use href="#i-back"/></svg></button><h3 id="resH"></h3><span class="hbtns"><button class="rbtn" id="resRen" aria-label="Rename"><svg class="i"><use href="#i-pen"/></svg></button><button class="rbtn" id="resDel" aria-label="Delete" hidden><svg class="i"><use href="#i-trash"/></svg></button></span></div>
   <div class="photo" id="resPhoto"></div>
   <div class="body">
     <span class="chip" id="resTime"></span>
-    <textarea class="rname" id="rName" aria-label="Meal name" rows="2"></textarea>
+    <textarea class="rname" id="rName" aria-label="Meal name" rows="2" readonly></textarea>
     <div class="qbox" id="rQ" hidden><b id="rQT"></b><div class="o" id="rQO"></div></div>
     <div class="stepper"><span style="font-weight:700" data-i="servings">Servings</span><div class="ctl"><button id="sDn" aria-label="Less">−</button><output id="sVal" class="num">1</output><button id="sUp" aria-label="More">+</button></div></div>
     <div class="calcard"><span class="ic"><svg class="i"><use href="#i-flame"/></svg></span><div><div class="mut" style="font-size:13px;font-weight:600" data-i="calories">Calories</div><input id="rK" type="number" inputmode="numeric" min="0" class="num"></div></div>
@@ -1147,7 +1149,7 @@ function openResult(r,existing){
   $('#fixBox').hidden=true;$('#fixBtn').hidden=est.manual||!!existing||!sample;$('#resMsg').textContent='';
   applyX();renderIngs();
   $('#res').classList.add('on');$('#res').scrollTop=0;lockScroll();
-  if(est.manual)setTimeout(()=>$('#rName').focus(),350);
+  if(est.manual&&!existing)setTimeout(()=>$('#resRen').click(),350);
 }
 function renderIngs(){
   $('#ingH').hidden=!est.items.length;$('#rIngs').hidden=!est.items.length;
@@ -1184,6 +1186,9 @@ $('#rDone').onclick=async()=>{
   }catch{toast(T('saveFail'))}
   finally{b.disabled=false}
 };
+$('#resRen').onclick=()=>{const t=$('#rName');t.removeAttribute('readonly');t.focus();t.select()};
+$('#rName').addEventListener('blur',e=>e.target.setAttribute('readonly',''));
+$('#rName').addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();e.target.blur()}});
 $('#resDel').onclick=async()=>{const id=est.editId,m=D.meals.get(id);if(!m)return;closeRes();try{await del('meals',id);const {id:_i,...rest}=m;toast(T('removed')+' · '+m.name,()=>put('meals',id,rest))}catch{toast(T('saveFail'))}};
 function resetEst(){if(est.url)URL.revokeObjectURL(est.url);Object.assign(est,{blob:null,url:'',desc:'',answers:[],fix:'',items:[],editId:null,manual:false,fav:false,score:0})}
 $('#feed').addEventListener('click',e=>{const b=e.target.closest('[data-open]');if(!b)return;const m=D.meals.get(b.dataset.open);if(!m)return;resetEst();openResult({name:m.name,kcal:m.kcal,p:m.p,c:m.c,f:m.f,items:(m.items||[]).map(i=>({...i})),health_score:m.score,_manual:true},m)});

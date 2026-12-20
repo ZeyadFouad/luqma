@@ -1,7 +1,7 @@
 // Luqma service worker: caches the app shell so it opens instantly and offline.
-const CACHE = 'luqma-v15';
+const CACHE = 'luqma-v16';
 const SHELL = ['/', '/index.html', '/manifest.webmanifest', '/icon.svg', '/icon-192.png', '/apple-touch-icon.png',
-  '/onest-latin-wght-normal.woff2', '/aref-ruqaa-arabic-400-normal.woff2', '/aref-ruqaa-arabic-700-normal.woff2', '/zxing.min.js', '/foods.js', '/tajawal-arabic-400-normal.woff2', '/tajawal-arabic-500-normal.woff2', '/tajawal-arabic-700-normal.woff2', '/tajawal-arabic-800-normal.woff2'];
+  '/onest-latin-wght-normal.woff2', '/zxing.min.js', '/foods.js', '/tajawal-arabic-400-normal.woff2', '/tajawal-arabic-500-normal.woff2', '/tajawal-arabic-700-normal.woff2', '/tajawal-arabic-800-normal.woff2'];
 
 self.addEventListener('install', e => {
   e.waitUntil(caches.open(CACHE).then(c => c.addAll(SHELL)).then(() => self.skipWaiting()));

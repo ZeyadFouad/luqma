@@ -507,13 +507,13 @@ svg.i{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2;stroke
 <!-- LOGIN -->
 <div class="ob login" id="login" hidden>
   <div class="st">
-    <div class="welcome" style="padding-top:0"><img src="/icons/icon.svg" width="96" height="96" alt=""><h2 data-i="signInT">Sign in to Luqma</h2><p class="mut" data-i="signInS">We'll email you a 6-digit code. No password needed.</p></div>
-    <div class="fields" id="lStep1"><label><span data-i="email">Email</span><input id="lEmail" type="email" autocomplete="email" inputmode="email"></label></div>
-    <div class="fields" id="lStep2" hidden><label><span data-i="code">Code from your email</span><input id="lCode" inputmode="numeric" autocomplete="one-time-code" maxlength="10"></label><button class="mut" id="lBack" style="font-weight:600;justify-self:start" data-i="changeEmail">Use another email</button></div>
+    <div class="welcome" style="padding-top:0"><img src="/icons/icon.svg" width="96" height="96" alt=""><h2 data-i="signInT">Sign in to Luqma</h2><p class="mut" data-i="signInS">Your meals sync between your phone and laptop.</p></div>
+    <div class="seg" id="lMode" style="margin-top:22px"><button data-m="in" class="on" data-i="haveAcc">Sign in</button><button data-m="up" data-i="newAcc">Create account</button></div>
+    <div class="fields" style="margin-top:16px"><label><span data-i="email">Email</span><input id="lEmail" type="email" autocomplete="email" inputmode="email"></label><label><span data-i="password">Password</span><input id="lPass" type="password" autocomplete="current-password" minlength="6"></label></div>
     <div class="msg" id="lMsg"></div>
   </div>
   <div class="seg" id="lLang" style="margin-bottom:12px"><button data-l="en">English</button><button data-l="ar">العربية</button></div>
-  <button class="btn" id="lGo" data-i="sendCode">Send code</button>
+  <button class="btn" id="lGo" data-i="verify">Sign in</button>
 </div>
 
 <!-- LIVE BARCODE SCANNER -->
@@ -545,7 +545,7 @@ steps:['Finding foods','Estimating portions','Calculating nutrition'],stepsBc:['
 noAI:'AI is not available in this view. Use Enter manually.',noFood:'No food found in the photo.',errRate:'Too many requests. Wait a minute.',errGrant:'AI access was not allowed. Manual entry still works.',errGen:"That didn't work. Try again.",noCode:'No barcode found. Try a closer, sharper photo, or type the number.',notFound:'Product not found. Scan its food label instead.',noSearch:'Product search is not available here. Scan the food label instead.',lblFail:"Couldn't read the label. Try a straight, well-lit photo.",needDesc:'Describe what you ate first.',question:'Quick question',
 conf:{low:'Low confidence',medium:'Medium confidence',high:'High confidence'},wNone:'Log your weight to see progress.',toGo:n=>`${n} kg to go`,reached:'Goal reached',avg:n=>`avg ${n} kcal`,bmiNone:'Add height in your plan to see BMI.',
 obWelcome:'Calorie tracking made effortless',obWelcomeS:'Snap a meal, scan a barcode or just say what you ate.',obStart:'Get started',obGoal:'What is your goal?',lose:'Lose weight',maintain:'Maintain',gain:'Gain weight',obSex:'Your sex',obSexS:'Used to calculate your calorie needs.',male:'Male',female:'Female',obBody:'Your body',age:'Age',height:'Height (cm)',weightKg:'Weight (kg)',obAct:'How active are you?',act1:'Mostly sitting',act1s:'Desk job, little exercise',act2:'Lightly active',act2s:'Exercise 1–3 days a week',act3:'Active',act3s:'Exercise 3–5 days a week',act4:'Very active',act4s:'Hard training most days',obPace:'How fast?',pace1:'Steady',pace2:'Recommended',pace3:'Faster',perWeek:'kg per week',obGoalW:'Goal weight',obPlan:'Your daily plan',obPlanS:'You can change these any time in Profile.',letsGo:"Let's go",
-signInT:'Sign in to Luqma',signInS:"We'll email you a 6-digit code. No password needed.",email:'Email',code:'Code from your email',changeEmail:'Use another email',sendCode:'Send code',verify:'Sign in',codeSent:'Code sent. Check your inbox (and spam).',badCode:"That code didn't work. Check it or send a new one.",badEmail:'Enter a valid email.',aimBc:'Point the camera at the barcode',usePhoto:'Use a photo',typeNum:'Type number',camDenied:"The camera didn't start. Allow camera access, or use a photo.",signOut:'Sign out',iosInstall:'In Safari, tap Share, then Add to Home Screen.',offline:'Offline',notAllowed:'This account is not allowed to use AI.',offlineBc:"Couldn't reach the product database. Check your connection.",noConfig:'Server not configured yet. Add the environment variables in Vercel.',
+signInT:'Sign in to Luqma',signInS:'Your meals sync between your phone and laptop.',haveAcc:'Sign in',newAcc:'Create account',password:'Password',create:'Create account',checkMail:'Account created. Open the confirmation email, tap the link, then come back and sign in.',badLogin:'Wrong email or password, or the email is not confirmed yet.',shortPass:'Use at least 6 characters.',email:'Email',code:'Code from your email',changeEmail:'Use another email',sendCode:'Send code',verify:'Sign in',codeSent:'Code sent. Check your inbox (and spam).',badCode:"That code didn't work. Check it or send a new one.",badEmail:'Enter a valid email.',aimBc:'Point the camera at the barcode',usePhoto:'Use a photo',typeNum:'Type number',camDenied:"The camera didn't start. Allow camera access, or use a photo.",signOut:'Sign out',iosInstall:'In Safari, tap Share, then Add to Home Screen.',offline:'Offline',notAllowed:'This account is not allowed to use AI.',offlineBc:"Couldn't reach the product database. Check your connection.",noConfig:'Server not configured yet. Add the environment variables in Vercel.',
 meals:{Breakfast:'Breakfast',Lunch:'Lunch',Dinner:'Dinner',Snack:'Snack'}},
 ar:{brand:'Luqma',eaten:'المتناول',goal:'الهدف',calLeft:'سعرات متبقية',calOver:'سعرات زائدة',water:'الماء',recent:'آخر ما سجّلته',progress:'التقدّم',weight:'الوزن',logW:'سجّل وزنك',current:'الحالي',start:'البداية',target:'الهدف',all:'الكل',bmi:'مؤشر كتلة الجسم',under:'نحافة',healthy:'صحي',overw:'زيادة',obese:'سمنة',weekCal:'هذا الأسبوع',streak:'أيام متتالية',saved:'المحفوظ',favs:'المفضلة',products:'المنتجات',recentT:'الأخيرة',profile:'الملف',dailyGoals:'الأهداف اليومية',calories:'السعرات',protein:'بروتين (غ)',carbs:'كربوهيدرات (غ)',fat:'دهون (غ)',glasses:'الماء (أكواب)',goalW:'الوزن المستهدف (كغ)',saveGoals:'حفظ الأهداف',replan:'أعد حساب خطتي',language:'اللغة',csv:'تصدير البيانات (CSV)',install:'ثبّت التطبيق',disclaimer:'قيم الذكاء الاصطناعي والباركود تقديرية. راجع الملصق عند الحاجة للدقة.',home:'الرئيسية',logFood:'سجّل طعامك',scanFood:'صوّر وجبتك',scanFoodS:'التقط صورة للوجبة',barcode:'باركود',barcodeS:'المنتجات المعلّبة',label:'ملصق غذائي',labelS:'اقرأ جدول القيم',describe:'صِف',describeS:'اكتب أو تحدّث',manual:'إدخال يدوي',fromLib:'اختر من الصور بدلاً من ذلك',describeT:'ماذا أكلت؟',descPh:'مثلاً بيضتان وتوست بالزبدة ولاتيه',speak:'تحدّث',stop:'إيقاف',analyze:'حلّل',bcPh:'رقم الباركود',find:'بحث',rescan:'امسح مجدداً',save:'حفظ',servings:'الحصص',proteinS:'بروتين',carbsS:'كربوهيدرات',fatS:'دهون',health:'التقييم الصحي',ingredients:'المكونات',fixPh:'ما الخطأ؟ مثلاً كان مشوياً لا مقلياً، وحصة صغيرة',fixGo:'حدّث التقدير',fix:'صحّح النتيجة',done:'تم',product:'المنتج',addLog:'أضف إلى السجل',analyzing:'جارٍ تحليل وجبتك',cancel:'إلغاء',skip:'تخطَّ',continue:'متابعة',undo:'تراجع',
 left:'متبقٍ',over:'زيادة',today:'اليوم',nothingT:'لا وجبات بعد',nothingS:'اضغط + لتصوير أو مسح أو وصف وجبتك الأولى.',noSaved:'لا شيء هنا بعد. ميّز وجبة بنجمة أو امسح منتجاً لحفظه.',added:'تمت الإضافة',removed:'تم الحذف',saveFail:'تعذّر الحفظ. حاول مجدداً.',synced:'متزامن',local:'هذا الجهاز',per100:'لكل 100 غ',amount:'كم أكلت؟',unitG:'غرام',unitS:'حصص',unitP:'عبوات',serving:'حصة',half:'نصف عبوة',pack:'عبوة',g100:'100 غ',source:'المصدر',kcal:'سعرة',
@@ -553,7 +553,7 @@ steps:['التعرّف على الأطعمة','تقدير الحصص','حساب 
 noAI:'الذكاء الاصطناعي غير متاح هنا. استخدم الإدخال اليدوي.',noFood:'لا يوجد طعام في الصورة.',errRate:'طلبات كثيرة. انتظر دقيقة.',errGrant:'لم يُسمح بالوصول للذكاء الاصطناعي. الإدخال اليدوي يعمل.',errGen:'لم ينجح ذلك. حاول مجدداً.',noCode:'لم يُعثر على باركود. جرّب صورة أقرب وأوضح أو اكتب الرقم.',notFound:'لم يُعثر على المنتج. امسح الملصق الغذائي بدلاً من ذلك.',noSearch:'البحث عن المنتجات غير متاح هنا. امسح الملصق الغذائي.',lblFail:'تعذّرت قراءة الملصق. جرّب صورة مستقيمة وواضحة.',needDesc:'صِف ما أكلته أولاً.',question:'سؤال سريع',
 conf:{low:'ثقة منخفضة',medium:'ثقة متوسطة',high:'ثقة عالية'},wNone:'سجّل وزنك لترى تقدّمك.',toGo:n=>`باقٍ ${n} كغ`,reached:'وصلت إلى هدفك',avg:n=>`المتوسط ${n} سعرة`,bmiNone:'أضف طولك في خطتك لرؤية المؤشر.',
 obWelcome:'تتبّع السعرات بلا عناء',obWelcomeS:'صوّر وجبتك أو امسح الباركود أو قل ما أكلت.',obStart:'ابدأ',obGoal:'ما هدفك؟',lose:'خسارة الوزن',maintain:'الحفاظ على الوزن',gain:'زيادة الوزن',obSex:'الجنس',obSexS:'يُستخدم لحساب احتياجك من السعرات.',male:'ذكر',female:'أنثى',obBody:'جسمك',age:'العمر',height:'الطول (سم)',weightKg:'الوزن (كغ)',obAct:'ما مستوى نشاطك؟',act1:'جلوس معظم الوقت',act1s:'عمل مكتبي وتمارين قليلة',act2:'نشاط خفيف',act2s:'تمارين 1–3 أيام أسبوعياً',act3:'نشيط',act3s:'تمارين 3–5 أيام أسبوعياً',act4:'نشيط جداً',act4s:'تدريب قوي معظم الأيام',obPace:'بأي سرعة؟',pace1:'ثابت',pace2:'موصى به',pace3:'أسرع',perWeek:'كغ أسبوعياً',obGoalW:'الوزن المستهدف',obPlan:'خطتك اليومية',obPlanS:'يمكنك تغييرها في أي وقت من الملف.',letsGo:'هيا بنا',
-signInT:'سجّل الدخول إلى لقمة',signInS:'سنرسل إلى بريدك رمزاً من 6 أرقام. لا حاجة لكلمة مرور.',email:'البريد الإلكتروني',code:'الرمز من بريدك',changeEmail:'استخدم بريداً آخر',sendCode:'أرسل الرمز',verify:'دخول',codeSent:'تم إرسال الرمز. افحص بريدك (والرسائل غير المرغوبة).',badCode:'الرمز غير صحيح. تحقق منه أو اطلب رمزاً جديداً.',badEmail:'أدخل بريداً صحيحاً.',aimBc:'وجّه الكاميرا نحو الباركود',usePhoto:'استخدم صورة',typeNum:'اكتب الرقم',camDenied:'لم تعمل الكاميرا. اسمح بالوصول إلى الكاميرا أو استخدم صورة.',signOut:'تسجيل الخروج',iosInstall:'في Safari اضغط مشاركة ثم أضف إلى الشاشة الرئيسية.',offline:'غير متصل',notAllowed:'هذا الحساب غير مسموح له باستخدام الذكاء الاصطناعي.',offlineBc:'تعذّر الوصول إلى قاعدة المنتجات. تحقق من اتصالك.',noConfig:'الخادم غير مهيأ بعد. أضف متغيرات البيئة في Vercel.',
+signInT:'سجّل الدخول إلى لقمة',signInS:'تتزامن وجباتك بين هاتفك وحاسوبك.',haveAcc:'تسجيل الدخول',newAcc:'إنشاء حساب',password:'كلمة المرور',create:'إنشاء حساب',checkMail:'تم إنشاء الحساب. افتح رسالة التأكيد واضغط الرابط، ثم ارجع وسجّل الدخول.',badLogin:'البريد أو كلمة المرور غير صحيحة، أو لم يتم تأكيد البريد بعد.',shortPass:'استخدم 6 أحرف على الأقل.',email:'البريد الإلكتروني',code:'الرمز من بريدك',changeEmail:'استخدم بريداً آخر',sendCode:'أرسل الرمز',verify:'دخول',codeSent:'تم إرسال الرمز. افحص بريدك (والرسائل غير المرغوبة).',badCode:'الرمز غير صحيح. تحقق منه أو اطلب رمزاً جديداً.',badEmail:'أدخل بريداً صحيحاً.',aimBc:'وجّه الكاميرا نحو الباركود',usePhoto:'استخدم صورة',typeNum:'اكتب الرقم',camDenied:'لم تعمل الكاميرا. اسمح بالوصول إلى الكاميرا أو استخدم صورة.',signOut:'تسجيل الخروج',iosInstall:'في Safari اضغط مشاركة ثم أضف إلى الشاشة الرئيسية.',offline:'غير متصل',notAllowed:'هذا الحساب غير مسموح له باستخدام الذكاء الاصطناعي.',offlineBc:'تعذّر الوصول إلى قاعدة المنتجات. تحقق من اتصالك.',noConfig:'الخادم غير مهيأ بعد. أضف متغيرات البيئة في Vercel.',
 meals:{Breakfast:'فطور',Lunch:'غداء',Dinner:'عشاء',Snack:'وجبة خفيفة'}}
 };
 let lang=(navigator.language||'').toLowerCase().startsWith('ar')?'ar':'en';try{lang=localStorage.getItem('luqma.lang')||lang}catch{}
@@ -1018,26 +1018,30 @@ $('#micBtn').onclick=()=>{
 };
 
 /* ---------- auth ---------- */
-let lEmail='';
-function showLogin(){closeSheet();$('#ob').hidden=true;$('#login').hidden=false;$('#lStep1').hidden=false;$('#lStep2').hidden=true;$('#lGo').textContent=T('sendCode');$('#lMsg').textContent='';drawLoginLang()}
+let lMode='in';
+function showLogin(){closeSheet();$('#ob').hidden=true;$('#login').hidden=false;$('#lMsg').textContent='';$('#lPass').value='';setMode(lMode);drawLoginLang()}
+function setMode(m){lMode=m;$$('#lMode button').forEach(b=>b.classList.toggle('on',b.dataset.m===m));$('#lGo').textContent=m==='up'?T('create'):T('verify');$('#lPass').autocomplete=m==='up'?'new-password':'current-password'}
 function drawLoginLang(){$$('#lLang button').forEach(b=>b.classList.toggle('on',b.dataset.l===lang))}
-$('#lLang').onclick=e=>{const b=e.target.closest('[data-l]');if(!b)return;setLang(b.dataset.l);drawLoginLang();$('#lGo').textContent=$('#lStep2').hidden?T('sendCode'):T('verify')};
+$('#lMode').onclick=e=>{const b=e.target.closest('[data-m]');if(b){setMode(b.dataset.m);$('#lMsg').textContent=''}};
+$('#lLang').onclick=e=>{const b=e.target.closest('[data-l]');if(!b)return;setLang(b.dataset.l);drawLoginLang();setMode(lMode)};
 $('#lGo').onclick=async()=>{
   const m=$('#lMsg');m.classList.remove('err');if(!sb)return;
-  if($('#lStep2').hidden){
-    lEmail=$('#lEmail').value.trim();if(!/^\S+@\S+\.\S+$/.test(lEmail)){m.textContent=T('badEmail');m.classList.add('err');return}
-    $('#lGo').disabled=true;const {error}=await sb.auth.signInWithOtp({email:lEmail,options:{emailRedirectTo:location.origin}});$('#lGo').disabled=false;
-    if(error){m.textContent=error.message;m.classList.add('err');return}
-    $('#lStep1').hidden=true;$('#lStep2').hidden=false;$('#lGo').textContent=T('verify');m.textContent=T('codeSent');$('#lCode').focus();
-  }else{
-    const token=$('#lCode').value.replace(/\D/g,'');if(token.length<6)return;
-    $('#lGo').disabled=true;const {error}=await sb.auth.verifyOtp({email:lEmail,token,type:'email'});$('#lGo').disabled=false;
-    if(error){m.textContent=T('badCode');m.classList.add('err')}
-  }
+  const email=$('#lEmail').value.trim(),password=$('#lPass').value;
+  if(!/^\S+@\S+\.\S+$/.test(email)){m.textContent=T('badEmail');m.classList.add('err');return}
+  if(password.length<6){m.textContent=T('shortPass');m.classList.add('err');return}
+  $('#lGo').disabled=true;
+  try{
+    if(lMode==='up'){
+      const {data,error}=await sb.auth.signUp({email,password,options:{emailRedirectTo:location.origin}});
+      if(error){m.textContent=error.message;m.classList.add('err');return}
+      if(!data.session){m.textContent=T('checkMail');setMode('in')}
+    }else{
+      const {error}=await sb.auth.signInWithPassword({email,password});
+      if(error){m.textContent=T('badLogin');m.classList.add('err')}
+    }
+  }finally{$('#lGo').disabled=false}
 };
-$('#lCode').addEventListener('keydown',e=>{if(e.key==='Enter')$('#lGo').click()});
-$('#lEmail').addEventListener('keydown',e=>{if(e.key==='Enter')$('#lGo').click()});
-$('#lBack').onclick=showLogin;
+for(const id of ['#lEmail','#lPass'])$(id).addEventListener('keydown',e=>{if(e.key==='Enter')$('#lGo').click()});
 async function start(s){
   if(uid===s.user.id)return;uid=s.user.id;$('#login').hidden=true;$('#whoami').textContent=s.user.email||'';
   if(lsLoad()){mode='local';render()}

@@ -2,7 +2,7 @@
 
 AI calorie and macro tracker you install on your phone. Snap a meal, scan a barcode live, read a food label, or describe what you ate (typed or spoken). English and Arabic.
 
-**Stack:** one static `index.html` (PWA) + two Vercel serverless functions (`/api/ai` → Gemini, `/api/config`) + Supabase (email-code login and a single `items` table). Product barcodes come from Open Food Facts (free, no key).
+**Stack:** one static `index.html` (PWA) + two Vercel serverless functions (`/api/ai` → Gemini, `/api/config`) + Supabase (email + password login and a single `items` table). Product barcodes come from Open Food Facts (free, no key).
 
 ```
 luqma/
@@ -29,12 +29,7 @@ The app uses `gemini-3.8-flash` by default. To use another model, set `GEMINI_MO
 1. Go to https://supabase.com → **New project** (free tier). Pick the Singapore region, set a database password, and wait for it to finish.
 2. **SQL Editor → New query**, paste everything in `supabase.sql`, then click **Run**.
 3. **Authentication → Sign In / Providers → Email**: make sure it is enabled.
-4. **Authentication → Emails → Magic Link** template: add the code so you can sign in inside the installed app:
-   ```html
-   <h2>Your Luqma code</h2>
-   <p style="font-size:28px;letter-spacing:4px"><b>{{ .Token }}</b></p>
-   <p>Or <a href="{{ .ConfirmationURL }}">sign in with this link</a>.</p>
-   ```
+4. (Optional) **Authentication → Sign In / Providers → Email**: keep **Confirm email** on. When you create your account in the app, click the link in the email once, then sign in.
 5. **Project Settings → API**: copy the **Project URL** (`SUPABASE_URL`) and the **anon public** key (`SUPABASE_ANON_KEY`).
 
 ## 3. Deploy to Vercel
@@ -69,7 +64,7 @@ Then on vercel.com: **Add New → Project → import `luqma`**, add the four env
 
 1. Open your Vercel URL on the phone.
 2. **iPhone (Safari):** tap **Share**, then **Add to Home Screen**. **Android (Chrome):** tap **⋮**, then **Install app**.
-3. Open Luqma from the home screen, enter your email, type the 6-digit code from the email, and do the setup.
+3. Open Luqma from the home screen, tap **Create account**, confirm the email link, then **Sign in** and do the setup.
 4. Allow the camera the first time you scan a barcode.
 
 ## Run locally

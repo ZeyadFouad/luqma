@@ -59,7 +59,11 @@ module.exports = async (req, res) => {
       return x > 1440 ? x / 60 : x <= 24 ? x * 60 : x;
     };
     const sleep = dur(b.sleep_min ?? b.sleep ?? b.sleep_h);
-    if (sleep != null && sleep > 0 && sleep < 1200) patch.sleepMin = Math.round(sleep);
+    // Apple Health "Sleep" samples include In Bed *and* the asleep stages (Core/Deep/REM) for the same night,
+    // so a plain Sum counts the night about twice. Over 11 h is almost always that double count: halve it.
+    let sl = sleep;
+    if (sl != null && sl > 660 && sl < 1440) sl = sl / 2;
+    if (sl != null && sl > 0 && sl < 1200) patch.sleepMin = Math.round(sl);
     const steps = n(b.steps), active = n(b.active_kcal ?? b.activeKcal ?? b.calories), ex = n(b.exercise_min ?? b.exerciseMin);
     if (steps != null) patch.steps = Math.round(steps);
     if (active != null) patch.activeKcal = Math.round(active);

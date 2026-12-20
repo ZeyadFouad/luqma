@@ -7,6 +7,7 @@ const APP = 'https://luqma-nine.vercel.app/';
 const KEY = 'luqma_widget_key';
 const CACHE = 'luqma_widget_cache.json';
 const INK = '#F6F4FB', MUT = 0.56;
+const PAPER = '#F6F5F1', PINK = '#151829', PMUT = 0.55, RULE = '#E2E1DD';
 const MAC = { p: ['#7CC0FF', '#3F8EF0'], c: ['#FFD27A', '#F0A52C'], f: ['#C3A6FF', '#8E64F2'] };
 
 // ---------- key ----------
@@ -172,112 +173,70 @@ function icon(c, kind, x, y, s, color) {
 }
 
 
-// ---------- Home Screen ----------
-function drawHome(fam, sz, d, L, acc, ar, stale) {
-  const c = ctx(sz); bg(c, sz, acc);
-  const left = d.kcal.left, over = left < 0, pct = d.kcal.goal ? Math.min(1, d.kcal.eaten / d.kcal.goal) : 0;
-  const ringCols = over ? ['#FFA26B', '#F2553D'] : acc;
-  const S = sz.h > sz.w ? sz.w / 2.14 : sz.h; // the square "small" unit
-  const u = S / 158; // scale factor vs. a 158pt small widget
-
-  const drawRing = (cx, cy, r, line, numSize) => {
-    arc(c, cx, cy, r, 0, 1, line, C('#FFFFFF', 0.08));
-    if (pct > 0) arc(c, cx, cy, r, 0, over ? 1 : pct, line, ringCols[0], ringCols[1]);
-    text(c, fmt(Math.abs(left)), cx - r, cy - 3 * u, r * 2, numSize, Font.heavyRoundedSystemFont(numSize), C(INK), 'center');
-    text(c, over ? L.over : L.left, cx - r, cy + numSize * 0.62, r * 2, 10.5 * u, Font.semiboldRoundedSystemFont(10.5 * u), C(INK, MUT), 'center');
-  };
-  const macroBar = (x, y, w, key, label, v, g) => {
-    const t = g ? Math.min(1, v / g) : 0;
-    text(c, label, x, y, w, 11.5 * u, Font.semiboldRoundedSystemFont(11.5 * u), C(INK, 0.9), ar ? 'right' : 'left');
-    text(c, `${fmt(v)}/${fmt(g)}g`, x, y, w, 11 * u, Font.mediumRoundedSystemFont(11 * u), C(INK, MUT), ar ? 'left' : 'right');
-    const by = y + 10 * u, bh = 6 * u;
-    rr(c, x, by, w, bh, bh / 2, C('#FFFFFF', 0.09));
-    if (t > 0) { const fw = Math.max(bh, w * t), fx = ar ? x + w - fw : x; rr(c, fx, by, fw, bh, bh / 2, C(MAC[key][0])); }
-  };
-  const chip = (x, y, kind, label, color) => { icon(c, kind, x, y - 6 * u, 12 * u, color); text(c, label, x + 16 * u, y, 60 * u, 11.5 * u, Font.semiboldRoundedSystemFont(11.5 * u), C(INK, 0.85), 'left'); };
-
-  if (fam === 'small') {
-    const cx = sz.w / 2, r = 47 * u, cy = 14 * u + r + 6 * u;
-    drawRing(cx, cy, r, 11 * u, 27 * u);
-    // macro dots row, centred under the ring
-    const items = [['p', L.P, d.protein.eaten], ['c', L.C, d.carbs.eaten], ['f', L.F, d.fat.eaten]];
-    const iw = 44 * u, total = iw * 3, x0 = (sz.w - total) / 2, yy = sz.h - 17 * u;
-    (ar ? items.slice().reverse() : items).forEach(([k, lab, v], i) => {
-      const x = x0 + i * iw; circle(c, x + 6 * u, yy, 3.4 * u, C(MAC[k][0]));
-      text(c, `${fmt(v)}g`, x + 12 * u, yy, iw - 12 * u, 11 * u, Font.semiboldRoundedSystemFont(11 * u), C(INK, 0.85), 'left');
-    });
-    return c.getImage();
-  }
-
-  // medium & large share the top band
-  const band = S, cx = band / 2, r = 51 * u;
-  drawRing(cx, band / 2, r, 12 * u, 29 * u);
-  const rx = band + 2 * u, rw = sz.w - rx - 18 * u;
-  // header: Today + streak
-  text(c, L.today, rx, 22 * u, rw, 13 * u, Font.boldRoundedSystemFont(13 * u), C(INK), ar ? 'right' : 'left');
-  if (d.streak) {
-    const st = String(d.streak), cw = (st.length * 7.4 + 26) * u, chx = ar ? rx : rx + rw - cw;
-    rr(c, chx, 13 * u, cw, 18 * u, 9 * u, C('#FFFFFF', 0.08));
-    icon(c, 'flame', chx + 7 * u, 16 * u, 11 * u, C('#FF9F45'));
-    text(c, st, chx + 20 * u, 22 * u, cw - 22 * u, 11.5 * u, Font.boldRoundedSystemFont(11.5 * u), C(INK), 'left');
-  }
-  macroBar(rx, 47 * u, rw, 'p', L.p, d.protein.eaten, d.protein.goal);
-  macroBar(rx, 77 * u, rw, 'c', L.c, d.carbs.eaten, d.carbs.goal);
-  macroBar(rx, 107 * u, rw, 'f', L.f, d.fat.eaten, d.fat.goal);
-  // footer chips
-  const foot = [];
-  if (d.steps != null) foot.push(['steps', fmt(d.steps), C('#7FE3B0')]);
-  foot.push(['drop', `${d.water.glasses}/${d.water.goal}`, C('#7CC0FF')]);
-  if (d.sleep_min) foot.push(['moon', `${Math.floor(d.sleep_min / 60)}h${String(d.sleep_min % 60).padStart(2, '0')}`, C('#C3A6FF')]);
-  const fw = rw / Math.max(3, foot.length);
-  (ar ? foot.slice().reverse() : foot).forEach(([k, lab, col], i) => chip(rx + i * fw, 140 * u, k, lab, col));
-
-  if (fam === 'medium') { if (stale) staleDot(c, sz, u); return c.getImage(); }
-
-  // ---------- large: week chart + recovery + meals ----------
-  const pad = 18 * u, y0 = band + 4 * u;
-  rr(c, pad, y0, sz.w - pad * 2, 1, 0.5, C('#FFFFFF', 0.08));
-  text(c, L.week, pad, y0 + 18 * u, sz.w - pad * 2, 12.5 * u, Font.boldRoundedSystemFont(12.5 * u), C(INK, 0.9), ar ? 'right' : 'left');
-  const wk = d.week || [], gmax = Math.max(d.kcal.goal * 1.25, ...wk.map(x => x.kcal), 1);
-  const chartTop = y0 + 32 * u, chartH = 64 * u, colW = (sz.w - pad * 2) / 7, barW = Math.min(22 * u, colW * 0.5);
-  const goalY = chartTop + chartH - chartH * (d.kcal.goal / gmax);
-  for (let x = pad; x < sz.w - pad; x += 7 * u) rr(c, x, goalY, 3.5 * u, 1.2 * u, 0.6 * u, C('#FFFFFF', 0.22));
-  const order = ar ? wk.slice().reverse() : wk;
-  order.forEach((x, i) => {
-    const bx = pad + colW * i + (colW - barW) / 2, h = Math.max(barW * 0.5, chartH * (x.kcal / gmax)), isToday = x.date === d.date;
-    rr(c, bx, chartTop, barW, chartH, barW / 2, C('#FFFFFF', 0.05));
-    if (x.kcal) rr(c, bx, chartTop + chartH - h, barW, h, barW / 2, x.kcal > d.kcal.goal * 1.05 ? C('#F2553D', isToday ? 1 : 0.75) : C(isToday ? acc[0] : acc[1], isToday ? 1 : 0.7));
-    const dow = (new Date(x.date + 'T12:00:00').getDay() + 6) % 7;
-    text(c, L.days[dow], bx - 6 * u, chartTop + chartH + 11 * u, barW + 12 * u, 10.5 * u, isToday ? Font.heavyRoundedSystemFont(10.5 * u) : Font.semiboldRoundedSystemFont(10.5 * u), C(INK, isToday ? 1 : MUT), 'center');
-  });
-  // bottom: recovery + meals
-  const by = chartTop + chartH + 24 * u, bh = sz.h - by - 14 * u, half = (sz.w - pad * 2 - 10 * u) / 2;
-  const recX = ar ? pad + half + 10 * u : pad, mealX = ar ? pad : pad + half + 10 * u;
-  rr(c, recX, by, half, bh, 16 * u, C('#FFFFFF', 0.06));
-  rr(c, mealX, by, half, bh, 16 * u, C('#FFFFFF', 0.06));
-  const rec = d.recovery || { score: 0, level: 'good' }, rcol = { high: ['#7FE3B0', '#2FBF78'], good: acc, low: ['#FFD27A', '#F0A52C'], rest: ['#FFA26B', '#F2553D'] }[rec.level] || acc;
-  const rcx = recX + 12 * u + 20 * u, rcy = by + bh / 2;
-  arc(c, rcx, rcy, 18 * u, 0, 1, 5.5 * u, C('#FFFFFF', 0.1));
-  arc(c, rcx, rcy, 18 * u, 0, Math.max(0.02, rec.score / 100), 5.5 * u, rcol[0], rcol[1]);
-  text(c, String(rec.score), rcx - 18 * u, rcy, 36 * u, 13 * u, Font.heavyRoundedSystemFont(13 * u), C(INK), 'center');
-  const tx = recX + 56 * u, tw = half - 60 * u;
-  text(c, L.rec, tx, rcy - 9 * u, tw, 10.5 * u, Font.semiboldRoundedSystemFont(10.5 * u), C(INK, MUT), 'left');
-  text(c, L.lv[rec.level] || '', tx, rcy + 8 * u, tw, 12 * u, Font.boldRoundedSystemFont(12 * u), C(rcol[0]), 'left');
-  // meals list
-  const ms = d.meals || [], mx = mealX + 12 * u, mw = half - 24 * u;
-  if (!ms.length) text(c, L.none, mx, by + bh / 2, mw, 11.5 * u, Font.semiboldRoundedSystemFont(11.5 * u), C(INK, MUT), ar ? 'right' : 'left');
-  else {
-    const rows = ms.slice(0, 2), rowH = bh / (rows.length + (d.meal_count > 2 ? 0.8 : 0) + 0.2);
-    rows.forEach((m, i) => {
-      const yy = by + rowH * (i + 0.6);
-      text(c, m.name, ar ? mx + 38 * u : mx, yy, mw - 40 * u, 11.5 * u, Font.semiboldRoundedSystemFont(11.5 * u), C(INK, 0.92), ar ? 'right' : 'left');
-      text(c, fmt(m.kcal), ar ? mx : mx + mw - 38 * u, yy, 38 * u, 11.5 * u, Font.boldRoundedSystemFont(11.5 * u), C(INK, MUT), ar ? 'left' : 'right');
-    });
-    if (d.meal_count > 2) text(c, L.more(d.meal_count - 2), mx, by + rowH * (rows.length + 0.45), mw, 10.5 * u, Font.semiboldRoundedSystemFont(10.5 * u), C(acc[0]), ar ? 'right' : 'left');
-  }
-  if (stale) staleDot(c, sz, u);
-  return c.getImage();
+// ---------- Home Screen: the notebook page ----------
+function serif(sz) { const f = new Font('Didot-Bold', sz); return f || Font.boldSystemFont(sz); }
+function paper(c, sz, acc, u) {
+  c.setFillColor(C(PAPER)); c.fillRect(new Rect(0, 0, sz.w, sz.h));
+  c.setFillColor(C(acc[1])); c.fillRect(new Rect(0, 0, 8 * u, sz.h));
 }
+function hline(c, x, y, w, col, t) { c.setFillColor(col); c.fillRect(new Rect(x, y, w, t || 1)); }
+function dots(c, x1, x2, y, u) { for (let x = x1; x < x2 - 2 * u; x += 4 * u) circle(c, x, y, 0.7 * u, C(PINK, 0.3)); }
+function drawHome(fam, sz, d, L, acc, ar, stale) {
+  const S = sz.h > sz.w ? sz.w / 2.14 : sz.h, u = S / 158, c = ctx(sz); paper(c, sz, acc, u);
+  const left = d.kcal.left, over = left < 0, pct = d.kcal.goal ? Math.min(1, d.kcal.eaten / d.kcal.goal) : 0;
+  const pad = 20 * u, A = ar ? 'right' : 'left', dayTxt = new Date(d.date + 'T12:00:00').toLocaleDateString(ar ? 'ar' : 'en-GB', { weekday: 'short', day: 'numeric' });
+  // number block
+  const block = (x, w, numSize) => {
+    text(c, dayTxt + (d.streak ? (ar ? ` · صفحة ${d.streak}` : ` · No. ${d.streak}`) : ''), x, 20 * u, w, 10.5 * u, Font.mediumSystemFont(10.5 * u), C(PINK, PMUT), A);
+    text(c, fmt(Math.abs(left)), x - 2 * u, 20 * u + numSize * 0.82, w + 4 * u, numSize, serif(numSize), over ? C('#E0533D') : C(PINK), A);
+    text(c, `${over ? L.over : L.left}${fam === 'small' ? '' : ' · ' + (ar ? 'من ' : 'of ') + fmt(d.kcal.goal)}`, x, 20 * u + numSize * 1.55, w, 11 * u, Font.mediumSystemFont(11 * u), C(PINK, PMUT), A);
+    const by = 20 * u + numSize * 1.9;
+    hline(c, x, by, w, C(RULE), 2 * u); const fw = Math.max(3 * u, w * pct); hline(c, ar ? x + w - fw : x, by - 0.5 * u, fw, over ? C('#E0533D') : C(PINK), 3 * u);
+    return by;
+  };
+  if (fam === 'small') {
+    const by = block(pad, sz.w - pad - 14 * u, 44 * u);
+    const items = [[d.protein.eaten, L.P], [d.carbs.eaten, L.C], [d.fat.eaten, L.F]], iw = (sz.w - pad - 14 * u) / 3;
+    (ar ? items.slice().reverse() : items).forEach(([v, l], i) => { text(c, `${fmt(v)}`, pad + i * iw, by + 18 * u, iw, 15 * u, serif(15 * u), C(PINK), 'left'); text(c, l, pad + i * iw + (String(fmt(v)).length * 8.5 + 3) * u, by + 19 * u, 20 * u, 10 * u, Font.mediumSystemFont(10 * u), C(PINK, PMUT), 'left'); });
+    if (stale) staleDot(c, sz, u); return c.getImage();
+  }
+  const lw = 128 * u, bx = ar ? sz.w - pad - lw + 6 * u : pad;
+  block(bx, lw - 6 * u, 42 * u);
+  // receipt of meals
+  const rx = ar ? 16 * u : pad + lw + 6 * u, rw = sz.w - lw - pad - 22 * u;
+  const ms = (d.meals || []).slice(0, 3); let y = 26 * u;
+  if (!ms.length) text(c, L.none, rx, 50 * u, rw, 11.5 * u, Font.mediumSystemFont(11.5 * u), C(PINK, PMUT), A);
+  ms.forEach(m => { text(c, m.name, ar ? rx + 36 * u : rx, y, rw - 40 * u, 12 * u, Font.mediumSystemFont(12 * u), C(PINK), A); text(c, fmt(m.kcal), ar ? rx : rx + rw - 36 * u, y, 36 * u, 14 * u, serif(14 * u), C(PINK), ar ? 'left' : 'right'); hline(c, rx, y + 11 * u, rw, C(RULE)); y += 25 * u; });
+  const foot = []; if (d.steps != null) foot.push(['steps', fmt(d.steps)]); foot.push(['drop', `${d.water.glasses}/${d.water.goal}`]); if (d.sleep_min) foot.push(['moon', `${Math.floor(d.sleep_min / 60)}h${String(d.sleep_min % 60).padStart(2, '0')}`]);
+  const fw = rw / 3; (ar ? foot.slice().reverse() : foot).forEach(([k, l], i) => { icon(c, k, rx + i * fw, 128 * u, 11 * u, C(k === 'drop' ? '#2F9BD8' : k === 'moon' ? '#7E52E8' : '#2E9E6A')); text(c, l, rx + i * fw + 15 * u, 134 * u, fw - 15 * u, 11 * u, Font.semiboldSystemFont(11 * u), C(PINK, .8), 'left'); });
+  if (fam === 'medium') { if (stale) staleDot(c, sz, u); return c.getImage(); }
+  // large: week ledger + recovery
+  const y0 = S + 6 * u; hline(c, pad, y0, sz.w - pad - 16 * u, C(PINK), 1.5 * u);
+  text(c, L.week, pad, y0 + 16 * u, sz.w - pad * 2, 11.5 * u, Font.semiboldSystemFont(11.5 * u), C(PINK, PMUT), A);
+  const wk = d.week || [], gmax = Math.max(d.kcal.goal * 1.25, ...wk.map(x => x.kcal), 1), top = y0 + 30 * u, ch = 64 * u, cw = (sz.w - pad - 16 * u) / 7, bw = Math.min(18 * u, cw * .45);
+  const gy = top + ch - ch * (d.kcal.goal / gmax); for (let x = pad; x < sz.w - 16 * u; x += 7 * u) hline(c, x, gy, 3.5 * u, C(acc[1], .6), 1.2 * u);
+  (ar ? wk.slice().reverse() : wk).forEach((x, i) => {
+    const bx2 = pad + cw * i + (cw - bw) / 2, h = Math.max(2 * u, ch * (x.kcal / gmax)), today = x.date === d.date;
+    if (x.kcal) rr(c, bx2, top + ch - h, bw, h, 2 * u, x.kcal > d.kcal.goal * 1.05 ? C('#E0533D') : C(PINK, today ? 1 : .75));
+    const dow = (new Date(x.date + 'T12:00:00').getDay() + 6) % 7; text(c, L.days[dow], bx2 - 6 * u, top + ch + 11 * u, bw + 12 * u, 10 * u, today ? Font.boldSystemFont(10 * u) : Font.mediumSystemFont(10 * u), C(PINK, today ? 1 : PMUT), 'center');
+  });
+  const ry = top + ch + 26 * u; hline(c, pad, ry, sz.w - pad - 16 * u, C(RULE));
+  const rec = d.recovery || { score: 0, level: 'good' }, rcol = { high: '#2E9E6A', good: acc[1], low: '#D99A22', rest: '#E0533D' }[rec.level] || acc[1];
+  const RW = sz.w - 16 * u;
+  if (!ar) {
+    text(c, L.rec, pad, ry + 22 * u, 100 * u, 12 * u, Font.mediumSystemFont(12 * u), C(PINK), 'left');
+    dots(c, pad + 66 * u, RW - 132 * u, ry + 24 * u, u);
+    text(c, `${rec.score}`, RW - 130 * u, ry + 22 * u, 32 * u, 20 * u, serif(20 * u), C(rcol), 'right');
+    text(c, L.lv[rec.level] || '', RW - 94 * u, ry + 22 * u, 94 * u, 10.5 * u, Font.semiboldSystemFont(10.5 * u), C(rcol), 'left');
+  } else {
+    text(c, L.rec, RW - 100 * u, ry + 22 * u, 100 * u, 12 * u, Font.mediumSystemFont(12 * u), C(PINK), 'right');
+    dots(c, pad + 134 * u, RW - 66 * u, ry + 24 * u, u);
+    text(c, L.lv[rec.level] || '', pad, ry + 22 * u, 94 * u, 10.5 * u, Font.semiboldSystemFont(10.5 * u), C(rcol), 'left');
+    text(c, `${rec.score}`, pad + 96 * u, ry + 22 * u, 32 * u, 20 * u, serif(20 * u), C(rcol), 'left');
+  }
+  if (stale) staleDot(c, sz, u); return c.getImage();
+}
+
 function staleDot(c, sz, u) { circle(c, sz.w - 9 * u, 9 * u, 3 * u, C('#F5A524')); }
 
 // ---------- Lock Screen ----------
@@ -314,10 +273,9 @@ function drawEmpty(sz, err, lock, acc, ar) {
   const c = ctx(sz);
   const msg = { nokey: ar ? 'افتح Scriptable وشغّل Luqma لإضافة مفتاحك' : 'Open Scriptable and run Luqma to add your key', auth: ar ? 'المفتاح غير صالح. أنشئ مفتاحاً جديداً في لقمة' : 'Key not valid. Make a new widget key in Luqma', offline: ar ? 'غير متصل' : 'Offline', server: ar ? 'تعذّر التحميل' : "Couldn't load" }[err] || 'Luqma';
   if (lock) { icon(c, 'flame', sz.w / 2 - 8, sz.h / 2 - 20, 16, C('#FFFFFF')); text(c, msg, 4, sz.h / 2 + 10, sz.w - 8, 10, Font.semiboldRoundedSystemFont(10), C('#FFFFFF'), 'center'); return c.getImage(); }
-  bg(c, sz, acc);
-  const u = Math.min(sz.w, sz.h) / 158;
+  const u = Math.min(sz.w, sz.h) / 158; paper(c, sz, acc, u);
   rr(c, sz.w / 2 - 22 * u, sz.h / 2 - 40 * u, 44 * u, 44 * u, 12 * u, C(acc[1]));
   icon(c, 'flame', sz.w / 2 - 11 * u, sz.h / 2 - 29 * u, 22 * u, C('#FFFFFF'));
-  text(c, msg, 14 * u, sz.h / 2 + 22 * u, sz.w - 28 * u, 12 * u, Font.semiboldRoundedSystemFont(12 * u), C(INK, 0.85), 'center');
+  text(c, msg, 14 * u, sz.h / 2 + 22 * u, sz.w - 28 * u, 12 * u, Font.semiboldSystemFont(12 * u), C('#151829', 0.85), 'center');
   return c.getImage();
 }

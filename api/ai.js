@@ -28,6 +28,7 @@ Integers only; totals equal the sum of the items. health_score is 1-10 for overa
 const PROMPTS = {
   meal: mealPrompt,
   label: b => `Read this nutrition facts label${b.code ? ' (product barcode ' + String(b.code).replace(/\D/g, '') + ')' : ''}. Return ONLY JSON: {"name":"product name if visible, else a short description in ${langName(b.lang)}","brand":"","serving_g":0,"package_g":0,"per100":{"kcal":0,"protein":0,"carbs":0,"fat":0}}. Give values per 100 g or 100 ml; if only per serving is shown, convert using the serving size. Use 0 for unknown sizes. If this is not a nutrition label, return {"error":"not_label"}.`,
+  food: b => `A user is searching a calorie tracker for: "${String(b.query || '').slice(0, 120)}". It may be misspelled, Arabic or a regional dish. Return ONLY JSON: {"options":[{"name":"clean dish name in ${langName(b.lang)}","serving_name":"typical serving in ${langName(b.lang)}, e.g. 1 wrap","serving_g":0,"per100":{"kcal":0,"protein":0,"carbs":0,"fat":0}}]} with 1-3 likely matches, best first, using standard restaurant-style recipes. Values per 100 g; serving_g is a typical portion in grams.`,
   digits: () => 'Read the barcode number (EAN or UPC digits printed under the bars) in this photo. Return ONLY JSON {"code":"digits, or empty if unreadable"}'
 };
 
@@ -64,8 +65,8 @@ module.exports = async (req, res) => {
       body: JSON.stringify({
         contents: [{ role: 'user', parts }],
         generationConfig: Object.assign(
-          { responseMimeType: 'application/json', temperature: 0.1, maxOutputTokens: 2048 },
-          thinking ? { thinkingConfig: { thinkingLevel: b.task === 'digits' ? 'minimal' : 'low' } } : {}
+          { responseMimeType: 'application/json', temperature: 0.1, maxOutputTokens: 1500 },
+          thinking ? { thinkingConfig: { thinkingLevel: process.env.GEMINI_THINKING || 'minimal' } } : {}
         )
       })
     });

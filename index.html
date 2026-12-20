@@ -13,6 +13,7 @@
 <link rel="manifest" href="/manifest.webmanifest">
 <link rel="icon" href="/icon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<script src="/foods.js" defer></script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.49.4/dist/umd/supabase.min.js"></script>
 <link rel="preload" href="/onest-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="/aref-ruqaa-arabic-700-normal.woff2" as="font" type="font/woff2" crossorigin>
@@ -62,7 +63,7 @@ svg.i{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2;stroke
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 .cam{position:fixed;inset:0;z-index:80;background:#000;color:#fff;overflow:hidden}
 .cam video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
-.camTop{position:absolute;top:0;inset-inline:0;padding:calc(env(safe-area-inset-top) + 10px) 14px 10px;display:flex;align-items:center;gap:10px;background:linear-gradient(rgb(0 0 0/.55),transparent)}
+.camTop{position:absolute;z-index:3;top:0;inset-inline:0;padding:calc(env(safe-area-inset-top) + 10px) 14px 10px;display:flex;align-items:center;gap:10px;background:linear-gradient(rgb(0 0 0/.55),transparent)}
 .camTop .rbtn{background:rgb(255 255 255/.18);color:#fff;backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px)}
 .camHint{flex:1;text-align:center;font-weight:700;font-size:15px;text-shadow:0 1px 4px rgb(0 0 0/.6)}
 .reticle{position:absolute;left:50%;top:44%;width:min(78vw,330px);aspect-ratio:1;transform:translate(-50%,-50%);pointer-events:none;transition:aspect-ratio .2s}
@@ -86,6 +87,36 @@ svg.i{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2;stroke
 .flash{position:absolute;inset:0;background:#fff;opacity:0;pointer-events:none;transition:opacity .25s}
 .flash.on{opacity:.8;transition:none}
 .scanv{position:fixed;inset:0;z-index:80;background:#000}
+.camErr{position:absolute;inset:0;z-index:2;display:grid;place-content:center;gap:14px;padding:28px;text-align:center;background:#000}
+.camErr b{font-size:20px}.camErr p{margin:0;color:rgb(255 255 255/.75);font-size:15px;line-height:1.5}
+.camErr .btn{background:#fff;color:#000}.camErr .btn.sec{background:rgb(255 255 255/.15);color:#fff}
+.sfake{display:flex;align-items:center;gap:10px;width:100%;min-height:52px;background:var(--card);border-radius:16px;padding:0 16px;color:var(--mut);font-weight:600;font-size:15.5px;margin-bottom:12px;text-align:start}
+.sbox{flex:1;display:flex;align-items:center;gap:8px;background:var(--card);border-radius:14px;padding:0 12px}
+.sbox input{border:0;background:none;padding:12px 0;font-size:16px}
+.sbox input:focus{border:0}
+.sres h4{margin:18px 4px 8px;font-size:13px;color:var(--mut);font-weight:700}
+.sres .it{display:flex;align-items:center;gap:12px;width:100%;text-align:start;background:var(--card);border-radius:16px;padding:12px 14px;margin-bottom:8px;min-height:60px}
+.sres .it .th{width:40px;height:40px;border-radius:12px;display:grid;place-items:center;color:#fff;font-weight:800;flex:none}
+.sres .it b{display:block;font-weight:700;line-height:1.25}
+.sres .it small{color:var(--mut);font-size:13.5px}
+.sres .it .k{margin-inline-start:auto;font-weight:800;white-space:nowrap}
+.sres .ask{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;min-height:52px;border-radius:16px;border:2px dashed var(--line);font-weight:700;margin-top:10px}
+.sres .empty2{color:var(--mut);text-align:center;padding:30px 10px}
+.spin{width:18px;height:18px;border-radius:50%;border:2.5px solid currentColor;border-right-color:transparent;animation:sp .7s linear infinite;display:inline-block;vertical-align:-3px}
+@keyframes sp{to{transform:rotate(360deg)}}
+.anzImg{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.anzSvg{position:absolute;inset:0;width:100%;height:100%}
+.anzSvg .base{fill:none;stroke:#fff;stroke-opacity:.35;stroke-width:3;vector-effect:non-scaling-stroke}
+.anzSvg .run{fill:none;stroke:#fff;stroke-width:5;stroke-linecap:round;vector-effect:non-scaling-stroke;filter:drop-shadow(0 0 6px #fff) drop-shadow(0 0 14px rgb(212 33 79/.9));stroke-dasharray:18 82;animation:trace 1.6s linear infinite}
+.anzSvg .run2{animation-delay:-.8s;stroke:#ffd6e0}
+.anzSvg .fill{fill:rgb(255 255 255/.08);animation:breathe 1.6s ease-in-out infinite}
+@keyframes trace{to{stroke-dashoffset:-100}}
+@keyframes breathe{50%{fill:rgb(255 255 255/.16)}}
+.analyze.outline .scan{display:none}
+.analyze>.anzImg,.analyze>.anzSvg{position:absolute}
+.analyze.outline::before{z-index:1;background:linear-gradient(rgb(0 0 0/.15),transparent 40%,rgb(0 0 0/.8))}
+.analyze>.anzSvg{z-index:1}
+.analyze>h3,.analyze>.steps,.analyze>.btn{z-index:2}
 .scanv video{width:100%;height:100%;object-fit:cover;display:block}
 .scanv .frame{position:absolute;left:50%;top:42%;width:78%;max-width:340px;aspect-ratio:1.6;transform:translate(-50%,-50%);border-radius:24px;box-shadow:0 0 0 100vmax rgb(0 0 0/.5);border:3px solid #fff}
 .scanv .frame::after{content:"";position:absolute;inset:50% 8% auto;height:2px;background:var(--acc);box-shadow:0 0 12px 2px var(--acc);animation:pulse 1.1s ease-in-out infinite alternate}
@@ -111,6 +142,7 @@ svg.i{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2;stroke
 <symbol id="i-mic" viewBox="0 0 24 24"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></symbol>
 <symbol id="i-flame" viewBox="0 0 24 24"><path d="M12 22c4 0 7-3 7-7 0-5-5-7-5-12-3 2-4 5-4 7-1-1-2-2-2-4-2 2-3 5-3 9 0 4 3 7 7 7z"/></symbol>
 <symbol id="i-drop" viewBox="0 0 24 24"><path d="M12 3s6 7 6 11a6 6 0 0 1-12 0c0-4 6-11 6-11z"/></symbol>
+<symbol id="i-search" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></symbol>
 <symbol id="i-img" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="3"/><circle cx="9" cy="10" r="2"/><path d="M21 16l-5-5-9 9"/></symbol>
 <symbol id="i-x" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></symbol>
 <symbol id="i-back" viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></symbol>
@@ -447,6 +479,7 @@ svg.i{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2;stroke
 <div class="bs" id="addSheet" role="dialog" aria-label="Log food">
   <div class="grab"></div>
   <h3 data-i="logFood">Log food</h3>
+  <button class="sfake" id="tSearch"><svg class="i"><use href="#i-search"/></svg><span data-i="searchPh">Search foods, e.g. shawarma</span></button>
   <div class="tiles">
     <button class="tile main" id="tScan"><span class="ic"><svg class="i"><use href="#i-cam"/></svg></span><span><b data-i="scanFood">Scan food</b><small data-i="scanFoodS">Snap your meal</small></span></button>
     <button class="tile" id="tBar"><span class="ic"><svg class="i"><use href="#i-bar"/></svg></span><span><b data-i="barcode">Barcode</b><small data-i="barcodeS">Packaged food</small></span></button>
@@ -469,7 +502,7 @@ svg.i{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2;stroke
   <textarea id="descTxt" data-ip="descPh" placeholder="e.g. 2 eggs, toast with butter and a latte"></textarea>
   <div class="micb"><button id="micBtn" hidden><svg class="i"><use href="#i-mic"/></svg><span id="micTxt" data-i="speak">Speak</span></button><span id="micLive"></span></div>
   <div class="msg" id="descMsg"></div>
-  <button class="btn" id="descGo" style="margin-top:8px" data-i="analyze">Analyze</button>
+  <button class="btn" id="descGo" style="margin-top:8px"><span id="descGoT" data-i="analyze">Analyze</span></button>
 </div>
 
 <!-- BARCODE SHEET -->
@@ -520,8 +553,16 @@ svg.i{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2;stroke
   <div class="foot"><button class="btn" id="prodAdd" data-i="addLog">Add to log</button></div>
 </div>
 
+<!-- SEARCH -->
+<div class="scr" id="searchScr" role="dialog" aria-label="Search foods">
+  <div class="hdr"><button class="rbtn" id="srBack" aria-label="Back"><svg class="i flip"><use href="#i-back"/></svg></button><div class="sbox"><svg class="i"><use href="#i-search"/></svg><input id="srQ" type="search" data-ip="searchPh" placeholder="Search foods, e.g. shawarma" autocomplete="off" enterkeyhint="search"></div></div>
+  <div class="body sres" id="srRes"></div>
+</div>
+
 <!-- ANALYZING -->
 <div class="analyze" id="anz" hidden>
+  <img class="anzImg" id="anzImg" alt="" hidden>
+  <svg class="anzSvg" id="anzSvg" preserveAspectRatio="xMidYMid slice" hidden></svg>
   <div class="scan"></div>
   <h3 data-i="analyzing">Analyzing your meal</h3>
   <div class="steps" id="anzSteps"></div>
@@ -551,6 +592,7 @@ svg.i{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2;stroke
 <div class="cam" id="cam" data-m="food" hidden>
   <video id="camVid" playsinline muted autoplay></video>
   <div class="flash" id="camFlashFx"></div>
+  <div class="camErr" id="camErr" hidden><b id="camErrT"></b><p id="camErrP"></p><button class="btn" id="camNative" data-i="useNative">Use iPhone camera</button><button class="btn sec" id="camRetry" data-i="tryAgain">Try again</button></div>
   <div class="camTop"><button class="rbtn" id="camClose" aria-label="Close"><svg class="i"><use href="#i-x"/></svg></button><span class="camHint" id="camHint"></span><span style="width:44px"></span></div>
   <div class="reticle" id="reticle"><i></i><i></i><i></i><i></i><div class="hold"><b id="holdBar"></b></div></div>
   <div class="camBot">
@@ -587,7 +629,7 @@ steps:['Finding foods','Estimating portions','Calculating nutrition'],stepsBc:['
 noAI:'AI is not available in this view. Use Enter manually.',noFood:'No food found in the photo.',errRate:'Too many requests. Wait a minute.',errGrant:'AI access was not allowed. Manual entry still works.',errGen:"That didn't work. Try again.",noCode:'No barcode found. Try a closer, sharper photo, or type the number.',notFound:'Product not found. Scan its food label instead.',noSearch:'Product search is not available here. Scan the food label instead.',lblFail:"Couldn't read the label. Try a straight, well-lit photo.",needDesc:'Describe what you ate first.',question:'Quick question',
 conf:{low:'Low confidence',medium:'Medium confidence',high:'High confidence'},wNone:'Log your weight to see progress.',toGo:n=>`${n} kg to go`,reached:'Goal reached',avg:n=>`avg ${n} kcal`,bmiNone:'Add height in your plan to see BMI.',
 obWelcome:'Calorie tracking made effortless',obWelcomeS:'Snap a meal, scan a barcode or just say what you ate.',obStart:'Get started',obGoal:'What is your goal?',lose:'Lose weight',maintain:'Maintain',gain:'Gain weight',obSex:'Your sex',obSexS:'Used to calculate your calorie needs.',male:'Male',female:'Female',obBody:'Your body',age:'Age',height:'Height (cm)',weightKg:'Weight (kg)',obAct:'How active are you?',act1:'Mostly sitting',act1s:'Desk job, little exercise',act2:'Lightly active',act2s:'Exercise 1–3 days a week',act3:'Active',act3s:'Exercise 3–5 days a week',act4:'Very active',act4s:'Hard training most days',obPace:'How fast?',pace1:'Steady',pace2:'Recommended',pace3:'Faster',perWeek:'kg per week',obGoalW:'Goal weight',obPlan:'Your daily plan',obPlanS:'You can change these any time in Profile.',letsGo:"Let's go",
-signInT:'Sign in to Luqma',signInS:'Your meals sync between your phone and laptop.',haveAcc:'Sign in',newAcc:'Create account',password:'Password',create:'Create account',checkMail:'Account created. Open the confirmation email, tap the link, then come back and sign in.',badLogin:'Wrong email or password, or the email is not confirmed yet.',shortPass:'Use at least 6 characters.',email:'Email',code:'Code from your email',changeEmail:'Use another email',sendCode:'Send code',verify:'Sign in',codeSent:'Code sent. Check your inbox (and spam).',badCode:"That code didn't work. Check it or send a new one.",badEmail:'Enter a valid email.',aimBc:'Point the camera at the barcode',mFood:'Food',hFood:'Point at your meal',hHold:'Hold still…',hBc:'Line up the barcode',hLbl:'Fit the nutrition label in the frame',hLoading:'Starting camera…',hFound:'Barcode found',usePhoto:'Use a photo',typeNum:'Type number',camDenied:"The camera didn't start. Allow camera access, or use a photo.",signOut:'Sign out',iosInstall:'In Safari, tap Share, then Add to Home Screen.',offline:'Offline',notAllowed:'This account is not allowed to use AI.',offlineBc:"Couldn't reach the product database. Check your connection.",noConfig:'Server not configured yet. Add the environment variables in Vercel.',
+signInT:'Sign in to Luqma',signInS:'Your meals sync between your phone and laptop.',haveAcc:'Sign in',newAcc:'Create account',password:'Password',create:'Create account',checkMail:'Account created. Open the confirmation email, tap the link, then come back and sign in.',badLogin:'Wrong email or password, or the email is not confirmed yet.',shortPass:'Use at least 6 characters.',email:'Email',code:'Code from your email',changeEmail:'Use another email',sendCode:'Send code',verify:'Sign in',codeSent:'Code sent. Check your inbox (and spam).',badCode:"That code didn't work. Check it or send a new one.",badEmail:'Enter a valid email.',aimBc:'Point the camera at the barcode',mFood:'Food',searchPh:'Search foods, e.g. shawarma',srYours:'Your foods',srCommon:'Common foods',srPacked:'Packaged products',srAsk:q=>`Ask AI about “${q}”`,srNone:'Type a food or dish to search.',srNoRes:'No matches yet.',analyzingT:'Analyzing',useNative:'Use iPhone camera',tryAgain:'Try again',camOffT:'Camera access is off',camOffP:'On iPhone open Settings → Safari → Camera and choose Ask or Allow, then reopen Luqma. You can still scan with the iPhone camera below.',camFailT:"The live camera didn't start",camFailP:'You can still scan with the iPhone camera below.',hFood:'Point at your meal',hHold:'Hold still…',hBc:'Line up the barcode',hLbl:'Fit the nutrition label in the frame',hLoading:'Starting camera…',hFound:'Barcode found',usePhoto:'Use a photo',typeNum:'Type number',camDenied:"The camera didn't start. Allow camera access, or use a photo.",signOut:'Sign out',iosInstall:'In Safari, tap Share, then Add to Home Screen.',offline:'Offline',notAllowed:'This account is not allowed to use AI.',offlineBc:"Couldn't reach the product database. Check your connection.",noConfig:'Server not configured yet. Add the environment variables in Vercel.',
 meals:{Breakfast:'Breakfast',Lunch:'Lunch',Dinner:'Dinner',Snack:'Snack'}},
 ar:{brand:'Luqma',eaten:'المتناول',goal:'الهدف',calLeft:'سعرات متبقية',calOver:'سعرات زائدة',water:'الماء',recent:'آخر ما سجّلته',progress:'التقدّم',weight:'الوزن',logW:'سجّل وزنك',current:'الحالي',start:'البداية',target:'الهدف',all:'الكل',bmi:'مؤشر كتلة الجسم',under:'نحافة',healthy:'صحي',overw:'زيادة',obese:'سمنة',weekCal:'هذا الأسبوع',streak:'أيام متتالية',saved:'المحفوظ',favs:'المفضلة',products:'المنتجات',recentT:'الأخيرة',profile:'الملف',dailyGoals:'الأهداف اليومية',calories:'السعرات',protein:'بروتين (غ)',carbs:'كربوهيدرات (غ)',fat:'دهون (غ)',glasses:'الماء (أكواب)',goalW:'الوزن المستهدف (كغ)',saveGoals:'حفظ الأهداف',replan:'أعد حساب خطتي',language:'اللغة',csv:'تصدير البيانات (CSV)',install:'ثبّت التطبيق',disclaimer:'قيم الذكاء الاصطناعي والباركود تقديرية. راجع الملصق عند الحاجة للدقة.',home:'الرئيسية',logFood:'سجّل طعامك',scanFood:'صوّر وجبتك',scanFoodS:'التقط صورة للوجبة',barcode:'باركود',barcodeS:'المنتجات المعلّبة',label:'ملصق غذائي',labelS:'اقرأ جدول القيم',describe:'صِف',describeS:'اكتب أو تحدّث',manual:'إدخال يدوي',fromLib:'اختر من الصور بدلاً من ذلك',describeT:'ماذا أكلت؟',descPh:'مثلاً بيضتان وتوست بالزبدة ولاتيه',speak:'تحدّث',stop:'إيقاف',analyze:'حلّل',bcPh:'رقم الباركود',find:'بحث',rescan:'امسح مجدداً',save:'حفظ',servings:'الحصص',proteinS:'بروتين',carbsS:'كربوهيدرات',fatS:'دهون',health:'التقييم الصحي',ingredients:'المكونات',fixPh:'ما الخطأ؟ مثلاً كان مشوياً لا مقلياً، وحصة صغيرة',fixGo:'حدّث التقدير',fix:'صحّح النتيجة',done:'تم',product:'المنتج',addLog:'أضف إلى السجل',analyzing:'جارٍ تحليل وجبتك',cancel:'إلغاء',skip:'تخطَّ',continue:'متابعة',undo:'تراجع',
 left:'متبقٍ',over:'زيادة',today:'اليوم',nothingT:'لا وجبات بعد',nothingS:'اضغط + لتصوير أو مسح أو وصف وجبتك الأولى.',noSaved:'لا شيء هنا بعد. ميّز وجبة بنجمة أو امسح منتجاً لحفظه.',added:'تمت الإضافة',removed:'تم الحذف',saveFail:'تعذّر الحفظ. حاول مجدداً.',synced:'متزامن',local:'هذا الجهاز',per100:'لكل 100 غ',amount:'كم أكلت؟',unitG:'غرام',unitS:'حصص',unitP:'عبوات',serving:'حصة',half:'نصف عبوة',pack:'عبوة',g100:'100 غ',source:'المصدر',kcal:'سعرة',
@@ -595,7 +637,7 @@ steps:['التعرّف على الأطعمة','تقدير الحصص','حساب 
 noAI:'الذكاء الاصطناعي غير متاح هنا. استخدم الإدخال اليدوي.',noFood:'لا يوجد طعام في الصورة.',errRate:'طلبات كثيرة. انتظر دقيقة.',errGrant:'لم يُسمح بالوصول للذكاء الاصطناعي. الإدخال اليدوي يعمل.',errGen:'لم ينجح ذلك. حاول مجدداً.',noCode:'لم يُعثر على باركود. جرّب صورة أقرب وأوضح أو اكتب الرقم.',notFound:'لم يُعثر على المنتج. امسح الملصق الغذائي بدلاً من ذلك.',noSearch:'البحث عن المنتجات غير متاح هنا. امسح الملصق الغذائي.',lblFail:'تعذّرت قراءة الملصق. جرّب صورة مستقيمة وواضحة.',needDesc:'صِف ما أكلته أولاً.',question:'سؤال سريع',
 conf:{low:'ثقة منخفضة',medium:'ثقة متوسطة',high:'ثقة عالية'},wNone:'سجّل وزنك لترى تقدّمك.',toGo:n=>`باقٍ ${n} كغ`,reached:'وصلت إلى هدفك',avg:n=>`المتوسط ${n} سعرة`,bmiNone:'أضف طولك في خطتك لرؤية المؤشر.',
 obWelcome:'تتبّع السعرات بلا عناء',obWelcomeS:'صوّر وجبتك أو امسح الباركود أو قل ما أكلت.',obStart:'ابدأ',obGoal:'ما هدفك؟',lose:'خسارة الوزن',maintain:'الحفاظ على الوزن',gain:'زيادة الوزن',obSex:'الجنس',obSexS:'يُستخدم لحساب احتياجك من السعرات.',male:'ذكر',female:'أنثى',obBody:'جسمك',age:'العمر',height:'الطول (سم)',weightKg:'الوزن (كغ)',obAct:'ما مستوى نشاطك؟',act1:'جلوس معظم الوقت',act1s:'عمل مكتبي وتمارين قليلة',act2:'نشاط خفيف',act2s:'تمارين 1–3 أيام أسبوعياً',act3:'نشيط',act3s:'تمارين 3–5 أيام أسبوعياً',act4:'نشيط جداً',act4s:'تدريب قوي معظم الأيام',obPace:'بأي سرعة؟',pace1:'ثابت',pace2:'موصى به',pace3:'أسرع',perWeek:'كغ أسبوعياً',obGoalW:'الوزن المستهدف',obPlan:'خطتك اليومية',obPlanS:'يمكنك تغييرها في أي وقت من الملف.',letsGo:'هيا بنا',
-signInT:'سجّل الدخول إلى لقمة',signInS:'تتزامن وجباتك بين هاتفك وحاسوبك.',haveAcc:'تسجيل الدخول',newAcc:'إنشاء حساب',password:'كلمة المرور',create:'إنشاء حساب',checkMail:'تم إنشاء الحساب. افتح رسالة التأكيد واضغط الرابط، ثم ارجع وسجّل الدخول.',badLogin:'البريد أو كلمة المرور غير صحيحة، أو لم يتم تأكيد البريد بعد.',shortPass:'استخدم 6 أحرف على الأقل.',email:'البريد الإلكتروني',code:'الرمز من بريدك',changeEmail:'استخدم بريداً آخر',sendCode:'أرسل الرمز',verify:'دخول',codeSent:'تم إرسال الرمز. افحص بريدك (والرسائل غير المرغوبة).',badCode:'الرمز غير صحيح. تحقق منه أو اطلب رمزاً جديداً.',badEmail:'أدخل بريداً صحيحاً.',aimBc:'وجّه الكاميرا نحو الباركود',mFood:'طعام',hFood:'وجّه الكاميرا نحو وجبتك',hHold:'ثبّت الهاتف…',hBc:'ضع الباركود داخل الإطار',hLbl:'ضع جدول القيم الغذائية داخل الإطار',hLoading:'جارٍ تشغيل الكاميرا…',hFound:'تم العثور على الباركود',usePhoto:'استخدم صورة',typeNum:'اكتب الرقم',camDenied:'لم تعمل الكاميرا. اسمح بالوصول إلى الكاميرا أو استخدم صورة.',signOut:'تسجيل الخروج',iosInstall:'في Safari اضغط مشاركة ثم أضف إلى الشاشة الرئيسية.',offline:'غير متصل',notAllowed:'هذا الحساب غير مسموح له باستخدام الذكاء الاصطناعي.',offlineBc:'تعذّر الوصول إلى قاعدة المنتجات. تحقق من اتصالك.',noConfig:'الخادم غير مهيأ بعد. أضف متغيرات البيئة في Vercel.',
+signInT:'سجّل الدخول إلى لقمة',signInS:'تتزامن وجباتك بين هاتفك وحاسوبك.',haveAcc:'تسجيل الدخول',newAcc:'إنشاء حساب',password:'كلمة المرور',create:'إنشاء حساب',checkMail:'تم إنشاء الحساب. افتح رسالة التأكيد واضغط الرابط، ثم ارجع وسجّل الدخول.',badLogin:'البريد أو كلمة المرور غير صحيحة، أو لم يتم تأكيد البريد بعد.',shortPass:'استخدم 6 أحرف على الأقل.',email:'البريد الإلكتروني',code:'الرمز من بريدك',changeEmail:'استخدم بريداً آخر',sendCode:'أرسل الرمز',verify:'دخول',codeSent:'تم إرسال الرمز. افحص بريدك (والرسائل غير المرغوبة).',badCode:'الرمز غير صحيح. تحقق منه أو اطلب رمزاً جديداً.',badEmail:'أدخل بريداً صحيحاً.',aimBc:'وجّه الكاميرا نحو الباركود',mFood:'طعام',searchPh:'ابحث عن طعام، مثلاً شاورما',srYours:'أطعمتك',srCommon:'أطعمة شائعة',srPacked:'منتجات معلّبة',srAsk:q=>`اسأل الذكاء الاصطناعي عن «${q}»`,srNone:'اكتب اسم طعام أو طبق للبحث.',srNoRes:'لا نتائج بعد.',analyzingT:'جارٍ التحليل',useNative:'استخدم كاميرا الآيفون',tryAgain:'حاول مجدداً',camOffT:'الوصول إلى الكاميرا مغلق',camOffP:'في الآيفون افتح الإعدادات ← Safari ← الكاميرا واختر اسأل أو سماح، ثم أعد فتح لقمة. ما زال بإمكانك المسح بكاميرا الآيفون بالأسفل.',camFailT:'لم تعمل الكاميرا المباشرة',camFailP:'ما زال بإمكانك المسح بكاميرا الآيفون بالأسفل.',hFood:'وجّه الكاميرا نحو وجبتك',hHold:'ثبّت الهاتف…',hBc:'ضع الباركود داخل الإطار',hLbl:'ضع جدول القيم الغذائية داخل الإطار',hLoading:'جارٍ تشغيل الكاميرا…',hFound:'تم العثور على الباركود',usePhoto:'استخدم صورة',typeNum:'اكتب الرقم',camDenied:'لم تعمل الكاميرا. اسمح بالوصول إلى الكاميرا أو استخدم صورة.',signOut:'تسجيل الخروج',iosInstall:'في Safari اضغط مشاركة ثم أضف إلى الشاشة الرئيسية.',offline:'غير متصل',notAllowed:'هذا الحساب غير مسموح له باستخدام الذكاء الاصطناعي.',offlineBc:'تعذّر الوصول إلى قاعدة المنتجات. تحقق من اتصالك.',noConfig:'الخادم غير مهيأ بعد. أضف متغيرات البيئة في Vercel.',
 meals:{Breakfast:'فطور',Lunch:'غداء',Dinner:'عشاء',Snack:'وجبة خفيفة'}}
 };
 let lang=(navigator.language||'').toLowerCase().startsWith('ar')?'ar':'en';try{lang=localStorage.getItem('luqma.lang')||lang}catch{}
@@ -790,20 +832,91 @@ async function thumb(blob){const b=await shrink(blob,360);return await new Promi
 
 /* analyzing overlay */
 let anzTimer=null,anzAbort=false;
-function anz(on,steps,bg){
+let anzT0=0;
+function anz(on,steps,bg,outline){
   const a=$('#anz');clearInterval(anzTimer);
-  if(!on){a.hidden=true;return}
-  anzAbort=false;a.hidden=false;a.style.backgroundImage=bg?`url("${bg}")`:'none';
-  let i=0;const draw=()=>{$('#anzSteps').innerHTML=steps.map((s,j)=>`<div class="${j<i?'done on':j===i?'on':''}"><i>${j<i?'✓':''}</i>${esc(s)}</div>`).join('')};draw();
-  anzTimer=setInterval(()=>{if(i<steps.length-1){i++;draw()}},1800);
+  if(!on){a.hidden=true;$('#anzImg').hidden=true;$('#anzSvg').setAttribute('hidden','');a.classList.remove('outline');return}
+  anzAbort=false;a.hidden=false;a.style.backgroundImage=bg&&!outline?`url("${bg}")`:'none';anzT0=performance.now();
+  $('#anzSvg').setAttribute('hidden','');$('#anzImg').hidden=true;a.classList.toggle('outline',!!(outline&&bg));
+  if(outline&&bg){const img=$('#anzImg');img.hidden=false;img.onload=()=>drawOutline(img);img.src=bg;if(img.complete&&img.naturalWidth)drawOutline(img)}
+  let i=0;const draw=()=>{const s=Math.floor((performance.now()-anzT0)/1000);$('#anzSteps').innerHTML=steps.map((t,j)=>`<div class="${j<i?'done on':j===i?'on':''}"><i>${j<i?'✓':''}</i>${esc(t)}${j===i?` <span style="opacity:.6;font-weight:500">${s}s</span>`:''}</div>`).join('')};draw();
+  anzTimer=setInterval(()=>{const s=(performance.now()-anzT0)/1000;i=Math.min(steps.length-1,Math.floor(s/1.6));draw()},250);
+}
+/* trace the food's outline from the photo itself: foreground vs background colour, centre-weighted */
+function foodContour(img){
+  const N=96,W=img.naturalWidth,H=img.naturalHeight;if(!W||!H)return null;
+  const w=W>=H?N:Math.round(N*W/H),hh=W>=H?Math.round(N*H/W):N;
+  const c=document.createElement('canvas');c.width=w;c.height=hh;const x=c.getContext('2d',{willReadFrequently:true});x.drawImage(img,0,0,w,hh);
+  const d=x.getImageData(0,0,w,hh).data,edge=Math.max(2,Math.round(Math.min(w,hh)*.06));
+  let br=0,bg=0,bb=0,n=0;
+  for(let y=0;y<hh;y++)for(let xx=0;xx<w;xx++){if(xx<edge||xx>=w-edge||y<edge||y>=hh-edge){const k=(y*w+xx)*4;br+=d[k];bg+=d[k+1];bb+=d[k+2];n++}}
+  br/=n;bg/=n;bb/=n;
+  const score=new Float32Array(w*hh);let mx=1e-6;
+  for(let y=0;y<hh;y++)for(let xx=0;xx<w;xx++){const k=(y*w+xx)*4,r=d[k],g=d[k+1],b=d[k+2],hi=Math.max(r,g,b),lo=Math.min(r,g,b);
+    const dist=Math.hypot(r-br,g-bg,b-bb)/441,sat=hi?(hi-lo)/hi:0,prior=1-Math.min(1,Math.hypot(xx/w-.5,y/hh-.46)*1.6);
+    const s=dist*.6+sat*.35+prior*.25;score[y*w+xx]=s;if(s>mx)mx=s}
+  const hist=new Array(64).fill(0);for(const s of score)hist[Math.min(63,Math.floor(s/mx*63))]++;
+  let sum=0;for(let t=0;t<64;t++)sum+=t*hist[t];let sB=0,wB=0,best=-1,th=32;const tot=score.length;
+  for(let t=0;t<64;t++){wB+=hist[t];if(!wB)continue;const wF=tot-wB;if(!wF)break;sB+=t*hist[t];const mB=sB/wB,mF=(sum-sB)/wF,v=wB*wF*(mB-mF)**2;if(v>best){best=v;th=t}}
+  const m=new Uint8Array(tot);for(let i=0;i<tot;i++)m[i]=score[i]/mx*63>th?1:0;
+  const lab=new Int32Array(tot),areas=[0],cent=[[0,0]];let id=0,pick=0,pickD=1e9;
+  for(let s=0;s<tot;s++){if(!m[s]||lab[s])continue;id++;let area=0,sx=0,sy=0;const st=[s];lab[s]=id;
+    while(st.length){const p=st.pop(),px=p%w,py=(p-px)/w;area++;sx+=px;sy+=py;
+      if(px>0&&m[p-1]&&!lab[p-1]){lab[p-1]=id;st.push(p-1)}if(px<w-1&&m[p+1]&&!lab[p+1]){lab[p+1]=id;st.push(p+1)}
+      if(py>0&&m[p-w]&&!lab[p-w]){lab[p-w]=id;st.push(p-w)}if(py<hh-1&&m[p+w]&&!lab[p+w]){lab[p+w]=id;st.push(p+w)}}
+    areas.push(area);cent.push([sx/area,sy/area]);
+    if(area>tot*.03){const dd=Math.hypot(sx/area/w-.5,sy/area/hh-.46)/Math.sqrt(area/tot);if(dd<pickD){pickD=dd;pick=id}}}
+  if(!pick||areas[pick]>tot*.92)return null;
+  // second pass: if the shape is a plain plate/bowl (low saturation), find the colourful food on it
+  let inside=i=>lab[i]===pick,[cx,cy]=cent[pick];
+  {let pr=0,pg=0,pb=0,k=0,all=0;for(let i=0;i<tot;i++)if(lab[i]===pick){all++;const q=i*4,hi=Math.max(d[q],d[q+1],d[q+2]),lo=Math.min(d[q],d[q+1],d[q+2]);if(hi>150&&(hi-lo)/hi<.14){pr+=d[q];pg+=d[q+1];pb+=d[q+2];k++}}
+   if(k>all*.3){pr/=k;pg/=k;pb/=k;
+     // plate pixels = close to the plate colour; food = anything inside the plate's hull that differs
+     let x0=w,x1=0,y0=hh,y1=0;for(let i=0;i<tot;i++)if(lab[i]===pick){const px=i%w,py=(i-px)/w;if(px<x0)x0=px;if(px>x1)x1=px;if(py<y0)y0=py;if(py>y1)y1=py}
+     const f=new Uint8Array(tot);let fa=0,fx=0,fy=0;const ex=(x1-x0)*.06,ey=(y1-y0)*.06;
+     for(let y=Math.ceil(y0+ey);y<=y1-ey;y++)for(let x2=Math.ceil(x0+ex);x2<=x1-ex;x2++){const i=y*w+x2,q=i*4,hi=Math.max(d[q],d[q+1],d[q+2]),lo=Math.min(d[q],d[q+1],d[q+2]);
+       const far=Math.hypot(d[q]-pr,d[q+1]-pg,d[q+2]-pb)>70,sat=hi?(hi-lo)/hi:0;if(far&&(sat>.18||hi<150)){f[i]=1;fa++;fx+=x2;fy+=y}}
+     // drop specks: keep pixels with >=3 food neighbours
+     const g=new Uint8Array(tot);let ga=0,gx=0,gy=0;
+     for(let i=w+1;i<tot-w-1;i++){if(!f[i])continue;const nb=f[i-1]+f[i+1]+f[i-w]+f[i+w]+f[i-w-1]+f[i-w+1]+f[i+w-1]+f[i+w+1];if(nb>=3){g[i]=1;ga++;gx+=i%w;gy+=Math.floor(i/w)}}
+     if(ga>tot*.02){inside=i=>g[i]===1;cx=gx/ga;cy=gy/ga}
+   }}
+  const R=Math.hypot(w,hh),K=72,pts=[];
+  for(let a=0;a<K;a++){const ang=a/K*Math.PI*2,dx=Math.cos(ang),dy=Math.sin(ang);let last=0;
+    for(let rr=0;rr<R;rr+=.5){const px=Math.round(cx+dx*rr),py=Math.round(cy+dy*rr);if(px<0||py<0||px>=w||py>=hh)break;if(inside(py*w+px))last=rr}
+    pts.push(last)}
+  for(let k=0;k<6;k++){const q=pts.slice();for(let a=0;a<K;a++)pts[a]=(q[(a+K-1)%K]+q[a]*2+q[(a+1)%K])/4}
+  const sc=W/w;return pts.map((rr,a)=>{const ang=a/K*Math.PI*2;return[(cx+Math.cos(ang)*(rr+1.5))*sc,(cy+Math.sin(ang)*(rr+1.5))*sc]});
+}
+function smoothPath(p){
+  const n=p.length;let s=`M${p[0][0].toFixed(1)},${p[0][1].toFixed(1)}`;
+  for(let i=0;i<n;i++){const p0=p[(i-1+n)%n],p1=p[i],p2=p[(i+1)%n],p3=p[(i+2)%n];
+    s+=`C${(p1[0]+(p2[0]-p0[0])/6).toFixed(1)},${(p1[1]+(p2[1]-p0[1])/6).toFixed(1)} ${(p2[0]-(p3[0]-p1[0])/6).toFixed(1)},${(p2[1]-(p3[1]-p1[1])/6).toFixed(1)} ${p2[0].toFixed(1)},${p2[1].toFixed(1)}`}
+  return s+'Z';
+}
+function drawOutline(img){
+  const W=img.naturalWidth,H=img.naturalHeight,svg=$('#anzSvg');if(!W||$('#anz').hidden)return;
+  let pts=null;try{pts=foodContour(img)}catch(e){console.warn(e)}
+  if(!pts){const n=72,cx=W/2,cy=H*.46,rx=Math.min(W,H)*.36;pts=Array.from({length:n},(_,a)=>{const t=a/n*Math.PI*2;return[cx+Math.cos(t)*rx,cy+Math.sin(t)*rx]})}
+  const d=smoothPath(pts);
+  svg.setAttribute('viewBox',`0 0 ${W} ${H}`);
+  svg.innerHTML=`<path class="fill" d="${d}"/><path class="base" d="${d}"/><path class="run" pathLength="100" d="${d}"/><path class="run run2" pathLength="100" d="${d}"/>`;
+  svg.removeAttribute('hidden');
 }
 $('#anzCancel').onclick=()=>{anzAbort=true;anz(false)};
 
 /* ---------- meal estimate ---------- */
 const est={blob:null,url:'',desc:'',answers:[],fix:'',base:null,items:[],x:1,editId:null,manual:false,fav:false,score:0};
+let descTimer=null;
+function descLoading(on){
+  clearInterval(descTimer);const b=$('#descGo');b.disabled=on;
+  if(!on){$('#descGoT').textContent=T('analyze');return}
+  const t0=performance.now();const upd=()=>{$('#descGoT').innerHTML=`<span class="spin"></span> ${esc(T('analyzingT'))} ${Math.floor((performance.now()-t0)/1000)}s`};upd();descTimer=setInterval(upd,500);
+}
 async function runEstimate(){
   if(!est.blob&&!est.desc){toast(T('needDesc'));return}
-  anz(true,T('steps'),est.url);
+  const textOnly=!est.blob;
+  if(textOnly){anzAbort=false;descLoading(true)}else anz(true,T('steps'),est.url,true);
   try{
     const payload={desc:est.desc,answers:est.answers,fix:est.fix,prev:est.fix?{name:$('#rName').value,items:est.items}:null};
     if(est.blob){payload.image=await b64(est.blob);payload.mime='image/jpeg'}
@@ -811,8 +924,8 @@ async function runEstimate(){
     if(anzAbort)return;
     if(!r||typeof r!=='object')throw{};
     if(r.error)throw{message:r.error==='no_food'?T('noFood'):String(r.error)};
-    anz(false);openResult(r);
-  }catch(e){if(!anzAbort){anz(false);toast(errMsg(e))}}
+    if(textOnly){descLoading(false);closeSheet()}else anz(false);openResult(r);
+  }catch(e){if(textOnly){descLoading(false);$('#descMsg').textContent=errMsg(e)}else if(!anzAbort){anz(false);toast(errMsg(e))}}
 }
 function openResult(r,existing){
   est.editId=existing?.id||null;est.manual=!!r._manual;est.x=1;est.fix='';
@@ -844,9 +957,9 @@ $('#sDn').onclick=()=>{est.x=Math.max(.5,est.x-.5);applyX()};
 $('#sUp').onclick=()=>{est.x=Math.min(10,est.x+.5);applyX()};
 for(const [id,key] of [['#rK','k'],['#rP','p'],['#rC','c'],['#rF','f']])$(id).addEventListener('input',e=>{est.base[key]=num(e.target.value)/est.x});
 $('#rIngs').addEventListener('click',e=>{const b=e.target.closest('[data-rm]');if(!b)return;const it=est.items.splice(+b.dataset.rm,1)[0];if(it){est.base.k=Math.max(0,est.base.k-it.kcal);est.base.p=Math.max(0,est.base.p-it.p);est.base.c=Math.max(0,est.base.c-it.c);est.base.f=Math.max(0,est.base.f-it.f)}applyX()});
-$('#rQO').addEventListener('click',e=>{const b=e.target.closest('[data-o]');if(!b)return;est.answers.push({q:$('#rQO')._q,a:$('#rQO')._o[+b.dataset.o]});closeRes();runEstimate()});
+$('#rQO').addEventListener('click',e=>{const b=e.target.closest('[data-o]');if(!b)return;est.answers.push({q:$('#rQO')._q,a:$('#rQO')._o[+b.dataset.o]});closeRes();if(!est.blob)sheet('#descSheet');runEstimate()});
 $('#fixBtn').onclick=()=>{$('#fixBox').hidden=!$('#fixBox').hidden;if(!$('#fixBox').hidden)$('#fixTxt').focus()};
-$('#fixGo').onclick=()=>{const t=$('#fixTxt').value.trim();if(!t)return;est.fix=t;$('#fixTxt').value='';closeRes();runEstimate()};
+$('#fixGo').onclick=()=>{const t=$('#fixTxt').value.trim();if(!t)return;est.fix=t;$('#fixTxt').value='';closeRes();if(!est.blob)sheet('#descSheet');runEstimate()};
 $('#rFav').onclick=()=>{est.fav=!est.fav;$('#rFav').classList.toggle('on',est.fav);$('#rFav').setAttribute('aria-pressed',est.fav)};
 function closeRes(){$('#res').classList.remove('on');lockScroll()}
 $('#resBack').onclick=closeRes;
@@ -881,7 +994,7 @@ async function onMealPhoto(f){if(!f)return;closeSheet();resetEst();est.blob=f.si
 $('#fScan').onchange=e=>onMealPhoto(e.target.files[0]);
 $('#fScanUp').onchange=e=>onMealPhoto(e.target.files[0]);
 $('#tDesc').onclick=()=>{sheet('#descSheet');$('#descMsg').textContent='';setTimeout(()=>$('#descTxt').focus(),300)};
-$('#descGo').onclick=()=>{const t=$('#descTxt').value.trim();if(!t){$('#descMsg').textContent=T('needDesc');return}closeSheet();resetEst();est.desc=t;$('#descTxt').value='';runEstimate()};
+$('#descGo').onclick=()=>{const t=$('#descTxt').value.trim();if(!t){$('#descMsg').textContent=T('needDesc');return}$('#descMsg').textContent='';resetEst();est.desc=t;runEstimate().then(()=>{if($('#res').classList.contains('on'))$('#descTxt').value=''})};
 $('#tManual').onclick=()=>{closeSheet();resetEst();openResult({_manual:true,kcal:0,p:0,c:0,f:0,items:[]})};
 
 /* ---------- barcode + label ---------- */
@@ -967,13 +1080,13 @@ function openProduct(p){
 function grams(){const p=bc.prod;return bc.amt*(bc.unit==='s'?p.serving:bc.unit==='p'?p.pack:1)}
 function drawProduct(){
   const p=bc.prod,g=grams(),f=g/100,n=p.per100;
-  $('#prodBody').innerHTML=`<div class="hd">${p.img?`<img class="ic" src="${esc(p.img)}" alt="" style="object-fit:contain;background:#fff">`:'<span class="ic"><svg class="i" style="width:30px;height:30px"><use href="#i-bar"/></svg></span>'}<div><b>${esc(p.name)}</b><span class="mut">${esc(p.brand)}${p.brand&&!p.code.startsWith('lbl')?' · ':''}${p.code.startsWith('lbl')?'':esc(p.code)}</span></div></div>
+  $('#prodBody').innerHTML=`<div class="hd">${p.img?`<img class="ic" src="${esc(p.img)}" alt="" style="object-fit:contain;background:#fff">`:`<span class="ic" style="${/^(food:|ai:)/.test(p.code)?`background:${tint(p.name)};color:#fff;font-weight:800;font-size:26px`:''}">${/^(food:|ai:)/.test(p.code)?esc(p.name.trim().charAt(0).toUpperCase()):'<svg class="i" style="width:30px;height:30px"><use href="#i-bar"/></svg>'}</span>`}<div><b>${esc(p.name)}</b><span class="mut">${esc(p.brand)}${p.brand&&!/^(lbl|food:|ai:)/.test(p.code)?' · ':''}${/^(lbl|food:|ai:)/.test(p.code)?'':esc(p.code)}</span></div></div>
   <div class="calcard"><span class="ic"><svg class="i"><use href="#i-flame"/></svg></span><div><div class="mut" style="font-size:13px;font-weight:600">${esc(T('calories'))} · ${fmt(g)} g</div><b class="num" style="font-size:32px;letter-spacing:-.02em">${fmt(n.kcal*f)}</b></div></div>
   <div class="mgrid">${[['proteinS','p','--pro'],['carbsS','c','--carb'],['fatS','f','--fat']].map(([l,k,c])=>`<label><span><i style="background:var(${c})"></i><b>${esc(T(l))}</b></span><b class="num" style="font-size:22px">${(n[k]*f).toFixed(1)}g</b></label>`).join('')}</div>
   <h3 style="font-size:18px;margin:20px 4px 10px">${esc(T('amount'))}</h3>
-  <div class="seg unitseg" id="uSeg"><button data-u="g" class="${bc.unit==='g'?'on':''}">${esc(T('unitG'))}</button>${p.serving?`<button data-u="s" class="${bc.unit==='s'?'on':''}">${esc(T('unitS'))}</button>`:''}${p.pack?`<button data-u="p" class="${bc.unit==='p'?'on':''}">${esc(T('unitP'))}</button>`:''}</div>
+  <div class="seg unitseg" id="uSeg"><button data-u="g" class="${bc.unit==='g'?'on':''}">${esc(T('unitG'))}</button>${p.serving?`<button data-u="s" class="${bc.unit==='s'?'on':''}">${esc(p.servingLabel||T('unitS'))}</button>`:''}${p.pack?`<button data-u="p" class="${bc.unit==='p'?'on':''}">${esc(T('unitP'))}</button>`:''}</div>
   <div class="stepper"><span class="mut">${bc.unit==='s'?fmt(p.serving)+' g':bc.unit==='p'?fmt(p.pack)+' g':''}</span><div class="ctl"><button data-st="-1">−</button><input id="pAmt" type="number" inputmode="decimal" step="any" min="0" value="${bc.amt}" style="width:84px;text-align:center;font-weight:800;font-size:20px;border:0;background:none;padding:0"><button data-st="1">+</button></div></div>
-  <div class="qa">${p.serving?`<button data-qa="s:1">${esc(T('serving'))}</button>`:''}${p.pack?`<button data-qa="p:0.5">${esc(T('half'))}</button><button data-qa="p:1">${esc(T('pack'))}</button>`:''}<button data-qa="g:100">${esc(T('g100'))}</button></div>
+  <div class="qa">${p.serving?`<button data-qa="s:0.5">½</button><button data-qa="s:1">${esc(p.servingLabel||T('serving'))}</button><button data-qa="s:2">×2</button>`:''}${p.pack?`<button data-qa="p:0.5">${esc(T('half'))}</button><button data-qa="p:1">${esc(T('pack'))}</button>`:''}<button data-qa="g:100">${esc(T('g100'))}</button></div>
   <p class="mut" style="font-size:13px;margin:14px 4px">${fmt(n.kcal)} kcal ${esc(T('per100'))}${p.source?` · <a href="${esc(p.source)}" target="_blank" rel="noopener" style="color:inherit">${esc(T('source'))}</a>`:''}</p>`;
   $('#prodAdd').disabled=g<=0;
 }
@@ -1034,18 +1147,30 @@ function foodScore(v,now){
 }
 function camHint(k){$('#camHint').textContent=T(k)}
 function setCamMode(m){cam.mode=m;cam.steady=0;$('#cam').dataset.m=m;$$('#camModes button').forEach(b=>b.classList.toggle('on',b.dataset.cm===m));camHint(m==='barcode'?'hBc':m==='label'?'hLbl':'hFood');$('#holdBar').style.width='0';$('#reticle').classList.remove('ok')}
+async function getStream(){
+  if(!navigator.mediaDevices?.getUserMedia)throw Object.assign(new Error('no camera api'),{name:'NotSupportedError'});
+  const tries=[{video:{facingMode:{ideal:'environment'},width:{ideal:1280},height:{ideal:720}},audio:false},{video:{facingMode:'environment'},audio:false},{video:true,audio:false}];
+  let last;for(const c of tries){try{return await navigator.mediaDevices.getUserMedia(c)}catch(e){last=e;if(e?.name==='NotAllowedError'||e?.name==='SecurityError')break}}
+  throw last;
+}
+function camError(e){
+  const denied=e?.name==='NotAllowedError'||e?.name==='SecurityError';
+  $('#camErrT').textContent=T(denied?'camOffT':'camFailT');$('#camErrP').textContent=T(denied?'camOffP':'camFailP');
+  $('#camErr').hidden=false;$('#camHint').textContent='';
+}
 async function openCam(m='food'){
   closeSheet();setCamMode(m);$('#cam').hidden=false;lockScroll();camHint('hLoading');
   cam.stopped=false;cam.prev=null;cam.steady=0;cam.tick=0;cam.lastCode='';cam.codeHits=0;
   initDecoders();loadClf();
+  $('#camErr').hidden=true;
   try{
-    cam.stream=await navigator.mediaDevices.getUserMedia({video:{facingMode:{ideal:'environment'},width:{ideal:1920},height:{ideal:1080}},audio:false});
+    cam.stream=await getStream();
     if(cam.stopped){cam.stream.getTracks().forEach(t=>t.stop());return}
     const v=$('#camVid');v.srcObject=cam.stream;await v.play().catch(()=>{});
-  }catch(e){closeCam();toast(T('camDenied'));return}
+  }catch(e){console.warn('camera',e?.name,e?.message);camError(e);return}
   setCamMode(cam.mode);cam.opened=cam.last=performance.now();loop();
 }
-function closeCam(){cam.stopped=true;clearTimeout(cam.tmr);cam.stream?.getTracks().forEach(t=>t.stop());cam.stream=null;const v=$('#camVid');v.pause?.();v.srcObject=null;$('#cam').hidden=true;lockScroll()}
+function closeCam(){$('#camErr').hidden=true;cam.stopped=true;clearTimeout(cam.tmr);cam.stream?.getTracks().forEach(t=>t.stop());cam.stream=null;const v=$('#camVid');v.pause?.();v.srcObject=null;$('#cam').hidden=true;lockScroll()}
 async function loop(){
   if(cam.stopped)return;const v=$('#camVid');
   if(v.readyState<2||!v.videoWidth){cam.tmr=setTimeout(loop,120);return}
@@ -1084,9 +1209,79 @@ async function snap(){
 }
 $('#camShut').onclick=()=>{if(cam.mode==='barcode')setCamMode('food');snap()};
 $('#camClose').onclick=closeCam;
+$('#camRetry').onclick=()=>{const m=cam.mode;closeCam();openCam(m)};
+$('#camNative').onclick=()=>{const m=cam.mode;closeCam();(m==='label'?$('#fLbl'):m==='barcode'?$('#fBar'):$('#fScan')).click()};
 $('#camModes').onclick=e=>{const b=e.target.closest('[data-cm]');if(b)setCamMode(b.dataset.cm)};
 $('#camLib').onclick=()=>{const m=cam.mode;closeCam();(m==='label'?$('#fLbl'):$('#fScanUp')).click()};
 $('#camType').onclick=()=>{closeCam();barMsg('');setTimeout(()=>$('#bcCode').focus(),300)};
+
+/* ---------- food search ---------- */
+const AR_N=s=>String(s||'').toLowerCase().normalize('NFKD').replace(/[\u064B-\u065F\u0670\u0640]/g,'').replace(/[\u0623\u0625\u0622]/g,'\u0627').replace(/\u0629/g,'\u0647').replace(/\u0649/g,'\u064A').replace(/[^\p{L}\p{N}\s]/gu,' ').replace(/\s+/g,' ').trim();
+function lev(a,b){if(Math.abs(a.length-b.length)>2)return 9;const v=Array.from({length:b.length+1},(_,i)=>i);for(let i=1;i<=a.length;i++){let p=v[0];v[0]=i;for(let j=1;j<=b.length;j++){const t=v[j];v[j]=Math.min(v[j]+1,v[j-1]+1,p+(a[i-1]===b[j-1]?0:1));p=t}}return v[b.length]}
+function matchScore(q,hay){
+  const H=AR_N(hay),Q=AR_N(q);if(!Q)return 0;if(H.includes(Q))return 10+(H.startsWith(Q)?3:0);
+  const words=H.split(' ');let sc=0;
+  for(const t of Q.split(' ')){let best=0;
+    for(const w of words){if(t.length>=2&&w.startsWith(t))best=Math.max(best,3);else if(t.length>=4){const dd=Math.min(lev(t,w),lev(t,w.slice(0,t.length)));if(dd<=1)best=Math.max(best,2.5);else if(dd<=2&&t.length>=6)best=Math.max(best,1.5)}}
+    if(!best)return 0;sc+=best}
+  return sc;
+}
+const foodObj=f=>({code:'food:'+f[0],name:lang==='ar'?f[2]:f[1],brand:'',serving:f[7],servingLabel:`${lang==='ar'?f[9]:f[8]} (${f[7]} g)`,pack:0,per100:{kcal:f[3],p:f[4],c:f[5],f:f[6]},source:''});
+let srTimer=null,srSeq=0,srOFF=[];
+function closeSearch(){$('#searchScr').classList.remove('on');lockScroll()}
+function openSearch(){closeSheet();$('#searchScr').classList.add('on');lockScroll();$('#srQ').value='';renderSearch('');setTimeout(()=>$('#srQ').focus(),280)}
+$('#tSearch').onclick=openSearch;
+$('#srBack').onclick=closeSearch;
+$('#srQ').addEventListener('input',e=>{clearTimeout(srTimer);const q=e.target.value;renderSearch(q);if(AR_N(q).length>=3)srTimer=setTimeout(()=>searchOFF(q),450)});
+$('#srQ').addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();e.target.blur()}});
+function rowHTML(kind,key,name,sub,kcal){return `<button class="it" data-sr="${esc(kind)}:${esc(key)}"><span class="th" style="background:${tint(name)}">${esc((name||'?').trim().charAt(0).toUpperCase())}</span><span style="min-width:0"><b>${esc(name)}</b><small>${esc(sub)}</small></span><span class="k num">${fmt(num(kcal))}</span></button>`}
+function renderSearch(q){
+  const Q=AR_N(q),el=$('#srRes');
+  if(!Q){const favs=[...D.favs.values()].slice(0,8);
+    el.innerHTML=(favs.length?`<h4>${esc(T('srYours'))}</h4>`+favs.map(f=>rowHTML('fav',f.id,f.name,'',f.kcal)).join(''):'')+`<p class="empty2">${esc(T('srNone'))}</p>`;return}
+  const mine=[],seen=new Set();
+  for(const f of D.favs.values()){const s=matchScore(q,f.name);if(s){mine.push([s+1,rowHTML('fav',f.id,f.name,'★',f.kcal)]);seen.add(AR_N(f.name))}}
+  for(const m of mealsArr().sort((a,b)=>(b.at||0)-(a.at||0))){const k=AR_N(m.name);if(seen.has(k))continue;seen.add(k);const s=matchScore(q,m.name);if(s)mine.push([s,rowHTML('meal',m.id,m.name,m.date,m.kcal)])}
+  for(const p of D.products.values()){const s=matchScore(q,p.name+' '+(p.brand||''));if(s)mine.push([s,rowHTML('prod',p.id,p.name,(p.brand?p.brand+' · ':'')+T('per100'),p.per100?.kcal)])}
+  mine.sort((a,b)=>b[0]-a[0]);
+  const common=(window.FOODS||[]).map(f=>[matchScore(q,f[1]+' '+f[2]+' '+f[10]),f]).filter(x=>x[0]>0).sort((a,b)=>b[0]-a[0]).slice(0,12);
+  const offH=srOFF.filter(x=>x.q===Q).flatMap(x=>x.items);
+  el.innerHTML=(mine.length?`<h4>${esc(T('srYours'))}</h4>`+mine.slice(0,6).map(x=>x[1]).join(''):'')+
+    (common.length?`<h4>${esc(T('srCommon'))}</h4>`+common.map(([,f])=>{const o=foodObj(f);return rowHTML('food',f[0],o.name,o.servingLabel,f[3]*f[7]/100)}).join(''):'')+
+    (offH.length?`<h4>${esc(T('srPacked'))}</h4>`+offH.map((p,i)=>rowHTML('off',Q+'|'+i,p.name,(p.brand?p.brand+' · ':'')+T('per100'),p.per100.kcal)).join(''):'')+
+    (!mine.length&&!common.length&&!offH.length?`<p class="empty2">${esc(T('srNoRes'))}</p>`:'')+
+    `<button class="ask" id="srAsk"><svg class="i"><use href="#i-spark"/></svg><span>${esc(T('srAsk')(q.trim()))}</span></button>`;
+}
+async function searchOFF(q){
+  const Q=AR_N(q),seq=++srSeq;
+  try{
+    const r=await fetch(`https://world.openfoodfacts.org/cgi/search.pl?search_terms=${encodeURIComponent(q)}&search_simple=1&action=process&json=1&page_size=8&fields=code,product_name,product_name_ar,brands,nutriments,serving_quantity,product_quantity`);
+    const j=await r.json();if(seq!==srSeq)return;
+    const items=(j.products||[]).map(p=>{const n=p.nutriments||{},k=+n['energy-kcal_100g']||(+n.energy_100g?+n.energy_100g/4.184:0);if(!k)return null;
+      return {code:String(p.code||''),name:String((lang==='ar'&&p.product_name_ar)||p.product_name||'').trim(),brand:String(p.brands||'').split(',')[0].trim(),serving:+p.serving_quantity>0?+p.serving_quantity:0,pack:parseFloat(p.product_quantity)>0?parseFloat(p.product_quantity):0,per100:{kcal:Math.round(k),p:+n.proteins_100g||0,c:+n.carbohydrates_100g||0,f:+n.fat_100g||0},source:p.code?'https://world.openfoodfacts.org/product/'+encodeURIComponent(p.code):''}}).filter(x=>x&&x.name).slice(0,6);
+    srOFF=srOFF.filter(x=>x.q!==Q).concat({q:Q,items}).slice(-10);
+    if(AR_N($('#srQ').value)===Q)renderSearch($('#srQ').value);
+  }catch{}
+}
+$('#srRes').addEventListener('click',async e=>{
+  const ask=e.target.closest('#srAsk');
+  if(ask){
+    const q=$('#srQ').value.trim();if(!q)return;ask.innerHTML=`<span class="spin"></span> ${esc(T('analyzingT'))}…`;ask.disabled=true;
+    try{const r=await api('food',{query:q});const o=(r.options||[]).find(x=>x&&x.per100);if(!o)throw{message:T('srNoRes')};
+      const sg=+o.serving_g>0?+o.serving_g:0;
+      const p={code:'ai:'+Date.now(),name:String(o.name||q),brand:'',serving:sg,servingLabel:o.serving_name&&sg?`${o.serving_name} (${sg} g)`:'',pack:0,per100:{kcal:+o.per100.kcal||0,p:+o.per100.protein||0,c:+o.per100.carbs||0,f:+o.per100.fat||0},source:''};
+      closeSearch();openProduct(p);
+    }catch(err){toast(errMsg(err))}finally{renderSearch($('#srQ').value)}
+    return;
+  }
+  const it=e.target.closest('[data-sr]');if(!it)return;const [kind,key]=it.dataset.sr.split(/:(.+)/);
+  let p=null;
+  if(kind==='food'){const f=(window.FOODS||[]).find(x=>x[0]===key);if(f)p=foodObj(f)}
+  else if(kind==='off'){const [Q,i]=key.split('|');p=srOFF.find(x=>x.q===Q)?.items[+i]}
+  else if(kind==='prod')p=D.products.get(key);
+  else{const m=kind==='fav'?D.favs.get(key):D.meals.get(key);if(m){closeSearch();go('home');quickLog(m)}return}
+  if(p){closeSearch();openProduct(p)}
+});
 
 /* ---------- weight ---------- */
 let wv=70;

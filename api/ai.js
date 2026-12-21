@@ -57,7 +57,12 @@ Integers only; kcal, protein, carbs and fat totals equal the sum of the items; f
   return p;
 }
 
+const voicePrompt = b => mealPrompt({ ...b, image: null, desc: '' })
+  .replace('Return ONLY JSON: {"name"', 'Return ONLY JSON: {"transcript":"exactly what the user said, in the language and dialect they used","name"')
+  + `\nThere is no photo. The attached audio is the user saying what they ate, in Arabic (any dialect: Gulf, Saudi, Egyptian, Levantine, Iraqi, Sudanese, Maghrebi) or English, or a mix. First transcribe it into "transcript", then estimate the meal from what they said. If they list several foods, put each in "items". If the audio has no food in it, return {"error":"no_food","transcript":"..."}.`;
+
 const PROMPTS = {
+  voice: voicePrompt,
   meal: mealPrompt,
   label: b => `Read this nutrition facts label${b.code ? ' (product barcode ' + String(b.code).replace(/\D/g, '') + ')' : ''}. Return ONLY JSON: {"name":"product name if visible, else a short description in ${langName(b.lang)}","brand":"","serving_g":0,"package_g":0,"per100":{"kcal":0,"protein":0,"carbs":0,"fat":0}}. Give values per 100 g or 100 ml; if only per serving is shown, convert using the serving size. Use 0 for unknown sizes. If this is not a nutrition label, return {"error":"not_label"}.`,
   food: b => `A user is searching a calorie tracker for: "${String(b.query || '').slice(0, 120)}". It may be misspelled, Arabic or a regional dish. Return ONLY JSON: {"options":[{"name":"clean dish name in ${langName(b.lang)}","serving_name":"typical serving in ${langName(b.lang)}, e.g. 1 wrap","serving_g":0,"per100":{"kcal":0,"protein":0,"carbs":0,"fat":0}}]} with 1-3 likely matches, best first, using standard restaurant-style recipes. If a restaurant chain is named (for example AlBaik, Kudu, Herfy, Shawarmer, Mama Noura), use that chain's published menu calories when you know them. Values per 100 g; serving_g is a typical portion in grams.`,
@@ -100,7 +105,9 @@ module.exports = async (req, res) => {
     if (b.image && String(b.image).length > 3_500_000) return res.status(413).json({ error: 'too_big' });
 
     const parts = [];
+    if (b.audio && String(b.audio).length > 3_500_000) return res.status(413).json({ error: 'too_big' });
     if (b.image) parts.push({ inline_data: { mime_type: b.mime || 'image/jpeg', data: String(b.image) } });
+    if (b.task === 'voice') { if (!b.audio) return res.status(400).json({ error: 'no_audio' }); parts.push({ inline_data: { mime_type: 'audio/wav', data: String(b.audio) } }); }
     parts.push({ text: build(b) });
 
     const key = process.env.GEMINI_API_KEY;
@@ -118,7 +125,7 @@ module.exports = async (req, res) => {
       const m = chain[i];
       const left = 27000 - (Date.now() - started);
       if (left < 4000) break;
-      const heavy = ['mealplan', 'workout', 'day', 'coach', 'menu'].includes(b.task);
+      const heavy = ['mealplan', 'workout', 'day', 'coach', 'menu', 'voice'].includes(b.task);
       const limit = Math.min(heavy ? 26000 : /lite/.test(m) ? 9000 : 15000, left);
       const t0 = Date.now();
       try {

@@ -13,7 +13,7 @@
 <link rel="manifest" href="/manifest.webmanifest">
 <link rel="icon" href="/icon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" id="appleIcon" href="/apple-touch-icon.png">
-<script>try{var u=JSON.parse(localStorage.getItem("luqma.ui")||"{}"),r=document.documentElement,dk=u.theme==="dark"||((!u.theme||u.theme==="auto")&&matchMedia("(prefers-color-scheme: dark)").matches);if(u.theme&&u.theme!=="auto")r.dataset.theme=u.theme;if(u.acc&&u.acc!=="pom")r.dataset.acc=u.acc;document.getElementById("appleIcon").href="/icons/"+(u.acc||"pom")+"-"+(dk?"d":"l")+".png"}catch(e){}</script>
+<script>try{var u=JSON.parse(localStorage.getItem("luqma.ui")||"{}"),r=document.documentElement,dk=u.theme==="dark"||((!u.theme||u.theme==="auto")&&matchMedia("(prefers-color-scheme: dark)").matches);var hr=new Date().getHours();if(u.theme==="time"){dk=hr>=20||hr<6;r.dataset.theme=dk?"dark":"light";r.dataset.tod=hr>=6&&hr<11?"am":hr>=16&&hr<20?"pm":"day"}else if(u.theme&&u.theme!=="auto")r.dataset.theme=u.theme;if(u.acc&&u.acc!=="pom")r.dataset.acc=u.acc;document.getElementById("appleIcon").href="/icons/"+(u.acc||"pom")+"-"+(dk?"d":"l")+".png"}catch(e){}</script>
 <script src="/foods.js" defer></script>
 <script src="/exercises.js" defer></script>
 <script src="/bodies/map.js" defer></script>
@@ -529,8 +529,13 @@ html.thx,html.thx *{transition:background-color .35s ease,color .35s ease,border
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;animation-delay:0s!important;transition-duration:.01ms!important}}
 </style>
 
+<style id="crit">#splash{position:fixed;inset:0;z-index:100;display:block;perspective:1400px;background:transparent}#splash .cov{position:absolute;inset:0;background:#D2364F;background:var(--acc,#D2364F);transform-origin:0 50%}
+#splash .spn{position:absolute;left:0;top:0;bottom:0;width:26px;background:rgb(0 0 0/.18)}#splash .sti{position:absolute;left:34px;top:0;bottom:0;border-left:2px dashed rgb(255 255 255/.35)}
+#splash .em{position:absolute;inset:0;display:grid;place-content:center;justify-items:center;gap:6px;color:#F6F5F1}#splash .em svg{width:132px;height:132px}#splash .em span{font:600 13px sans-serif;letter-spacing:.06em;opacity:.85}</style>
 </head>
 <body>
+<div id="splash" aria-hidden="true"><div class="cov"><i class="spn"></i><i class="sti"></i><div class="em"><svg viewBox="0 0 150 150"><use href="#lq-word"/></svg><span>Luqma</span></div></div></div>
+
 <svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs><filter id="ink" x="-10%" y="-10%" width="120%" height="120%"><feTurbulence type="fractalNoise" baseFrequency=".9" numOctaves="2" seed="4"/><feDisplacementMap in="SourceGraphic" scale="1"/></filter><g id="pomBody">
   <path d="M60 30 C88 30 104 50 104 74 C104 99 84 116 60 116 C36 116 16 99 16 74 C16 50 32 30 60 30 Z" style="fill:var(--pomC,#C9304A)" stroke="#151829" stroke-width="3" stroke-linejoin="round"/>
   <path d="M30 60 C34 46 46 40 56 40" stroke="#fff" stroke-opacity=".55" stroke-width="5" fill="none" stroke-linecap="round"/>
@@ -829,7 +834,6 @@ html.thx,html.thx *{transition:background-color .35s ease,color .35s ease,border
 #micLive{font-style:italic;color:var(--mut);font-size:14px}
 </style>
 
-<div id="splash" aria-hidden="true"><div class="cov"><i class="spn"></i><i class="sti"></i><div class="em"><svg viewBox="0 0 150 150"><use href="#lq-word"/></svg><span>Luqma</span></div></div></div>
 <div class="app" id="app">
   <!-- HOME -->
   <section id="v-home">
@@ -2410,7 +2414,10 @@ $('#copyY').onclick=async()=>{const y=new Date(day);y.setDate(y.getDate()-1);con
 
 /* splash */
 const spT0=performance.now();let spDone=false;
-function hideSplash(){if(spDone)return;spDone=true;setTimeout(()=>{$('#splash').classList.add('out');setTimeout(()=>$('#splash').remove(),600)},Math.max(0,(RM()?300:1800)-(performance.now()-spT0)))}
+function hideSplash(){if(spDone)return;spDone=true;const sp=$('#splash');
+  // the cover stays shut until the data is drawn underneath, then opens once
+  setTimeout(()=>{if(RM()){sp.classList.add('out');setTimeout(()=>sp.remove(),500);return}
+    sp.classList.add('open');setTimeout(()=>{try{inkHero()}catch{}},250);setTimeout(()=>{sp.classList.add('out');setTimeout(()=>sp.remove(),450)},650)},Math.max(0,(RM()?200:900)-(performance.now()-spT0)))}
 setTimeout(hideSplash,4500);
 
 $$('.scr').forEach(el=>el.addEventListener('scroll',()=>el.classList.toggle('sc',el.scrollTop>30),{passive:true}));
@@ -3791,6 +3798,11 @@ html,body{overscroll-behavior-y:none}
 /* screens slide back down before hiding */
 .scr{transition:transform .32s var(--ease),visibility 0s linear .32s!important}
 .scr.on{transition:transform .32s var(--ease),visibility 0s linear 0s!important}
+
+/* welcome cover: shut from the first frame, opens only when Home is ready */
+#splash .cov{animation:none!important}
+#splash.open .cov{animation:covOpen .7s var(--ease) forwards!important}
+#splash.out{opacity:0;transition:opacity .4s ease,visibility 0s linear .4s}
 </style>
 </body>
 </html>

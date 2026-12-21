@@ -530,7 +530,7 @@ html.thx,html.thx *{transition:background-color .35s ease,color .35s ease,border
 
 </head>
 <body>
-<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs><g id="pomBody">
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs><filter id="ink" x="-10%" y="-10%" width="120%" height="120%"><feTurbulence type="fractalNoise" baseFrequency=".9" numOctaves="2" seed="4"/><feDisplacementMap in="SourceGraphic" scale="1"/></filter><g id="pomBody">
   <path d="M60 30 C88 30 104 50 104 74 C104 99 84 116 60 116 C36 116 16 99 16 74 C16 50 32 30 60 30 Z" style="fill:var(--pomC,#C9304A)" stroke="#151829" stroke-width="3" stroke-linejoin="round"/>
   <path d="M30 60 C34 46 46 40 56 40" stroke="#fff" stroke-opacity=".55" stroke-width="5" fill="none" stroke-linecap="round"/>
   <path d="M44 32 L46 18 L53 27 L60 14 L67 27 L74 18 L76 32 Z" fill="#9E1F36" stroke="#151829" stroke-width="3" stroke-linejoin="round"/>
@@ -540,41 +540,41 @@ html.thx,html.thx *{transition:background-color .35s ease,color .35s ease,border
  <symbol id="pSleepy" viewBox="0 0 120 124"><use href="#pomBody"/><path d="M40 76 Q46 80 52 76" stroke="#151829" stroke-width="3.2" fill="none" stroke-linecap="round"/><path d="M68 76 Q74 80 80 76" stroke="#151829" stroke-width="3.2" fill="none" stroke-linecap="round"/><ellipse cx="60" cy="92" rx="4" ry="3" fill="#151829"/></symbol>
  <symbol id="pWorried" viewBox="0 0 120 124"><use href="#pomBody"/><circle cx="46" cy="76" r="4.2" fill="#151829"/><circle cx="74" cy="76" r="4.2" fill="#151829"/><path d="M37 69 L51 64" stroke="#151829" stroke-width="3" stroke-linecap="round"/><path d="M83 69 L69 64" stroke="#151829" stroke-width="3" stroke-linecap="round"/><path d="M51 94 Q60 87 69 94" stroke="#151829" stroke-width="3.2" fill="none" stroke-linecap="round"/><path d="M92 58 C95 64 95 68 92 70 C89 68 89 64 92 58Z" fill="#7CC0FF" stroke="#151829" stroke-width="1.8"/></symbol>
 
-<symbol id="i-check" viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></symbol>
+<symbol id="i-water" viewBox="0 0 24 24"><path d="M5.5 4.2h13l-1.6 15.4a1.6 1.6 0 0 1-1.6 1.4H8.7a1.6 1.6 0 0 1-1.6-1.4z"/><path style="fill:var(--icA,var(--acc));stroke:none" d="M6.9 11.5c1.8-.8 3.4.6 5.1 0s3.3-.9 5.1 0l-.8 8a1 1 0 0 1-1 .9H8.7a1 1 0 0 1-1-.9z"/></symbol><symbol id="i-protein" viewBox="0 0 24 24"><path d="M14.6 4.3c3.4-.6 5.9 2 5.2 5.3-.6 3.1-3.6 4.6-6.4 4.4l-3.6 3.6a2 2 0 1 1-2.6 2.9 2 2 0 1 1-2.9-2.6l3.6-3.6c-.3-2.8 1.3-9.4 6.7-10z"/><path style="fill:var(--icA,var(--acc));stroke:none" d="M14.9 6.4c2.2-.3 3.6 1.3 3.2 3.2-.4 1.8-2.2 2.7-3.9 2.5-1.4-.2-2-1.3-1.8-2.6.3-1.6 1.2-2.9 2.5-3.1z"/></symbol><symbol id="i-carbs" viewBox="0 0 24 24"><path d="M12 21.5V8"/><path d="M12 8.2c-2.3-.3-3.4-2-3.2-4.4 2.2.2 3.4 1.9 3.2 4.4zm0 0c2.3-.3 3.4-2 3.2-4.4-2.2.2-3.4 1.9-3.2 4.4z"/><path style="fill:var(--icA,var(--acc));stroke:none" d="M12 13c-2.4-.2-3.7-1.9-3.6-4.3 2.4.2 3.7 1.9 3.6 4.3zM12 13c2.4-.2 3.7-1.9 3.6-4.3-2.4.2-3.7 1.9-3.6 4.3z"/><path d="M12 17.8c-2.4-.2-3.7-1.9-3.6-4.3 2.4.2 3.7 1.9 3.6 4.3zm0 0c2.4-.2 3.7-1.9 3.6-4.3-2.4.2-3.7 1.9-3.6 4.3z"/></symbol><symbol id="i-cafe" viewBox="0 0 24 24"><path d="M4.5 9h12v5.5a5 5 0 0 1-5 5h-2a5 5 0 0 1-5-5z"/><path d="M16.5 10.5h1.3a2.4 2.4 0 0 1 0 4.8h-1.6M3 21.2h15"/><path style="stroke:var(--icA,var(--acc))" d="M8.5 6.2c0-1 .9-1.1.9-2.1M12.3 6.2c0-1 .9-1.1.9-2.1"/></symbol><symbol id="i-fast" viewBox="0 0 24 24"><path d="M15 3.8A8.3 8.3 0 1 0 20.2 17 6.9 6.9 0 0 1 15 3.8z"/><path style="fill:var(--icA,var(--acc));stroke:none" d="M17.6 6.6l.6 1.4 1.5.1-1.2 1 .4 1.5-1.3-.8-1.3.8.4-1.5-1.2-1 1.5-.1z"/></symbol><symbol id="i-coach" viewBox="0 0 24 24"><path d="M12 6.6c4.4 0 7.6 2.9 7.6 6.7S16.4 20.6 12 20.6 4.4 17.1 4.4 13.3 7.6 6.6 12 6.6z"/><path style="fill:var(--icA,var(--acc));stroke:none" d="M9.8 6.9L9.6 4.2l1.5 1.3.9-1.9.9 1.9 1.5-1.3-.2 2.7z"/><path d="M9.4 13.4c.2.9.8 1.4 1.4 1.4M13.2 14.8c.6 0 1.2-.5 1.4-1.4"/></symbol><symbol id="i-check" viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></symbol>
 <symbol id="i-copy" viewBox="0 0 24 24"><rect x="8" y="8" width="12" height="12" rx="3"/><path d="M16 8V6a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h2"/></symbol>
-<symbol id="i-moon" viewBox="0 0 24 24"><path d="M20 14.5A8 8 0 0 1 9.5 4 8 8 0 1 0 20 14.5z"/></symbol>
+<symbol id="i-moon" viewBox="0 0 24 24"><path d="M19.6 14.8A8 8 0 1 1 9.2 4.4a6.6 6.6 0 0 0 10.4 10.4z"/><path style="stroke:var(--icA,var(--acc))" d="M15 4h3.4L15 8h3.6M19.5 9.3h2L19.5 12h2.2"/></symbol>
 <symbol id="i-bell" viewBox="0 0 24 24"><path d="M6 16V11a6 6 0 0 1 12 0v5l2 2H4zM10 20a2 2 0 0 0 4 0"/></symbol>
 <symbol id="i-palette" viewBox="0 0 24 24"><path d="M12 3a9 9 0 1 0 0 18c1.5 0 2-1 2-2s-1-1.5-1-2.5S14 15 15 15h2a4 4 0 0 0 4-4c0-4.4-4-8-9-8z"/><circle cx="7.5" cy="11" r="1.2"/><circle cx="10.5" cy="7.5" r="1.2"/><circle cx="15" cy="8" r="1.2"/></symbol>
-<symbol id="i-dumbbell" viewBox="0 0 24 24"><path d="M6.5 6.5v11M17.5 6.5v11M3.5 9v6M20.5 9v6M6.5 12h11"/></symbol>
+<symbol id="i-dumbbell" viewBox="0 0 24 24"><path d="M7.5 12h9"/><rect x="4" y="7" width="3.5" height="10" rx="1.2"/><rect style="fill:var(--icA,var(--acc));stroke:none" x="16.5" y="7" width="3.5" height="10" rx="1.2"/><path d="M2 10v4M22 10v4"/></symbol>
 <symbol id="i-trophy" viewBox="0 0 24 24"><path d="M8 4h8v5a4 4 0 0 1-8 0zM8 6H5a2 2 0 0 0 2 4M16 6h3a2 2 0 0 1-2 4M12 13v4M8 20h8M9 17h6"/></symbol>
 <symbol id="i-sparkle" viewBox="0 0 24 24"><path d="M12 3l1.8 5.2L19 10l-5.2 1.8L12 17l-1.8-5.2L5 10l5.2-1.8zM19 15l.8 2.2 2.2.8-2.2.8L19 21l-.8-2.2L16 18l2.2-.8z"/></symbol>
 <symbol id="i-chat" viewBox="0 0 24 24"><path d="M4 5h16v11H9l-5 4z"/></symbol>
 <symbol id="i-up" viewBox="0 0 24 24"><path d="M6 14l6-6 6 6"/></symbol>
 <symbol id="i-down" viewBox="0 0 24 24"><path d="M6 10l6 6 6-6"/></symbol>
 <symbol id="i-refresh" viewBox="0 0 24 24"><path d="M20 11a8 8 0 1 0-2.3 5.7M20 4v7h-7"/></symbol>
-<symbol id="i-home" viewBox="0 0 24 24"><path d="M3 10.5 12 3l9 7.5V20a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/></symbol>
-<symbol id="i-chart" viewBox="0 0 24 24"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></symbol>
+<symbol id="i-home" viewBox="0 0 24 24"><path d="M4 10.2L12 3.8l8 6.4V19c0 .8-.6 1.4-1.4 1.4H5.4c-.8 0-1.4-.6-1.4-1.4z"/><path style="fill:var(--icA,var(--acc));stroke:none" d="M10 20.4v-5.2c0-.6.5-1 1-1h2c.6 0 1 .4 1 1v5.2z"/></symbol>
+<symbol id="i-chart" viewBox="0 0 24 24"><path d="M3.6 20.2h17"/><path d="M6.5 20v-5.5M11 20V10.6M15.5 20v-7.5"/><path style="stroke:var(--icA,var(--acc))" d="M5 9.8c3.3-1 6.3-3.2 9-5.6l1.2 2.6M14 4.2l-2.8.2"/></symbol>
 <symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol>
-<symbol id="i-book" viewBox="0 0 24 24"><path d="M6 3h12v18l-6-4-6 4z"/></symbol>
-<symbol id="i-user" viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21c1.5-4 4.5-6 8-6s6.5 2 8 6"/></symbol>
-<symbol id="i-cam" viewBox="0 0 24 24"><path d="M4 8h3l2-3h6l2 3h3v12H4z"/><circle cx="12" cy="13" r="3.5"/></symbol>
+<symbol id="i-book" viewBox="0 0 24 24"><path d="M12 6.4C10 4.8 7 4.4 3.8 4.8v13.6c3.2-.4 6.2 0 8.2 1.6 2-1.6 5-2 8.2-1.6V4.8C17 4.4 14 4.8 12 6.4zM12 6.4V20"/><path style="stroke:var(--icA,var(--acc))" d="M6.3 8.6c1.4-.1 2.6.1 3.6.6M6.3 11.6c1.4-.1 2.6.1 3.6.6"/></symbol>
+<symbol id="i-user" viewBox="0 0 24 24"><path d="M12 3.6a4.2 4.2 0 1 1 0 8.4 4.2 4.2 0 0 1 0-8.4z"/><path d="M4.4 20.6c.8-3.8 3.9-6 7.6-6s6.8 2.2 7.6 6"/><path style="stroke:var(--icA,var(--acc))" d="M15.8 20.6l1.2-2.2"/></symbol>
+<symbol id="i-cam" viewBox="0 0 24 24"><path d="M4 8V5.8C4 4.8 4.8 4 5.8 4H8M16 4h2.2c1 0 1.8.8 1.8 1.8V8M20 16v2.2c0 1-.8 1.8-1.8 1.8H16M8 20H5.8c-1 0-1.8-.8-1.8-1.8V16"/><circle cx="12" cy="12.4" r="3.6"/><path style="fill:var(--icA,var(--acc));stroke:none" d="M10.3 9.5l.9-1.6h1.7l.9 1.6z"/></symbol>
 <symbol id="i-bar" viewBox="0 0 24 24"><path d="M3 7V4h3M18 4h3v3M21 17v3h-3M6 20H3v-3M7 8v8M10 8v8M13 8v8M17 8v8"/></symbol>
-<symbol id="i-label" viewBox="0 0 24 24"><rect x="5" y="3" width="14" height="18" rx="2"/><path d="M8 7h8M8 11h8M8 15h5"/></symbol>
-<symbol id="i-pen" viewBox="0 0 24 24"><path d="M4 20h4L19 9l-4-4L4 16z"/></symbol>
-<symbol id="i-pot" viewBox="0 0 24 24"><path d="M4 10h16v5a5 5 0 0 1-5 5H9a5 5 0 0 1-5-5zM2 10h2M20 10h2M9 6c0-1 1-1 1-2M14 6c0-1 1-1 1-2"/></symbol><symbol id="i-mic" viewBox="0 0 24 24"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></symbol>
-<symbol id="i-flame" viewBox="0 0 24 24"><path d="M12 22c4 0 7-3 7-7 0-5-5-7-5-12-3 2-4 5-4 7-1-1-2-2-2-4-2 2-3 5-3 9 0 4 3 7 7 7z"/></symbol>
-<symbol id="i-drop" viewBox="0 0 24 24"><path d="M12 3s6 7 6 11a6 6 0 0 1-12 0c0-4 6-11 6-11z"/></symbol>
-<symbol id="i-steps" viewBox="0 0 24 24"><path d="M7 14c-1.5 0-2.5-2-2.5-4.5S5.5 4 7 4s2.5 2 2.5 5.5S8.5 14 7 14zM5 16.5h4v2.5a2 2 0 0 1-4 0zM17 18c1.5 0 2.5-2 2.5-4.5S18.5 8 17 8s-2.5 2-2.5 5.5S15.5 18 17 18zM15 20.5h4"/></symbol>
-<symbol id="i-clock" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></symbol>
-<symbol id="i-heart" viewBox="0 0 24 24"><path d="M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.6-7 10-7 10z"/></symbol>
-<symbol id="i-search" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></symbol>
+<symbol id="i-label" viewBox="0 0 24 24"><path d="M6 3.5h12v17H6z"/><path d="M9 8h6M9 12h6M9 16h3.5"/><circle style="fill:var(--icA,var(--acc));stroke:none" cx="15.6" cy="16" r="1.3"/></symbol>
+<symbol id="i-pen" viewBox="0 0 24 24"><path d="M15.2 4.6l4.2 4.2L9 19.2l-5 1 1-5z"/><path style="fill:var(--icA,var(--acc));stroke:none" d="M15.2 4.6l1.5-1.4a1.6 1.6 0 0 1 2.2 0l2 2a1.6 1.6 0 0 1 0 2.2l-1.5 1.4z"/><path d="M3.8 21.4c2.6-.6 5.5-.3 8-.1"/></symbol>
+<symbol id="i-pot" viewBox="0 0 24 24"><path d="M4 10.5h16v4.6c0 3-2.4 5.4-5.4 5.4H9.4C6.4 20.5 4 18.1 4 15.1z"/><path d="M2 10.5h2M20 10.5h2M6 8h12"/><path style="stroke:var(--icA,var(--acc))" d="M9 5.6c0-1 1-1.2 1-2.2M14 5.6c0-1 1-1.2 1-2.2"/></symbol><symbol id="i-mic" viewBox="0 0 24 24"><rect x="9" y="3" width="6" height="11.5" rx="3"/><path style="fill:var(--icA,var(--acc));stroke:none" d="M9 9.4h6v2.1a3 3 0 0 1-6 0z"/><path d="M5.4 11.2c.2 3.8 3 6.4 6.6 6.4s6.4-2.6 6.6-6.4M12 17.8v3.4M8.8 21.2h6.4"/></symbol>
+<symbol id="i-flame" viewBox="0 0 24 24"><path d="M12 21.2c-4 0-6.8-2.7-6.8-6.4 0-3.9 3.1-5.9 3.6-10.3 2.6 1.6 3.7 4 3.6 6.2 1.1-.7 1.7-1.9 1.8-3.3 2.6 2.1 4.6 4.6 4.6 7.6 0 3.6-2.8 6.2-6.8 6.2z"/><path style="fill:var(--icA,var(--acc));stroke:none" d="M12 20.6c-1.9 0-3.1-1.2-3.1-2.9s1.4-2.8 2.4-4.4c.5 1.3 1.4 1.8 2.2 1.4.6 1 1.6 1.7 1.6 3.1 0 1.7-1.2 2.8-3.1 2.8z"/></symbol>
+<symbol id="i-drop" viewBox="0 0 24 24"><path d="M12 3c3 4 6 7.2 6 11.1A6 6 0 0 1 6 14.1C6 10.2 9 7 12 3z"/><path style="stroke:var(--icA,var(--acc))" d="M8.6 15c.3 1.7 1.5 2.9 3.2 3.2"/></symbol>
+<symbol id="i-steps" viewBox="0 0 24 24"><path d="M8.3 3.2c1.9-.2 2.9 2 2.7 4.4s-.9 4.4-2.6 4.5-2.7-1.6-2.6-4.3 1-4.5 2.5-4.6z"/><path style="fill:var(--icA,var(--acc));stroke:none" d="M6.5 14.3l4.1-.4.3 2.4c.1 1.3-.7 2.3-1.9 2.4s-2.1-.8-2.3-2z"/><path d="M15.7 7.2c1.5.1 2.4 1.9 2.5 4.6s-.9 4.3-2.6 4.3-2.4-2-2.6-4.4.8-4.6 2.7-4.5z"/><path d="M13.4 17.8l4.1.4-.2 2.3c-.2 1.2-1.1 2.1-2.3 2s-2-1.1-1.9-2.4z"/></symbol>
+<symbol id="i-clock" viewBox="0 0 24 24"><path d="M4.5 9.5A8 8 0 1 1 4 13"/><path d="M3.6 5.2v4.4H8"/><path style="stroke:var(--icA,var(--acc))" d="M12 7.6V12l3 2"/></symbol>
+<symbol id="i-heart" viewBox="0 0 24 24"><path d="M12 20.4C6.6 16.6 3.5 13.4 3.5 9.4A4.6 4.6 0 0 1 12 6.9a4.6 4.6 0 0 1 8.5 2.5c0 4-3.1 7.2-8.5 11z"/><path style="stroke:var(--icA,var(--acc))" d="M6.5 12h3l1.2-2.4 2 4.6 1.3-2.2h3.5"/></symbol>
+<symbol id="i-search" viewBox="0 0 24 24"><path d="M10.6 4.2a6.3 6.3 0 1 1-.1 12.6 6.3 6.3 0 0 1 .1-12.6z"/><path d="M15.3 15.6l4.8 4.6"/><path style="stroke:var(--icA,var(--acc))" d="M7.9 9.1a3 3 0 0 1 2.4-2"/></symbol>
 <symbol id="i-img" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="3"/><circle cx="9" cy="10" r="2"/><path d="M21 16l-5-5-9 9"/></symbol>
 <symbol id="i-x" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></symbol>
 <symbol id="i-back" viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></symbol>
 <symbol id="i-next" viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></symbol>
 <symbol id="i-star" viewBox="0 0 24 24"><path d="M12 3l2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1L3.2 9.5l6.1-.9z"/></symbol>
 <symbol id="i-trash" viewBox="0 0 24 24"><path d="M4 7h16M9 7V4h6v3M6 7l1 14h10l1-14"/></symbol>
-<symbol id="i-scale" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="4"/><path d="M8 10a4 4 0 0 1 8 0M12 10l1.5-2"/></symbol>
+<symbol id="i-scale" viewBox="0 0 24 24"><path d="M6.4 4h11.2c1.4 0 2.4 1 2.4 2.4v11.2c0 1.4-1 2.4-2.4 2.4H6.4C5 20 4 19 4 17.6V6.4C4 5 5 4 6.4 4z"/><path d="M7.6 10.2a5.6 5.6 0 0 1 8.8 0l-2.2 1.7a2.9 2.9 0 0 0-4.4 0z"/><path style="stroke:var(--icA,var(--acc))" d="M12 11l1.4-2.2"/></symbol>
 <symbol id="i-spark" viewBox="0 0 24 24"><path d="M12 3v4M12 17v4M3 12h4M17 12h4M6 6l2.5 2.5M15.5 15.5 18 18M6 18l2.5-2.5M15.5 8.5 18 6"/></symbol>
 <symbol id="i-dl" viewBox="0 0 24 24"><path d="M12 4v11M7 10l5 5 5-5M5 20h14"/></symbol>
 <symbol id="i-globe" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c3 3 3 15 0 18M12 3c-3 3-3 15 0 18"/></symbol>
@@ -952,7 +952,7 @@ html.thx,html.thx *{transition:background-color .35s ease,color .35s ease,border
     <div class="list">
       <button class="row" data-scr="goalScr"><span class="ic"><svg class="i"><use href="#i-target"/></svg></span><span data-i="goalsPlan">Goals &amp; plan</span><svg class="i r flip"><use href="#i-next"/></svg></button>
       <button class="row" data-scr="planScr"><span class="ic"><svg class="i"><use href="#i-book"/></svg></span><span data-i="planT">Meal plan &amp; groceries</span><svg class="i r flip"><use href="#i-next"/></svg></button>
-      <button class="row" data-scr="fastScr"><span class="ic"><svg class="i"><use href="#i-moon"/></svg></span><span data-i="fastRow">Fasting &amp; Ramadan</span><span class="r" id="fastV"></span></button>
+      <button class="row" data-scr="fastScr"><span class="ic"><svg class="i"><use href="#i-fast"/></svg></span><span data-i="fastRow">Fasting &amp; Ramadan</span><span class="r" id="fastV"></span></button>
       <button class="row" id="healthBtn"><span class="ic"><svg class="i"><use href="#i-heart"/></svg></span><span data-i="healthRow">Apple Health &amp; band</span><span class="r" id="healthV"></span></button>
     </div>
     <div class="sgrp" data-i="sApp">App</div>
@@ -3643,6 +3643,11 @@ svg.pm{width:56px;height:58px;flex:none;overflow:visible;background:none;padding
 .ribbon.spin2{animation:ribw .9s ease-in-out infinite}
 @keyframes ribw{50%{height:calc(env(safe-area-inset-top,0px) + 30px)}}
 .ribbon.off{display:none}
+
+/* ink icons */
+svg.i{stroke-width:1.8;filter:url(#ink)}
+.qadd button:first-child .ic,.tile.main .ic,.btn svg.i,#fab,.fab,.micb button.on,.ag .ic,.prep .eat,[style*="color:var(--ok)"],[style*="color:var(--over)"],[style*="color:var(--fat)"]{--icA:currentColor}
+@media (prefers-reduced-motion:reduce){svg.i{filter:none}}
 </style>
 </body>
 </html>

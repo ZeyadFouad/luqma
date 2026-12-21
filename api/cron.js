@@ -33,7 +33,8 @@ const TXT = {
     sumB: (left, p, gp) => (left >= 0 ? `${fmt(left)} kcal left` : `${fmt(-left)} kcal over`) + ` · protein ${fmt(p)}/${fmt(gp)} g`,
     strT: n => `🔥 Your ${n}-day streak ends tonight`, strB: 'Log one meal to keep it going.',
     wkT: s => `Your week: Luqma Score ${s}/100`, wkB: (d, a) => `${d}/7 days logged · average ${fmt(a)} kcal. Tap to see your report.`,
-    wiT: 'Weigh-in day ⚖️', wiB: 'Step on the scale and log your weight.'
+    wiT: 'Weigh-in day ⚖️', wiB: 'Step on the scale and log your weight.',
+    supT: nm => `💊 Time for your ${nm}`, supB: 'Tap to tick it off in Luqma.', ltT: '✉️ Your Sunday letter is here', ltB: 'Your coach wrote you a note about this week.'
   },
   ar: {
     Breakfast: ['وقت الفطور 🍳', 'صوّر فطورك أو ابحث عنه لتبقى على المسار اليوم.'],
@@ -45,7 +46,8 @@ const TXT = {
     sumB: (left, p, gp) => (left >= 0 ? `متبقي ${fmt(left)} سعرة` : `زيادة ${fmt(-left)} سعرة`) + ` · بروتين ${fmt(p)}/${fmt(gp)} غ`,
     strT: n => `🔥 سلسلة ${n} أيام تنتهي الليلة`, strB: 'سجّل وجبة واحدة لتحافظ عليها.',
     wkT: s => `أسبوعك: نقاط لقمة ${s}/100`, wkB: (d, a) => `${d}/7 أيام مسجّلة · متوسط ${fmt(a)} سعرة. اضغط لرؤية التقرير.`,
-    wiT: 'يوم الوزن ⚖️', wiB: 'قف على الميزان وسجّل وزنك.'
+    wiT: 'يوم الوزن ⚖️', wiB: 'قف على الميزان وسجّل وزنك.',
+    supT: nm => `💊 حان وقت ${nm}`, supB: 'اضغط لتأشيره في لقمة.', ltT: '✉️ وصلت رسالة الأحد', ltB: 'كتب لك مدرّبك ملاحظة عن هذا الأسبوع.'
   }
 };
 
@@ -85,6 +87,12 @@ module.exports = async (req, res) => {
         const goal = n0(g.kcal) || 2000;
         out.push(['summary', { title: L.sumT(today.kcal, goal), body: L.sumB(goal - today.kcal, today.p, n0(g.p)), url: '/', tag: 'summary' }]);
       }
+      if (!quiet && Array.isArray(g.supps)) for (const sp of g.supps.slice(0, 8)) {
+        if (!sp || !sp.id || !/^\d{2}:\d{2}$/.test(sp.time || '') || !due(min, sp.time)) continue;
+        if ((dayMap[date]?.supps || []).includes(sp.id)) continue;
+        out.push([`supp-${sp.id}`, { title: L.supT(String(sp.name || '').slice(0, 30)), body: L.supB, url: '/', tag: 'supp' }]);
+      }
+      if (!quiet && N.summary && wd === 0 && due(min, '10:00')) out.push(['letter', { title: L.ltT, body: L.ltB, url: '/?letter=1', tag: 'letter' }]);
       if (!quiet && N.streak && due(min, '21:00') && today.kcal === 0) {
         let n = 0, d = addDays(date, -1); while (byDate[d]) { n++; d = addDays(d, -1); }
         if (n >= 2) out.push(['streak', { title: L.strT(n), body: L.strB, url: '/?add=1', tag: 'streak' }]);

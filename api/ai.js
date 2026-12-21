@@ -47,6 +47,7 @@ Return ONLY JSON: {"name":"short meal name","items":[{"food":"","grams":0,"porti
 Integers only; kcal, protein, carbs and fat totals equal the sum of the items; fiber and sugar are grams; sodium_mg and caffeine_mg are milligrams for the whole meal (caffeine 0 if none). health_score is 1-10 for overall nutritional quality. Set "question" with 2-4 short "options" ONLY if confidence is low and one answer (cooking method, portion) would change the total by more than 20%; otherwise "" and []. If there is no food, return {"error":"no_food"}.`;
   if (b.image) p += '\nA photo of the meal is attached.';
   if (b.desc) p += '\nThe user describes it as: ' + String(b.desc).slice(0, 600);
+  if (Array.isArray(b.dishes) && b.dishes.length) p += '\nThe user\'s own dishes, for judging portion size if one appears in the photo: ' + b.dishes.slice(0, 8).map(d => `${String(d.name).slice(0, 40)} (${String(d.kind || '')} ${String(d.size || '').slice(0, 20)})`).join('; ') + '.';
   if (Array.isArray(b.answers) && b.answers.length) {
     p += b.answers.slice(0, 3).map(a => `\nYou asked: ${String(a.q).slice(0, 200)} The user answered: ${String(a.a).slice(0, 200)}`).join('');
     p += '\nUse the answer and do not ask again.';
@@ -78,6 +79,9 @@ Return ONLY JSON: {"reply":"your answer","foods":[{"name":"dish with portion","k
 Return ONLY JSON: {"days":[{"meals":[{"meal":"Breakfast","name":"dish name","kcal":0,"protein":0,"carbs":0,"fat":0,"ingredients":["150 g chicken breast"]}]}],"grocery":[{"item":"name","qty":"total amount for all days","cat":"Produce|Meat & fish|Dairy & eggs|Bakery|Pantry|Frozen|Drinks"}]} Integers only. The grocery list combines every ingredient across all days.`,
   menu: b => `This is a photo of a restaurant menu. Read every dish you can see (up to 30). For each, estimate a typical restaurant portion and its calories and macros like an expert dietitian (count oil, sauces and sides that normally come with it; recognise Gulf, Middle Eastern, Asian and Western dishes and chains). The user has ${Math.round(+b.left || 0)} kcal and ${Math.round(+b.pleft || 0)} g protein left today and their goal is to ${b.goal === 'gain' ? 'gain weight' : b.goal === 'maintain' ? 'maintain weight' : 'lose weight'}. Set "tag" to "best" for the 1-3 dishes that fit best (fit within the calories left, high protein, not fried), "heavy" for dishes using more than about 60% of the calories left or very high in fat or sugar, otherwise "ok". Give a short reason in "why" for best and heavy dishes, in ${langName(b.lang)}. Keep dish names as printed, but write them in ${langName(b.lang)} if the menu uses another language. Keep "section" as the menu heading, and "price" as printed or "".
 Return ONLY JSON: {"restaurant":"name if visible, else \"\"","dishes":[{"name":"","section":"","price":"","kcal":0,"protein":0,"carbs":0,"fat":0,"tag":"best|ok|heavy","why":""}],"tip":"one short practical tip for ordering here, in ${langName(b.lang)}"} Integers only. If the photo is not a menu, return {"error":"not_menu"}.`,
+  fridge: b => `This is a photo of the inside of a fridge, cupboard or kitchen counter. List the foods you can clearly see, then suggest 4 simple meals the user can make right now mostly from those foods (pantry basics like oil, salt, spices, rice, bread and eggs are fine to assume). The user has ${Math.max(0, +b.left?.kcal || 0)} kcal left today${b.left ? ` with ${Math.max(0, +b.left.p || 0)} g protein still to reach` : ''}; make the meals fit that budget and favour protein. Write everything in ${langName(b.lang)}. Return ONLY JSON {"seen":["food"],"meals":[{"name":"","uses":["food from the photo"],"steps":["short step"],"minutes":15,"portion":"e.g. 1 plate (350 g)","kcal":0,"protein":0,"carbs":0,"fat":0}]}. Integers only. If no food is visible, return {"error":"no_food"}.`,
+  receipt: b => `This is a photo of a grocery or supermarket receipt. Read every line item. For each, give the item name as printed (cleaned up and readable, in ${langName(b.lang)}), quantity, and line price. Mark food: true for foods and drinks and false for everything else (cleaning products, bags, toiletries). For food items, estimate typical nutrition per 100 g (or per 100 ml for drinks) and a typical serving. Return ONLY JSON {"store":"","date":"YYYY-MM-DD or empty","currency":"e.g. MYR","total":0,"items":[{"name":"","qty":1,"price":0,"food":true,"per100":{"kcal":0,"protein":0,"carbs":0,"fat":0},"serving_g":0}]}. Prices are numbers with decimals. If this is not a receipt, return {"error":"not_receipt"}.`,
+  letter: b => `You are Luqma's coach writing a short weekly letter to ${String(b.name || 'the user').slice(0, 40)} every Sunday, like a kind, honest dietitian and trainer would write by hand. Here is their week as JSON: ${JSON.stringify(b.week || {}).slice(0, 3000)}. Write in ${langName(b.lang)}${b.lang === 'ar' ? ' (simple Modern Standard Arabic, warm)' : ''}. Mention real numbers from the week. Structure: a one-line greeting, what went well (2 sentences), what slipped (1-2 sentences, honest, no guilt), and ONE clear focus for next week. Under 130 words. Sign off as "Luqma". Return ONLY JSON {"title":"short title","body":"the letter with \\n between paragraphs","focus":"the one focus in under 10 words"}.`,
   digits: () => 'Read the barcode number (EAN or UPC digits printed under the bars) in this photo. Return ONLY JSON {"code":"digits, or empty if unreadable"}'
 };
 
@@ -91,23 +95,15 @@ async function userFrom(req) {
   return r.json();
 }
 
-module.exports = async (req, res) => {
-  if (req.method !== 'POST') return res.status(405).json({ error: 'method' });
-  try {
-    const user = await userFrom(req);
-    if (!user?.email) return res.status(401).json({ error: 'auth' });
-    const allowed = (process.env.ALLOWED_EMAIL || '').toLowerCase().split(',').map(s => s.trim()).filter(Boolean);
-    if (allowed.length && !allowed.includes(user.email.toLowerCase())) return res.status(403).json({ error: 'forbidden' });
-
-    const b = req.body || {};
+async function runAI(b) {
     const build = PROMPTS[b.task];
-    if (!build) return res.status(400).json({ error: 'task' });
-    if (b.image && String(b.image).length > 3_500_000) return res.status(413).json({ error: 'too_big' });
+    if (!build) return [400, { error: 'task' }];
+    if (b.image && String(b.image).length > 3_500_000) return [413, { error: 'too_big' }];
 
     const parts = [];
-    if (b.audio && String(b.audio).length > 3_500_000) return res.status(413).json({ error: 'too_big' });
+    if (b.audio && String(b.audio).length > 3_500_000) return [413, { error: 'too_big' }];
     if (b.image) parts.push({ inline_data: { mime_type: b.mime || 'image/jpeg', data: String(b.image) } });
-    if (b.task === 'voice') { if (!b.audio) return res.status(400).json({ error: 'no_audio' }); parts.push({ inline_data: { mime_type: 'audio/wav', data: String(b.audio) } }); }
+    if (b.task === 'voice') { if (!b.audio) return [400, { error: 'no_audio' }]; parts.push({ inline_data: { mime_type: 'audio/wav', data: String(b.audio) } }); }
     parts.push({ text: build(b) });
 
     const key = process.env.GEMINI_API_KEY;
@@ -115,7 +111,7 @@ module.exports = async (req, res) => {
     const body = think => JSON.stringify({
       contents: [{ role: 'user', parts }],
       generationConfig: Object.assign(
-        { responseMimeType: 'application/json', temperature: 0, seed: 7, maxOutputTokens: b.task === 'mealplan' ? 8000 : b.task === 'menu' ? 5000 : ['day', 'workout', 'coach'].includes(b.task) ? 3000 : 1500 },
+        { responseMimeType: 'application/json', temperature: 0, seed: 7, maxOutputTokens: b.task === 'mealplan' ? 8000 : b.task === 'menu' || b.task === 'receipt' ? 5000 : b.task === 'fridge' ? 3000 : ['day', 'workout', 'coach'].includes(b.task) ? 3000 : 1500 },
         think ? { thinkingConfig: { thinkingLevel: process.env.GEMINI_THINKING || 'minimal' } } : {}
       )
     });
@@ -125,7 +121,7 @@ module.exports = async (req, res) => {
       const m = chain[i];
       const left = 27000 - (Date.now() - started);
       if (left < 4000) break;
-      const heavy = ['mealplan', 'workout', 'day', 'coach', 'menu', 'voice'].includes(b.task);
+      const heavy = ['mealplan', 'workout', 'day', 'coach', 'menu', 'voice', 'fridge', 'receipt', 'letter'].includes(b.task);
       const limit = Math.min(heavy ? 26000 : /lite/.test(m) ? 9000 : 15000, left);
       const t0 = Date.now();
       try {
@@ -145,14 +141,26 @@ module.exports = async (req, res) => {
         SLOW.add(m); g = null;
       }
     }
-    if (!g) return res.status(504).json({ error: 'slow' });
-    res.setHeader('x-luqma-model', used || 'none');
-    res.setHeader('x-luqma-ms', String(Date.now() - started));
+    if (!g) return [504, { error: 'slow' }];
     const text = (j.candidates?.[0]?.content?.parts || []).map(p => p.text || '').join('');
     let out;
     try { out = JSON.parse(text); } catch { out = JSON.parse(text.replace(/^[^{]*/, '').replace(/[^}]*$/, '')); }
-    return res.status(200).json(out);
+    return [200, out];
+}
+
+module.exports = async (req, res) => {
+  if (req.method !== 'POST') return res.status(405).json({ error: 'method' });
+  try {
+    const user = await userFrom(req);
+    if (!user?.email) return res.status(401).json({ error: 'auth' });
+    const allowed = (process.env.ALLOWED_EMAIL || '').toLowerCase().split(',').map(s => s.trim()).filter(Boolean);
+    if (allowed.length && !allowed.includes(user.email.toLowerCase())) return res.status(403).json({ error: 'forbidden' });
+
+    const [code, out] = await runAI(req.body || {});
+    return res.status(code).json(out);
   } catch (e) {
     return res.status(500).json({ error: 'server', detail: String(e?.message || e).slice(0, 200) });
   }
 };
+
+module.exports.runAI = runAI;

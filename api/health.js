@@ -69,6 +69,14 @@ module.exports = async (req, res) => {
     if (active != null) patch.activeKcal = Math.round(active);
     if (ex != null) patch.exerciseMin = Math.round(ex);
     if (workouts.length) patch.workouts = workouts;
+    // optional extras: bedtime / wake time, body composition from a smart scale
+    const clock = v => { if (v == null || v === '') return null; const s = String(v); const m = s.match(/(\d{1,2}):(\d{2})\s*(am|pm|ص|م)?/i); if (!m) return null; let h = +m[1]; const ap = (m[3] || '').toLowerCase(); if ((ap === 'pm' || ap === 'م') && h < 12) h += 12; if ((ap === 'am' || ap === 'ص') && h === 12) h = 0; return h < 24 && +m[2] < 60 ? String(h).padStart(2, '0') + ':' + m[2] : null; };
+    const ss = clock(b.sleep_start ?? b.bedtime), se = clock(b.sleep_end ?? b.wake);
+    if (ss) patch.sleepStart = ss; if (se) patch.sleepEnd = se;
+    const bf = n(b.body_fat ?? b.bodyFat), mm = n(b.muscle_kg ?? b.lean_mass ?? b.leanMass);
+    const bfp = bf != null && bf > 0 && bf < 1 ? bf * 100 : bf;
+    if (bfp != null && bfp > 2 && bfp < 70) patch.bodyFat = Math.round(bfp * 10) / 10;
+    if (mm != null && mm > 10 && mm < 150) patch.muscleKg = Math.round(mm * 10) / 10;
 
     const cur = await fetch(`${SB}/rest/v1/items?user_id=eq.${uid}&col=eq.days&id=eq.${date}&select=data`, { headers: h }).then(r => r.json()).catch(() => []);
     const data = Object.assign({}, cur?.[0]?.data || {}, patch);

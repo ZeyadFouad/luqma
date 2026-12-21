@@ -137,5 +137,43 @@ window.FOODS = [
   ['arabic-coffee','Arabic coffee','قهوة عربية',2,0.1,0.3,0,100,'3 cups','3 فناجين','gahwa'],
   ['tea-sugar','Tea with sugar','شاي بالسكر',30,0,7.5,0,250,'1 cup','كوب','chai'],
   ['karak','Karak tea','شاي كرك',70,2,10,2.5,200,'1 cup','كوب','karak chai'],
-  ['energy','Energy drink','مشروب طاقة',45,0,11,0,250,'1 can','علبة','red bull ريد بول']
+  ['energy','Energy drink','مشروب طاقة',45,0,11,0,250,'1 can','علبة','red bull ريد بول'],
+  // ---- Home cooking (typical home recipes; values are averages and vary with oil and portion) ----
+  ['eg-fattah','Fattah with meat','فتة باللحمة',190,8.5,20,8.5,450,'1 plate','طبق','fatta fattah فته فتة egyptian'],
+  ['eg-mahshi-kousa','Stuffed zucchini & peppers (mahshi)','محشي كوسة وفلفل',120,3,18,4,300,'6 pieces','6 قطع','mahshi koosa kousa محشي كوسة'],
+  ['eg-bamia','Okra stew with meat','بامية باللحمة',95,7,6,5,300,'1 bowl','طبق','bamya bamia okra بامية'],
+  ['eg-macarona','Macaroni béchamel','مكرونة بالبشاميل',210,9,18,11,300,'1 square','قطعة','bechamel macarona مكرونة بشاميل'],
+  ['eg-hawawshi','Hawawshi','حواوشي',265,12,24,13,250,'1 loaf','رغيف','hawawshi حواوشي'],
+  ['eg-feteer','Feteer meshaltet','فطير مشلتت',380,7,38,22,150,'1 slice (quarter)','ربع فطيرة','feteer فطير مشلتت'],
+  ['eg-shaariya-rice','Rice with vermicelli','أرز بالشعرية',160,3,30,3.5,200,'1 cup','كوب','roz bel shaariya rice vermicelli رز بالشعرية'],
+  ['eg-bessara','Bessara','بصارة',120,7,15,4,250,'1 bowl','طبق','bessara بصارة'],
+  ['eg-om-ali','Om Ali','أم علي',230,6,27,11,250,'1 bowl','طبق','om ali ام علي'],
+  ['eg-sayadeya','Sayadeya (fish with rice)','صيادية',160,10,20,4.5,400,'1 plate','طبق','sayadeya sayadiyah صيادية fish rice'],
+  ['eg-torly','Torly (mixed vegetable stew)','تورلي',85,4,8,4,300,'1 bowl','طبق','torly turli تورلي'],
+  ['sa-jareesh','Jareesh','جريش',110,4,16,3.5,300,'1 bowl','طبق','jareesh jarish جريش'],
+  ['sa-margoog','Margoog','مرقوق',95,6,11,3,400,'1 bowl','طبق','margoog marqooq مرقوق'],
+  ['sa-mutabbaq','Mutabbaq (meat)','مطبق لحم',290,11,25,16,200,'1 piece','قطعة','mutabbaq mutabbak مطبق'],
+  ['sa-masoub','Masoub','معصوب',230,4,35,8,300,'1 bowl','طبق','masoub masoob معصوب'],
+  ['sa-kleija','Kleija','كليجا',440,6,63,18,40,'1 piece','قطعة','kleija kleicha كليجا'],
+  ['sa-maqluba','Maqluba (chicken)','مقلوبة دجاج',170,9,19,6.5,400,'1 plate','طبق','maqluba maqlooba مقلوبة'],
+  ['sa-luqaimat','Luqaimat','لقيمات',380,4,50,18,100,'8 pieces','8 حبات','luqaimat lgeimat لقيمات'],
+  ['sa-mataziz','Mataziz','مطازيز',120,6,15,4,400,'1 bowl','طبق','mataziz مطازيز'],
+  ['sa-areeka','Areeka','عريكة',330,5,50,13,200,'1 bowl','طبق','areeka arika عريكة'],
+  ['my-kari-ayam','Chicken curry (kari ayam)','كاري دجاج ماليزي',150,12,4,10,300,'1 bowl','طبق','kari ayam curry chicken'],
+  ['my-ikan-bakar','Grilled fish (ikan bakar)','سمك مشوي ماليزي',140,20,2,6,250,'1 fish','سمكة','ikan bakar grilled fish'],
+  ['my-sayur-lodeh','Sayur lodeh','سايور لوديه',90,3,6,6,250,'1 bowl','طبق','sayur lodeh vegetable coconut'],
+  ['my-bubur-ayam','Chicken porridge (bubur ayam)','عصيدة رز بالدجاج',75,5,10,1.5,400,'1 bowl','طبق','bubur ayam porridge congee'],
+  ['my-mee-rebus','Mee rebus','مي ريبوس',130,5,18,4.5,450,'1 bowl','طبق','mee rebus noodles'],
+  ['my-nasi-kerabu','Nasi kerabu','ناسي كيرابو',160,6,25,4,350,'1 plate','طبق','nasi kerabu blue rice'],
+  ['my-lontong','Lontong','لونتونغ',110,3,14,5,400,'1 bowl','طبق','lontong'],
+  ['my-kangkung','Kangkung belacan','كانكونغ بالبلاتشان',70,3,5,4.5,150,'1 side plate','صحن جانبي','kangkung belacan water spinach'],
+  ['my-ayam-goreng','Ayam goreng berempah','دجاج مقلي بالبهارات',260,20,8,16,150,'1 piece','قطعة','ayam goreng berempah fried chicken'],
+  ['my-nasi-dagang','Nasi dagang','ناسي داغانغ',170,5,27,4.5,300,'1 plate','طبق','nasi dagang']
 ];
+
+// Home-dish browser: which foods belong to which kitchen, and how full a 27 cm dinner plate a serving is.
+window.HOME_DISHES = {
+  eg: ['koshari','ful','eg-bessara','molokhia','eg-fattah','eg-mahshi-kousa','eg-bamia','eg-macarona','eg-hawawshi','eg-feteer','eg-shaariya-rice','eg-sayadeya','eg-torly','kofta','lentil-soup','basbousa','eg-om-ali'],
+  sa: ['kabsa','kabsa-meat','mandi','saleeg','harees','sa-jareesh','sa-margoog','sa-mataziz','sa-maqluba','sa-mutabbaq','sa-masoub','sa-areeka','shakshuka','sa-luqaimat','sa-kleija','dates'],
+  my: ['nasi-lemak','nasi-goreng','mee-goreng','chicken-rice','nasi-kandar','rendang','my-kari-ayam','my-ayam-goreng','my-ikan-bakar','my-sayur-lodeh','my-kangkung','my-bubur-ayam','my-mee-rebus','my-nasi-kerabu','my-nasi-dagang','my-lontong','roti-canai','laksa','satay','teh-tarik']
+};

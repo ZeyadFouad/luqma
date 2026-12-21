@@ -207,7 +207,7 @@ function drawHome(fam, sz, d, L, acc, ar, stale) {
   const ms = (d.meals || []).slice(0, 3); let y = 26 * u;
   if (!ms.length) text(c, L.none, rx, 50 * u, rw, 11.5 * u, Font.mediumSystemFont(11.5 * u), C(PINK, PMUT), A);
   ms.forEach(m => { text(c, m.name, ar ? rx + 36 * u : rx, y, rw - 40 * u, 12 * u, Font.mediumSystemFont(12 * u), C(PINK), A); text(c, fmt(m.kcal), ar ? rx : rx + rw - 36 * u, y, 36 * u, 14 * u, serif(14 * u), C(PINK), ar ? 'left' : 'right'); hline(c, rx, y + 11 * u, rw, C(RULE)); y += 25 * u; });
-  const foot = []; if (d.steps != null) foot.push(['steps', fmt(d.steps)]); foot.push(['drop', `${d.water.glasses}/${d.water.goal}`]); if (d.sleep_min) foot.push(['moon', `${Math.floor(d.sleep_min / 60)}h${String(d.sleep_min % 60).padStart(2, '0')}`]);
+  const foot = []; if (d.steps != null) foot.push(['steps', fmt(d.steps)]); foot.push(['drop', d.water.goal_ml ? `${+(d.water.ml / 1000).toFixed(2)}/${+(d.water.goal_ml / 1000).toFixed(2)} L` : `${d.water.glasses}/${d.water.goal}`]); if (d.sleep_min) foot.push(['moon', `${Math.floor(d.sleep_min / 60)}h${String(d.sleep_min % 60).padStart(2, '0')}`]);
   const fw = rw / 3; (ar ? foot.slice().reverse() : foot).forEach(([k, l], i) => { icon(c, k, rx + i * fw, 128 * u, 11 * u, C(k === 'drop' ? '#2F9BD8' : k === 'moon' ? '#7E52E8' : '#2E9E6A')); text(c, l, rx + i * fw + 15 * u, 134 * u, fw - 15 * u, 11 * u, Font.semiboldSystemFont(11 * u), C(PINK, .8), 'left'); });
   if (fam === 'medium') { if (stale) staleDot(c, sz, u); return c.getImage(); }
   // large: week ledger + recovery

@@ -45,7 +45,7 @@ module.exports = async (req, res) => {
     return res.status(200).json({
       date, lang: g.lang === 'ar' ? 'ar' : 'en', kcal: { eaten: t.kcal, goal: budget, left: budget - t.kcal },
       protein: { eaten: t.p, goal: n(g.p) }, carbs: { eaten: t.c, goal: n(g.c) }, fat: { eaten: t.f, goal: n(g.f) },
-      water: { glasses: n(day.water), goal: n(g.water) || 8 }, steps: day.steps ?? null, burned, sleep_min: day.sleepMin ?? null, streak,
+      water: { glasses: n(day.water), goal: n(g.water) || 8, ml: day.waterMl != null ? n(day.waterMl) : n(day.water) * 250, goal_ml: n(g.waterMl) || (n(g.water) || 8) * 250 }, steps: day.steps ?? null, burned, sleep_min: day.sleepMin ?? null, streak,
       recovery: { score, level }, week, meals: todays.slice(0, 3).map(({ name, kcal }) => ({ name, kcal })), meal_count: todays.length,
       accent: typeof g.ui?.acc === 'string' ? g.ui.acc : 'pom', name: String(set.profile?.name || '').slice(0, 30)
     });

@@ -31,7 +31,7 @@ const kindOf = v => { const t = String(v || '').toLowerCase(); return /bed|سر�
 function sleepFromSamples(from, to, kinds, date, tz) {
   const F = list(from), T = list(to), K = list(kinds), N = Math.min(F.length, T.length, 400), S = [];
   if (!N || F.length !== T.length) return null;
-  for (let i = 0; i < N; i++) { const a = wall(F[i], tz), b = wall(T[i], tz), k = K.length === F.length ? kindOf(K[i]) : 'asleep'; if (a != null && b != null && b > a && b - a < 1440 && k !== 'bed') S.push({ a, b, k }); }
+  for (let i = 0; i < N; i++) { const a = wall(F[i], tz), b = wall(T[i], tz), k = K.length === F.length ? kindOf(K[i]) : 'asleep'; if (a != null && b != null && b > a && b - a < 1440 && k !== 'bed') S.push({ a, b, k, v: String(K.length === F.length ? K[i] : '-').slice(0, 24) }); }
   if (!S.length) return null;
   S.sort((x, y) => x.a - y.a);
   // separate sleeps more than 2 hours apart, keep the ones that ended on this day, and take the longest as the night
@@ -39,19 +39,21 @@ function sleepFromSamples(from, to, kinds, date, tz) {
   const d0 = Date.parse(date + 'T00:00:00Z') / 6e4, day = G.filter(g => g.b >= d0 && g.b < d0 + 1440); if (!day.length) return null;
   const out = { min: 0, awake: 0, rem: 0, core: 0, deep: 0, asleep: 0 };
   let night = null;
+  const say = {}; for (const x of S) say[x.v] = (say[x.v] || 0) + 1;
   for (const g of day) {
-    const cut = [...new Set(g.s.flatMap(x => [x.a, x.b]))].sort((x, y) => x - y), one = { awake: 0, rem: 0, core: 0, deep: 0, asleep: 0 }; let first = null, last = null;
+    const cut = [...new Set(g.s.flatMap(x => [x.a, x.b]))].sort((x, y) => x - y), one = { awake: 0, rem: 0, core: 0, deep: 0, asleep: 0 }; seg = []; let first = null, last = null;
     for (let i = 0; i + 1 < cut.length; i++) {
       const on = new Set(g.s.filter(x => x.a <= cut[i] && x.b >= cut[i + 1]).map(x => x.k)), k = ['deep', 'rem', 'core', 'awake', 'asleep'].find(z => on.has(z)); if (!k) continue;
-      one[k] += cut[i + 1] - cut[i]; if (k !== 'awake') { first ??= cut[i]; last = cut[i + 1]; }
+      one[k] += cut[i + 1] - cut[i]; const q = seg.at(-1); if (q && q[0] === k && Math.abs(q[2] - cut[i]) < .5) q[2] = cut[i + 1]; else seg.push([k, cut[i], cut[i + 1]]); if (k !== 'awake') { first ??= cut[i]; last = cut[i + 1]; }
     }
     const m = one.rem + one.core + one.deep + one.asleep; out.min += m; for (const k in one) out[k] += one[k];
-    if (first != null && (!night || m > night.m)) night = { m, first, last };
+    if (first != null && (!night || m > night.m)) night = { m, first, last, seg };
   }
   if (!night || out.min < 1) return null;
   const hm = x => { const q = ((Math.round(x) % 1440) + 1440) % 1440; return String(Math.floor(q / 60)).padStart(2, '0') + ':' + String(q % 60).padStart(2, '0'); };
   for (const k in out) out[k] = Math.round(out[k]);
-  return { ...out, start: hm(night.first), end: hm(night.last) };
+  return { ...out, start: hm(night.first), end: hm(night.last), say,
+    segs: night.seg.filter(q => q[2] > night.first && q[1] < night.last).slice(0, 160).map(([k, a, b]) => [k, Math.round(a - night.first), Math.max(1, Math.round(b - a))]) };
 }
 
 module.exports = async (req, res) => {
@@ -110,8 +112,8 @@ module.exports = async (req, res) => {
     if (sl != null && sl > 660 && sl < 1440) sl = sl / 2;
     if (sl != null && sl > 0 && sl < 1200) patch.sleepMin = Math.round(sl);
     const smp = sleepFromSamples(b.sleep_from, b.sleep_to, b.sleep_kind, date, tz);
-    if (smp && smp.min < 1200) { patch.sleepMin = smp.min; patch.sleepStart = smp.start; patch.sleepEnd = smp.end; patch.sleepParts = { awake: smp.awake, rem: smp.rem, core: smp.core, deep: smp.deep }; patch.sleepRaw = null; }
-    else if (sleep != null) { patch.sleepRaw = Math.round(sleep); patch.sleepParts = null; }
+    if (smp && smp.min < 1200) { patch.sleepMin = smp.min; patch.sleepStart = smp.start; patch.sleepEnd = smp.end; patch.sleepParts = { awake: smp.awake, rem: smp.rem, core: smp.core, deep: smp.deep, asleep: smp.asleep }; patch.sleepSegs = smp.segs; patch.sleepRaw = null; }
+    else if (sleep != null) { patch.sleepRaw = Math.round(sleep); patch.sleepParts = null; patch.sleepSegs = null; }
     const steps = n(b.steps), active = n(b.active_kcal ?? b.activeKcal ?? b.calories), ex = n(b.exercise_min ?? b.exerciseMin);
     if (steps != null) patch.steps = Math.round(steps);
     if (active != null) patch.activeKcal = Math.round(active);
@@ -135,7 +137,7 @@ module.exports = async (req, res) => {
     });
     if (!up.ok) return res.status(502).json({ error: 'save_failed', detail: (await up.text()).slice(0, 200) });
     console.log(JSON.stringify({ luqma: 'health', date, steps: patch.steps, activeKcal: patch.activeKcal, sleepMin: patch.sleepMin, sleepRaw: String(b.sleep_min ?? b.sleep ?? b.sleep_h ?? '').slice(0, 40), sleepSamples: list(b.sleep_from).length, sleepUsed: !!smp, workouts: workouts.length }));
-    return res.status(200).json({ ok: true, date, steps: patch.steps ?? null, active_kcal: patch.activeKcal ?? null, sleep_min: patch.sleepMin ?? null, sleep_from: patch.sleepStart ?? null, sleep_to: patch.sleepEnd ?? null });
+    return res.status(200).json({ ok: true, date, steps: patch.steps ?? null, active_kcal: patch.activeKcal ?? null, sleep_min: patch.sleepMin ?? null, sleep_from: patch.sleepStart ?? null, sleep_to: patch.sleepEnd ?? null, sleep_kinds: smp?.say ?? null });
   } catch (e) {
     return res.status(500).json({ error: 'server', detail: String(e?.message || e).slice(0, 200) });
   }

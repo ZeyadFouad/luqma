@@ -553,9 +553,9 @@ body.lock #bindTab,body.dwon #bindTab,body:has(.ob:not([hidden])) #bindTab{displ
 </style>
 <style id="crit">@font-face{font-family:Fraunces;font-weight:900;font-display:block;src:url(/fraunces-latin-900-normal.woff2) format("woff2")}
 /* the welcome covers the whole screen; while it plays, nothing behind it is drawn and the page cannot scroll */
-html.sp-on,html.sp-on body{overflow:hidden!important;height:100%;background:var(--spc,#FFD9A0)!important;touch-action:none;overscroll-behavior:none}
+html.sp-on,html.sp-on body{overflow:hidden!important;height:100%;background:var(--spc,#E9B08F)!important;touch-action:none;overscroll-behavior:none}
 html.sp-on body>*:not(#splash){visibility:hidden!important}html.sp-on body::before,html.sp-on body::after{display:none!important}
-#splash{position:fixed;inset:0;z-index:300;overflow:hidden;touch-action:none;background:var(--spc,#FFD9A0);transition:opacity .45s ease}
+#splash{position:fixed;inset:0;z-index:300;overflow:hidden;touch-action:none;background:var(--spc,#E9B08F);transition:opacity .45s ease}
 #splash.out{opacity:0;pointer-events:none}
 #splash>div{position:absolute;inset:0}#splash svg{position:absolute;inset:0;display:block;width:100%;height:100%;overflow:visible}
 #spR{will-change:transform;transform:scale(var(--z,1));animation:spR 60s linear infinite}#spC{will-change:transform;animation:spC 14s ease-in-out infinite alternate}#spU{animation:spU 1.3s cubic-bezier(.2,.8,.25,1) both}#spG{animation:spG .8s cubic-bezier(.2,.8,.25,1) both}
@@ -567,7 +567,7 @@ html.sp-on body>*:not(#splash){visibility:hidden!important}html.sp-on body::befo
 <script>/* the welcome: a scene for the time of day, full 3 s on the first open of the day and a short one after that; tap to skip.
    Layers: sky, turning rays, sun, clouds and land are drawn once and only moved; he is redrawn each frame. */
 (function(){
- var H=document.documentElement,tc=document.querySelector('meta[name=theme-color]'),tc0=null,SKY={morning:'#FFD9A0',plain:'#9FD6EA',gym:'#FBDCC6',bed:'#0D1030',ramadan:'#0A1238'},SKYD={morning:'#1A1C45',plain:'#14284F',gym:'#1E2347'};
+ var H=document.documentElement,tc=document.querySelector('meta[name=theme-color]'),tc0=null,SKY={morning:'#E9B08F',plain:'#9DBFC4',gym:'#0D1024',bed:'#080B20',ramadan:'#0A1030'},SKYD={morning:'#171A3A',plain:'#0F1C30'};
  function get(k){try{return localStorage.getItem(k)}catch(e){return null}}
  function run(mode,full){if(!window.Mascot)return null;var sp=document.getElementById('splash');
   if(!sp){sp=document.createElement('div');sp.id='splash';sp.setAttribute('aria-hidden','true');document.body.appendChild(sp)}
@@ -575,10 +575,11 @@ html.sp-on body>*:not(#splash){visibility:hidden!important}html.sp-on body::befo
   var dark=H.dataset.theme==='dark'||(!H.dataset.theme&&matchMedia('(prefers-color-scheme: dark)').matches),now=new Date(),hr=now.getHours(),hint={},pick=get('luqma.spMode')||'auto';
   try{hint=JSON.parse(get('luqma.spHint')||'{}')}catch(e){}
   mode=mode||(pick!=='auto'?pick:Mascot.pickMode(now,hint));
-  var lang=get('luqma.lang')||((navigator.language||'').toLowerCase().indexOf('ar')===0?'ar':'en'),eve=mode==='plain'&&(hr>=17||hr<4),col=eve?(dark?'#191B47':'#8E7CC3'):(dark&&SKYD[mode])||SKY[mode];
+  sp.dataset.mode=mode;
+  var lang=get('luqma.lang')||((navigator.language||'').toLowerCase().indexOf('ar')===0?'ar':'en'),eve=mode==='plain'&&(hr>=17||hr<4),col=eve?(dark?'#14142F':'#4E4470'):(dark&&SKYD[mode])||SKY[mode];
   H.style.setProperty('--spc',col);H.classList.add('sp-on');if(tc){if(tc0===null)tc0=tc.content;tc.content=col}
-  // what part of the drawing this screen shows: the drawing is 360 x 520 and always sits in the middle
-  var W=innerWidth||390,HH=innerHeight||844,k=Math.min(W/360,HH/520,2),v={w:W/k,h:HH/k};v.x=(360-v.w)/2;v.y=(520-v.h)/2-Math.min(34,Math.max(0,(v.h-520)*.14));
+  // what part of the drawing this screen shows: the drawing is 360 wide and he stands 71% of the way down
+  var W=innerWidth||390,HH=innerHeight||844,k=Math.min(W/360,HH/520,2),v={w:W/k,h:HH/k};v.x=(360-v.w)/2;v.y=360-v.h*.71;
   var o={mode:mode,lang:lang,dark:dark,hour:hr,view:v,safe:8,layered:true,inked:false},vb=v.x+' '+v.y+' '+v.w+' '+v.h,B=Mascot.backdrop(mode,o);
   var lay=function(id,x,st){return x?'<div id="'+id+'"'+(st?' style="'+st+'"':'')+'><svg viewBox="'+vb+'" preserveAspectRatio="xMidYMid slice">'+x+'</svg></div>':''};
   // the turning layer is a square just big enough to reach the corners; soft wide rays are drawn small and scaled up, so it stays light
@@ -595,9 +596,7 @@ html.sp-on body>*:not(#splash){visibility:hidden!important}html.sp-on body::befo
   function draw(t){el.innerHTML=Mascot.frame(t,o).replace('viewBox="0 0 360 520"','viewBox="'+vb+'"')}
   function tick(n){if(tok!==window.__spTok||!el.isConnected)return;if(!st){st=n;window.__spEnd=performance.now()+(3-t0)*1000+(rm?300:450)}var t=Math.min(3,t0+(n-st)/1000);draw(t);if(t<3)requestAnimationFrame(tick)}
   draw(t0);
-  // the name appears in its own typeface, never in a stand-in: wait (briefly) for the fonts before starting the clock
-  var go=function(){if(!st)requestAnimationFrame(tick)},ar=lang==='ar';
-  if(document.fonts&&document.fonts.load)document.fonts.load(ar?'800 40px Tajawal':'900 40px Fraunces',ar?'لقمة':'Luqma').then(go,go);setTimeout(go,350);
+  requestAnimationFrame(tick);
   sp.onclick=function(){window.__spEnd=0};return sp}
  // done: bring the page back underneath, then fade
  window.__spClose=function(cb){var sp=document.getElementById('splash');H.classList.remove('sp-on');if(tc&&tc0!==null){tc.content=tc0;tc0=null}if(cb)setTimeout(cb,120);if(!sp)return;sp.classList.add('out');setTimeout(function(){if(sp.classList.contains('out'))sp.remove()},480)};

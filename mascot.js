@@ -444,103 +444,133 @@
       return { x: W.x, pose, face, sq, rays: 0, night: 1, ramadan: 1 };
     },
   };
-  // ---------- backdrops: four layers (sky, rays, clouds, land), each drawn once and moved as a whole ----------
-  // v = the visible area in drawing units { x, y, w, h }, so skies and garlands reach the real edges of any screen.
+  // ---------- backdrops: quiet, misty landscapes in few colours, so he is the only cartoon in the picture ----------
+  // Four layers (sky, sun, clouds, land), each drawn once and moved as a whole.
+  // v = the visible area in drawing units { x, y, w, h }, so everything reaches the real edges of any screen. He stands at y = 360.
   const VIEW = { x: 0, y: 0, w: 360, h: 520 };
-  const cloud = (x, y, sc, c, op = 1) => `<path transform="translate(${x} ${y}) scale(${sc})" d="M-46 14 C-62 14 -62 -8 -44 -8 C-42 -26 -16 -30 -8 -16 C2 -28 28 -22 28 -4 C46 -8 54 14 38 14Z" fill="${c}" opacity="${op}"/>`;
-  const tree = (x, y, sc, leaf, trunk, fruit) => `<g transform="translate(${x} ${y}) scale(${sc})"><path d="M-3 0 C-2 -10 -4 -18 0 -26 C3 -18 2 -10 4 0Z" fill="${trunk}"/><path d="M-22 -30 C-30 -46 -14 -60 -2 -54 C8 -66 28 -54 23 -40 C32 -28 18 -16 6 -20 C-6 -12 -24 -18 -22 -30Z" fill="${leaf}"/>${[[-12, -38], [6, -46], [12, -30], [-3, -26]].map(([a, b]) => `<circle cx="${a}" cy="${b}" r="3.6" fill="${fruit}"/>`).join('')}</g>`;
-  const wave = (y, amp, c, ph = 0) => { let d = `M-700 ${y}`; for (let i = 0; i < 12; i++) d += ` q60 ${(i + ph) % 2 ? amp : -amp} 120 0`; return `<path d="${d} V1100 H-700Z" fill="${c}"/>`; };
-  const grad = (id, c) => `<linearGradient id="${id}" x1="0" y1="0" x2="0" y2="1">${c.map(([o, k]) => `<stop offset="${o}" stop-color="${k}"/>`).join('')}</linearGradient>`;
-  const dots = (id, c, r = 1.5) => `<pattern id="${id}" width="8" height="8" patternUnits="userSpaceOnUse" patternTransform="rotate(30)"><circle cx="4" cy="4" r="${r}" fill="${c}"/></pattern>`;
-  const rays = (cx, cy, c, n = 18, R = 900) => Array.from({ length: n }, (_, i) => { const a = i / n * Math.PI * 2, b = a + Math.PI / n; return `<path d="M${cx} ${cy} L${fx(cx + Math.cos(a) * R)} ${fx(cy + Math.sin(a) * R)} L${fx(cx + Math.cos(b) * R)} ${fx(cy + Math.sin(b) * R)}Z" fill="${c}"/>`; }).join('');
+  const lin = (id, c, y0, y1) => `<linearGradient id="${id}" ${y0 == null ? 'x1="0" y1="0" x2="0" y2="1"' : `gradientUnits="userSpaceOnUse" x1="0" y1="${fx(y0)}" x2="0" y2="${fx(y1)}"`}>${c.map(([o, k, a]) => `<stop offset="${o}" stop-color="${k}"${a == null ? '' : ` stop-opacity="${a}"`}/>`).join('')}</linearGradient>`;
+  const rad = (id, c) => `<radialGradient id="${id}">${c.map(([o, k, a]) => `<stop offset="${o}" stop-color="${k}" stop-opacity="${a}"/>`).join('')}</radialGradient>`;
   const full = (v, f) => `<rect x="${fx(v.x - 40)}" y="${fx(v.y - 40)}" width="${fx(v.w + 80)}" height="${fx(v.h + 80)}" fill="${f}"/>`;
+  const glow = (x, y, r, id) => `<circle cx="${fx(x)}" cy="${fx(y)}" r="${r}" fill="url(#${id})"/>`;
+  const rnd = (i, s) => { const q = Math.sin(i * 127.1 + s * 311.7) * 43758.5453; return q - Math.floor(q); };
+  // a line of hills. sharp 0 = rolling, 1 = mountains; calm keeps it level under his feet; fades from c into haze below its crest
+  function ridge(id, y, amp, c, haze, s, sharp = 0, calm = 0, deep = 120) {
+    let d = '', step = sharp ? 11 : 16;
+    for (let x = -700; x <= 1070; x += step) {
+      const a = Math.sin(x / 83 + s) * .55 + Math.sin(x / 47 + s * 2.3) * .3 + Math.sin(x / 139 + s * .7) * .5;
+      const p = Math.abs(((x / 116 + s * .37) % 1 + 1) % 1 - .5) * 2, q = Math.abs(((x / 47 + s * .61) % 1 + 1) % 1 - .5) * 2, m = (p * .75 + q * .3 - .5) * 1.7;
+      const k = calm ? 1 - Math.exp(-Math.pow((x - 180) / 130, 2)) * calm : 1;
+      d += `${d ? 'L' : 'M'}${x} ${fx(y - amp * (a * (1 - sharp) + m * sharp) * k)}`;
+    }
+    return `<defs>${lin(id, [[0, c], [1, haze]], y - amp, y + deep)}</defs><path d="${d}V1300H-700Z" fill="url(#${id})"/>`;
+  }
+  const mist = (id, y, h, c, a) => `<defs>${lin(id, [[0, c, 0], [.5, c, a], [1, c, 0]], y, y + h)}</defs><rect x="-700" y="${y}" width="1770" height="${h}" fill="url(#${id})"/>`;
+  // long flat clouds
+  const strat = (x, y, w, c, op) => `<g transform="translate(${fx(x)} ${fx(y)})" fill="${c}" opacity="${op}"><rect x="${-w / 2}" y="0" width="${w}" height="7" rx="3.500"/><rect x="${-w * .28}" y="-9" width="${w * .5}" height="7" rx="3.500"/><rect x="${-w * .1}" y="9" width="${w * .62}" height="6" rx="3"/></g>`;
+  const cypress = (x, y, h, c) => `<path d="M${x} ${y + 4} C${fx(x - h * .15)} ${y} ${fx(x - h * .13)} ${fx(y - h * .5)} ${x} ${fx(y - h)} C${fx(x + h * .13)} ${fx(y - h * .5)} ${fx(x + h * .15)} ${y} ${x} ${y + 4}Z" fill="${c}"/>`;
+  const pine = (x, y, h, c) => `<path d="M${x} ${fx(y - h)} L${fx(x + h * .13)} ${fx(y - h * .62)} H${fx(x + h * .07)} L${fx(x + h * .2)} ${fx(y - h * .3)} H${fx(x + h * .1)} L${fx(x + h * .27)} ${y + 6} H${fx(x - h * .27)} L${fx(x - h * .1)} ${fx(y - h * .3)} H${fx(x - h * .2)} L${fx(x - h * .07)} ${fx(y - h * .62)} H${fx(x - h * .13)}Z" fill="${c}"/>`;
+  // a branch of slim leaves with pomegranates hanging from it, in flat tones: frames the lower corners
+  function branch(x, y, sc, rot, c, c2, f) {
+    const P = t => [t * 190, -38 * Math.sin(t * 2.6)];
+    let o = `<path d="M-20 6 Q70 -58 190 -20" stroke="${c}" stroke-width="4" fill="none" stroke-linecap="round"/>`;
+    for (let i = 0; i < 9; i++) { const t = .06 + i * .112, [a, b] = P(t); for (const s of [-1, 1]) o += `<path transform="translate(${fx(a)} ${fx(b)}) rotate(${fx(-8 + t * 34 + s * (46 - i * 2))})" d="M0 0 C12 -11 34 -11 ${fx(50 - i * 1.5)} 0 C34 9 12 9 0 0Z" fill="${(i + (s > 0)) % 3 ? c : c2}"/>`; }
+    if (f) o += [[62, -8, 17], [128, 0, 14]].map(([a, b, r]) => `<path d="M${a} ${b - r - 16} V${b - r}" stroke="${c}" stroke-width="3"/><circle cx="${a}" cy="${b}" r="${r}" fill="${f}"/><path d="M${a - 5} ${b + r - 2} l-3 9 l5 -3 l3 5 l3 -5 l5 3 l-3 -9z" fill="${f}"/>`).join('');
+    return `<g transform="translate(${fx(x)} ${fx(y)}) rotate(${rot}) scale(${sc})">${o}</g>`;
+  }
+  // thin tall grass along the bottom edge
+  const reeds = (v, c, h, s, n = 64) => { const b = v.y + v.h + 8, w = v.w + 60; return `<path d="${Array.from({ length: n }, (_, i) => { const x = v.x - 30 + (i + rnd(i, s)) * w / n, e = Math.min(1, Math.abs(x - 180) / 170), g = h * (.3 + .7 * e * e) * (.55 + .45 * rnd(i, s + 1)), l = (rnd(i, s + 2) - .5) * 34; return `M${fx(x - 2.2)} ${fx(b)} Q${fx(x + l * .2)} ${fx(b - g * .6)} ${fx(x + l)} ${fx(b - g)} Q${fx(x + l * .4 + 2)} ${fx(b - g * .5)} ${fx(x + 2.2)} ${fx(b)}Z`; }).join('')}" fill="${c}"/>`; };
+  const stars = (v, n, s, top) => Array.from({ length: n }, (_, i) => `<circle cx="${fx(v.x + rnd(i, s) * v.w)}" cy="${fx(v.y + rnd(i, s + 3) * (top - v.y))}" r="${fx(.5 + rnd(i, s + 5) * 1.1)}" fill="#F4EBDD" opacity="${fx(.25 + rnd(i, s + 7) * .6)}"/>`).join('');
+  // light lying on water
+  const glints = (cx, y, h, w, c) => Array.from({ length: 11 }, (_, i) => { const t = i / 10, q = w * (.35 + .65 * t) * (.4 + .6 * rnd(i, 4)); return `<rect x="${fx(cx - q / 2 + (rnd(i, 8) - .5) * 18)}" y="${fx(y + h * t)}" width="${fx(q)}" height="${fx(1.6 + t * 1.8)}" rx="1.500" fill="${c}" opacity="${fx(.6 - t * .38)}"/>`; }).join('');
   // a mosque skyline: domes with crescents, minarets, small lit windows
   function mosque(x, y, sc, c, lit) {
-    const fin = (a, b) => `<path d="M${a} ${b} v-8" stroke="${c}" stroke-width="2"/><path d="M${a + 2.4} ${b - 17.5} a5 5 0 1 0 2.4 6.600 a4 4 0 0 1 -2.4 -6.600z" fill="${lit}"/>`;
+    const fin = (a, b) => `<path d="M${a} ${b} v-9" stroke="${c}" stroke-width="1.800"/>`;
     const dome = (a, b, r) => `<path d="M${a - r} ${b} C${a - r * 1.15} ${b - r * .8} ${a - r * .3} ${b - r * 1.05} ${a} ${b - r * 1.5} C${a + r * .3} ${b - r * 1.05} ${a + r * 1.15} ${b - r * .8} ${a + r} ${b}Z" fill="${c}"/>` + fin(a, b - r * 1.45);
-    const min = (a, h) => `<path d="M${a - 5} 0 V${-h} H${a + 5} V0Z M${a - 8} ${-h * .72} h16 v5 h-16z M${a - 7} ${-h} h14 l-7 -20z" fill="${c}"/>` + fin(a, -h - 18) + `<rect x="${a - 1.6}" y="${-h * .9}" width="3.200" height="8" rx="1.600" fill="${lit}"/>`;
-    const win = (a, b) => `<path d="M${a - 3.2} ${b} v-7 q3.200 -6 6.400 0 v7z" fill="${lit}"/>`;
-    return `<g transform="translate(${x} ${y}) scale(${sc})"><rect x="-58" y="-42" width="116" height="60" fill="${c}"/>${dome(0, -41, 30)}${dome(-42, -41, 13)}${dome(42, -41, 13)}${min(-72, 104)}${min(72, 104)}<rect x="-80" y="-14" width="160" height="40" fill="${c}"/>${[-44, -26, -8, 10, 28, 46].map(a => win(a, -20)).join('')}</g>`;
+    const min = (a, h) => `<path d="M${a - 5} 0 V${-h} H${a + 5} V0Z M${a - 8} ${-h * .72} h16 v5 h-16z M${a - 7} ${-h} h14 l-7 -20z" fill="${c}"/>` + fin(a, -h - 18) + `<rect x="${a - 1.4}" y="${-h * .9}" width="2.800" height="7" rx="1.400" fill="${lit}"/>`;
+    return `<g transform="translate(${x} ${y}) scale(${sc})"><rect x="-58" y="-42" width="116" height="60" fill="${c}"/>${dome(0, -41, 30)}${dome(-42, -41, 13)}${dome(42, -41, 13)}${min(-72, 104)}${min(72, 104)}<rect x="-80" y="-14" width="160" height="40" fill="${c}"/>${[-35, -17, 1, 19, 37].map(a => `<path d="M${a - 2.6} -20 v-7 q2.600 -5 5.200 0 v7z" fill="${lit}" opacity=".85"/>`).join('')}</g>`;
   }
-  const house = (x, y, w, h, c, lit, roof) => `<g transform="translate(${x} ${y})"><path d="M0 0 V${-h} L${w / 2} ${-h - roof} L${w} ${-h} V0Z" fill="${c}"/>${[[.22, .7], [.62, .7], [.22, .34], [.62, .34]].map(([a, b], i) => `<rect x="${fx(w * a)}" y="${fx(-h * b)}" width="${fx(w * .18)}" height="${fx(h * .17)}" rx="1.500" fill="${lit}" opacity="${[.95, .25, .3, .9][(i + Math.round(x)) & 3]}"/>`).join('')}</g>`;
-  const bell = (x, y, sc, c) => `<g transform="translate(${x} ${y}) scale(${sc})"><path d="M-9 -20 C-11 -36 11 -36 9 -20" fill="none" stroke="${K}" stroke-width="9"/><path d="M-9 -20 C-11 -36 11 -36 9 -20" fill="none" stroke="${c}" stroke-width="4"/><path d="M-12 -21 C-24 -10 -18 0 -11 0 H11 C18 0 24 -10 12 -21Z" fill="${c}" stroke="${K}" stroke-width="3.200"/><path d="M-10 -14 q-4 5 -2 9" stroke="#fff" stroke-width="2.600" opacity=".5" fill="none" stroke-linecap="round"/></g>`;
+  // the hills of the three landscapes: [far .. near] crest colours and the haze each one fades into
+  const LANDS = {
+    morning: { l: { sky: [[0, '#E9B08F'], [.34, '#F3CDA8'], [.6, '#FBE6C9']], sun: '#FFF3DC', c: ['#E7B192', '#D9947F', '#C27570', '#9A5160', '#743A50', '#532841', '#371A31'], z: ['#F5D3B2', '#EDBB9C', '#DA9A88', '#A35A66', '#7E4156', '#5C2D46', '#371A31'], leaf: '#2A1327', leaf2: '#3F1D36', fruit: '#A23244', cl: '#FFF1DF' },
+      d: { sky: [[0, '#171A3A'], [.34, '#3E2C54'], [.6, '#8A4B60']], sun: '#E9A27C', c: ['#6E415F', '#583455', '#452A4B', '#33213F', '#281A34', '#1E142A', '#150E20'], z: ['#94566A', '#6E415F', '#553353', '#3A2546', '#2D1E3A', '#22172F', '#150E20'], leaf: '#0E0917', leaf2: '#1C1229', fruit: '#7C2739', cl: '#B4748A' } },
+    plain: { l: { sky: [[0, '#9DBFC4'], [.34, '#C3D8D6'], [.6, '#EAEFE2']], sun: '#FFFDF0', c: ['#AFC8C6', '#8DB0AE', '#6B9592', '#47756F', '#325C57', '#224641', '#15302E'], z: ['#D3E1DA', '#B7CFC9', '#92B4AE', '#507F78', '#396660', '#284E49', '#15302E'], leaf: '#0E2423', leaf2: '#1D3D3A', fruit: '#A93446', cl: '#FFFFFF' },
+      d: { sky: [[0, '#0F1C30'], [.34, '#1B3447'], [.6, '#37606A']], sun: '#CFE3DC', c: ['#33596A', '#294B5A', '#213E4B', '#1A323D', '#152832', '#101F28', '#0B171E'], z: ['#47717C', '#365E6B', '#2B4E5B', '#1E3944', '#182E38', '#12232D', '#0B171E'], leaf: '#070F14', leaf2: '#11232B', fruit: '#7C2739', cl: '#6E95A0' } },
+    eve: { l: { sky: [[0, '#4E4470'], [.32, '#A8637C'], [.58, '#EFA57E']], sun: '#FFDDAE', c: ['#C97B7E', '#A9607A', '#874C70', '#613860', '#4A2B50', '#361F3E', '#24152C'], z: ['#F0AC88', '#CF8080', '#A05B77', '#6D3F67', '#533058', '#3E2446', '#24152C'], leaf: '#190E20', leaf2: '#2E1A36', fruit: '#8E2B42', cl: '#F9C3A4' },
+      d: { sky: [[0, '#14142F'], [.32, '#3A2650'], [.58, '#8E475C']], sun: '#EFA27A', c: ['#6B3B5B', '#542F50', '#412645', '#301D38', '#25172D', '#1B1123', '#130C19'], z: ['#914F62', '#6B3B5B', '#502E4E', '#37213F', '#2B1B34', '#201529', '#130C19'], leaf: '#0C0711', leaf2: '#1A1022', fruit: '#75243A', cl: '#A8677A' } }
+  };
+  function landscape(name, v, D, sharp, sunAt, tree) {
+    const P = LANDS[name][D ? 'd' : 'l'], b = v.y + v.h, H = b - 360, [sx, sy, sr] = sunAt, tr = (y, k, c) => [-96, -52, 8, 34, 52, 318, 344, 424, 470].map((x, i) => tree(x, y + 4, k * (.7 + rnd(i, k) * .6), c)).join('');
+    return { sky: `<defs>${lin('qs', P.sky)}</defs>${full(v, 'url(#qs)')}`, rays: null,
+      sun: `<defs>${rad('qg', [[0, P.sun, .75], [.45, P.sun, .28], [1, P.sun, 0]])}</defs>${glow(sx, sy, sr * 2.6, 'qg')}<circle cx="${sx}" cy="${sy}" r="${sr}" fill="${P.sun}" opacity="${D ? .8 : .95}"/>`,
+      clouds: strat(60, v.y + v.h * .17, 150, P.cl, D ? .16 : .42) + strat(318, v.y + v.h * .24, 120, P.cl, D ? .13 : .34) + strat(210, v.y + v.h * .1, 90, P.cl, D ? .1 : .26),
+      land: ridge('q0', 236, 34, P.c[0], P.z[0], 1.3, sharp, 0, 110) + ridge('q1', 272, 28, P.c[1], P.z[1], 4.1, sharp * .8, 0, 90) + mist('qa', 262, 60, P.z[0], .5)
+        + ridge('q2', 312, 18, P.c[2], P.z[2], 2.2, 0, 0, 60) + tr(312, 38, P.c[2]) + mist('qb', 306, 56, P.z[1], .5)
+        + ridge('q3', 350, 13, P.c[3], P.z[3], 5.4, 0, .95, 90) + tr(352, 62, P.c[3])
+        + ridge('q4', 360 + H * .26, 20, P.c[4], P.z[4], 3.1, 0, 0, 90) + mist('qc', 360 + H * .2, H * .3, P.z[3], .3)
+        + ridge('q5', 360 + H * .52, 22, P.c[5], P.z[5], .4, 0, 0, 90) + ridge('q6', 360 + H * .82, 16, P.c[6], P.z[6], 2.7, 0, 0, 80)
+        + reeds(v, P.leaf2, H * .42, 2) + branch(v.x - 24, b - H * .3, H / 250, 16, P.leaf, P.leaf2, P.fruit) + `<g transform="translate(360 0) scale(-1 1)">${branch(v.x - 30, b - H * .1, H / 230, -6, P.leaf, P.leaf2, P.fruit)}</g>` + reeds(v, P.leaf, H * .26, 9, 80) };
+  }
   const BACK = {
-    morning(v, o) {
-      const D = o.dark, land = o.ground, sky = D ? [[0, '#1A1C45'], [.45, '#5A3566'], [.72, '#C2665F']] : [[0, '#FFD9A0'], [.45, '#FFEBCB'], [.8, '#FFF6E6']];
-      return { sky: `<defs>${grad('gM', sky)}${dots('dM', D ? '#F0A070' : '#F0A35E', 1.4)}</defs>${full(v, 'url(#gM)')}`,
-        rays: [180, 215, rays(180, 215, D ? '#E7906A' : '#FFCF86'), D ? .16 : .5],
-        sun: `<circle cx="180" cy="215" r="158" fill="${D ? '#E88B62' : '#FFC46B'}" opacity="${D ? .55 : .75}"/><circle cx="180" cy="215" r="158" fill="url(#dM)" opacity=".35"/><circle cx="180" cy="215" r="128" fill="${D ? '#F2A671' : '#FFD88F'}" opacity="${D ? .5 : .9}"/>`,
-        clouds: cloud(36, v.y + v.h * .16, .9, D ? '#8A5575' : '#fff', .85) + cloud(322, v.y + v.h * .11, .7, D ? '#8A5575' : '#fff', .75) + cloud(334, 170, .62, D ? '#8A5575' : '#fff', .8),
-        land: wave(312, 34, D ? '#4A2E58' : '#F5B884') + wave(330, 26, D ? '#33254F' : '#E98F6B', 1) + [[-4, 322, 1.15], [30, 332, .8], [336, 326, 1.2], [372, 336, .8], [-90, 330, 1], [450, 330, 1.1]].map(([x, y, sc]) => tree(x, y, sc, D ? '#26404A' : '#5E9B62', D ? '#1F1838' : '#8A4B3A', D ? '#E2566A' : RED)).join('') + wave(352, 14, land) };
-    },
-    plain(v, o) {
-      const D = o.dark, E = o.eve, land = o.ground;
-      const sky = E ? (D ? [[0, '#191B47'], [.5, '#4C2F6B'], [.75, '#B4586A']] : [[0, '#8E7CC3'], [.42, '#F2A7A0'], [.75, '#FFDDB0']]) : D ? [[0, '#14284F'], [.7, '#2C5A78']] : [[0, '#9FD6EA'], [.55, '#D9F0EE'], [.8, '#FFF8E8']];
-      const h1 = E ? (D ? '#3A2857' : '#C9778A') : D ? '#24506A' : '#A8D5A2', h2 = E ? (D ? '#2B2148' : '#A9566F') : D ? '#1B3E50' : '#74B384', cl = E ? (D ? '#6B4777' : '#FFE3D6') : D ? '#3E6C8C' : '#fff', q1 = D ? '#7C2234' : '#D9455B', q2 = D ? '#E9DDCB' : '#FFF6EA';
-      const cloth = `<defs><pattern id="pq" width="28" height="28" patternUnits="userSpaceOnUse"><rect width="28" height="28" fill="${q2}"/><rect width="14" height="28" fill="${q1}" opacity=".5"/><rect width="28" height="14" fill="${q1}" opacity=".5"/></pattern></defs>`;
-      return { sky: `<defs>${grad('gP', sky)}</defs>${full(v, 'url(#gP)')}`, rays: [180, 200, rays(180, 200, '#fff'), E ? .13 : D ? .07 : .3],
-        sun: E ? `<circle cx="180" cy="262" r="120" fill="${D ? '#F08A6A' : '#FFC98A'}" opacity=".6"/><circle cx="180" cy="262" r="92" fill="${D ? '#F8AE7C' : '#FFE0A8'}" opacity=".6"/>` : `<circle cx="306" cy="${fx(v.y + v.h * .15)}" r="40" fill="#FFD66B" opacity=".35"/><circle cx="306" cy="${fx(v.y + v.h * .15)}" r="27" fill="#FFD66B"/>`,
-        clouds: cloud(52, v.y + v.h * .14, 1, cl, .95) + cloud(180, v.y + v.h * .09, .6, cl, .7) + cloud(20, 176, .7, cl, .85) + cloud(344, 196, .8, cl, .85),
-        land: cloth + wave(300, 36, h1, 1) + wave(322, 24, h2) + [[6, 318, 1.1], [356, 316, 1.15], [-80, 324, 1.1], [440, 324, 1]].map(([x, y, sc]) => tree(x, y, sc, E ? (D ? '#25304A' : '#6D4A72') : D ? '#2F6B58' : '#4F9A64', '#6B3D35', RED)).join('')
-          + `<path d="M-700 340 H1100 V378 H-700Z" fill="url(#pq)"/><path d="M-700 378 H1100" stroke="${q1}" stroke-width="3" opacity=".7"/><rect x="-700" y="379" width="1800" height="900" fill="${land}"/>`
-          + `<g transform="translate(30 366)"><path d="M-26 -22 H26 L21 4 H-21Z" fill="#C98B4B" stroke="${K}" stroke-width="3.400" stroke-linejoin="round"/><path d="M-22 -14 H22M-21 -5 H21M-10 -22 l2 25M10 -22 l-2 25" stroke="#8C5A2B" stroke-width="2.200"/><path d="M-20 -23 C-16 -42 16 -42 20 -23" fill="none" stroke="${K}" stroke-width="8"/><path d="M-20 -23 C-16 -42 16 -42 20 -23" fill="none" stroke="#C98B4B" stroke-width="3.400"/><circle cx="-9" cy="-26" r="7.500" fill="${RED}" stroke="${K}" stroke-width="3"/><circle cx="7" cy="-27" r="7" fill="#F2B33D" stroke="${K}" stroke-width="3"/></g>`
-          + `<g transform="translate(330 368)"><path d="M-22 0 C-22 -20 -10 -30 0 -30 C10 -30 22 -20 22 0Z" fill="${RED}" stroke="${K}" stroke-width="3.400" stroke-linejoin="round"/><path d="M-16 -2 C-15 -16 -7 -24 0 -24 C7 -24 15 -16 16 -2Z" fill="#FFE3D0"/>${[[-9, -7], [-3, -7], [3, -7], [9, -7], [-6, -13], [0, -13], [6, -13], [-3, -19], [3, -19]].map(([a, b]) => `<circle cx="${a}" cy="${b}" r="2.500" fill="#E0304C"/>`).join('')}</g>` };
-    },
-    gym(v, o) {
-      const D = o.dark, wall = D ? '#1E2347' : '#FBDCC6', st = D ? '#2A3161' : '#F7C7AB', land = o.ground, steel = D ? '#8C93B8' : '#6E7590';
-      const plate = (x, y, r, c) => `<circle cx="${x}" cy="${y}" r="${r}" fill="${c}" stroke="${K}" stroke-width="3"/><circle cx="${x}" cy="${y}" r="${r * .55}" fill="none" stroke="#fff" stroke-width="1.800" opacity=".45"/><circle cx="${x}" cy="${y}" r="${r * .2}" fill="${K}"/>`;
-      const top = v.y - 40;
-      return { sky: full(v, wall) + Array.from({ length: 30 }, (_, i) => `<rect x="${-700 + i * 60}" y="${fx(top)}" width="30" height="${fx(340 - top)}" fill="${st}" opacity=".45"/>`).join(''),
-        rays: [180, 200, rays(180, 200, D ? '#E0506A' : '#F0876A', 14, 260), D ? .3 : .42, 262], sun: '',
+    morning: (v, o) => landscape('morning', v, o.dark, .55, [180, 206, 112], cypress),
+    plain: (v, o) => o.eve ? landscape('eve', v, o.dark, .3, [180, 262, 104], cypress) : landscape('plain', v, o.dark, 1, [262, v.y + v.h * .22, 34], pine),
+    // a dark training room: one ring of light, a rack in the shadows, a polished floor
+    gym(v) {
+      const b = v.y + v.h, H = b - 360, bar = (y, w) => `<path d="M-70 ${y} H430" stroke="#39406A" stroke-width="4"/>${[-1, 1].map(s => [0, 1, 2].map(i => `<rect x="${180 + s * (128 + i * 15) - 6}" y="${y - w + i * 7}" width="11" height="${(w - i * 7) * 2}" rx="4" fill="${['#2B315A', '#262B50', '#212646'][i]}"/><rect x="${180 + s * (128 + i * 15) - 6}" y="${y - w + i * 7}" width="2.400" height="${(w - i * 7) * 2}" rx="1.200" fill="#4C5488" opacity=".7"/>`).join('')).join('')}`;
+      const kb = (x, y, s) => `<g transform="translate(${x} ${y}) scale(${s})"><ellipse cy="1" rx="22" ry="4" fill="#000" opacity=".4"/><path d="M-9 -20 C-11 -36 11 -36 9 -20" fill="none" stroke="#3A416C" stroke-width="5"/><path d="M-12 -21 C-24 -10 -18 0 -11 0 H11 C18 0 24 -10 12 -21Z" fill="#2C325B"/><path d="M12 -19 C20 -11 17 -4 12 -2" stroke="#FF9C86" stroke-width="1.800" fill="none" opacity=".6"/></g>`;
+      return { sky: `<defs>${lin('qs', [[0, '#0D1024'], [.5, '#1A1F3F'], [.7, '#262B52']])}${rad('qg', [[0, '#FF6F6B', .5], [.5, '#D9455B', .2], [1, '#D9455B', 0]])}${lin('qc', [[0, '#FFE1D0', .16], [1, '#FFE1D0', 0]], v.y, 360)}</defs>${full(v, 'url(#qs)')}`
+          + Array.from({ length: 23 }, (_, i) => `<path d="M${-700 + i * 80} ${fx(v.y - 40)} V350" stroke="#0A0D1E" stroke-width="2" opacity=".5"/>`).join(''), rays: null,
+        sun: glow(180, 220, 250, 'qg') + `<circle cx="180" cy="220" r="132" fill="none" stroke="#FF7F74" stroke-width="13" opacity=".22"/><circle cx="180" cy="220" r="132" fill="none" stroke="#FFD2C2" stroke-width="4.500"/>`,
         clouds: '',
-        land: `<path d="M-700 262 H1100" stroke="${D ? '#3A4380' : '#E9A583'}" stroke-width="5"/>`
-          + `<g stroke-linecap="round"><path d="M34 ${fx(top)} V96" stroke="${steel}" stroke-width="4" stroke-dasharray="2 7"/><rect x="12" y="96" width="44" height="134" rx="17" fill="${D ? '#A5243C' : '#D9455B'}" stroke="${K}" stroke-width="4"/><path d="M12 122 H56M12 204 H56" stroke="${K}" stroke-width="3"/><path d="M20 134 V190" stroke="#fff" stroke-width="5" opacity=".35"/></g>`
-          + `<g><path d="M318 338 V150M388 338 V150M306 200 H410M306 262 H410" stroke="${K}" stroke-width="9" stroke-linecap="round"/><path d="M318 338 V150M388 338 V150M306 200 H410M306 262 H410" stroke="${steel}" stroke-width="4" stroke-linecap="round"/>${plate(330, 182, 17, '#2D9C8E')}${plate(362, 184, 15, '#F2B33D')}${plate(328, 243, 19, '#3D56B8')}${plate(364, 245, 16, RED)}${plate(336, 316, 21, '#3B4150')}</g>`
-          + `<rect x="-700" y="338" width="1800" height="44" fill="${D ? '#141835' : '#3A4060'}"/>${Array.from({ length: 60 }, (_, i) => `<circle cx="${-500 + i * 24}" cy="${i % 2 ? 350 : 370}" r="1.500" fill="${D ? '#4B5597' : '#8A92BD'}"/>`).join('')}<rect x="-700" y="380" width="1800" height="900" fill="${land}"/>`
-          + bell(30, 372, .95, '#F2B33D') + bell(330, 372, 1.05, '#2D9C8E') };
+        land: `<path d="M110 ${fx(v.y - 40)} L-20 350 H380 L250 ${fx(v.y - 40)}Z" fill="url(#qc)"/><path d="M-6 350 V96M366 350 V96" stroke="#2B315A" stroke-width="9"/><path d="M-9 350 V96M363 350 V96" stroke="#4C5488" stroke-width="2" opacity=".7"/>${bar(150, 40)}${bar(262, 34)}`
+          + `<defs>${lin('q0', [[0, '#1C2145'], [.35, '#12162F'], [1, '#0A0C1B']], 340, b)}${rad('q1', [[0, '#FF8A7C', .34], [1, '#FF8A7C', 0]])}</defs><rect x="-700" y="340" width="1770" height="1000" fill="url(#q0)"/><path d="M-700 340 H1070" stroke="#59629C" stroke-width="1.600" opacity=".7"/>`
+          + `<ellipse cx="180" cy="${fx(360 + H * .2)}" rx="190" ry="${fx(H * .34)}" fill="url(#q1)"/><ellipse cx="180" cy="${fx(360 + H * .42)}" rx="118" ry="${fx(H * .2)}" fill="none" stroke="#FFB9A8" stroke-width="3" opacity=".16"/>`
+          + [.12, .3, .56, .92].map(t => `<path d="M-700 ${fx(360 + H * t)} H1070" stroke="#3A427A" stroke-width="1.300" opacity=".5"/>`).join('') + Array.from({ length: 19 }, (_, i) => `<path d="M${180 + (i - 9) * 46} 340 L${180 + (i - 9) * 150} ${fx(b + 20)}" stroke="#3A427A" stroke-width="1.300" opacity=".42"/>`).join('')
+          + kb(26, 366, .95) + kb(338, 368, 1.1) + `<g transform="translate(180 ${fx(360 + H * .72)}) scale(${fx(H / 226)})"><ellipse cy="30" rx="150" ry="9" fill="#000" opacity=".45"/><path d="M-190 6 H190" stroke="#7E88BE" stroke-width="5"/><path d="M-190 4.500 H190" stroke="#C5CBEA" stroke-width="1.400" opacity=".7"/>${[-1, 1].map(s => `<rect x="${s * 118 - 9}" y="-26" width="18" height="64" rx="6" fill="#B02C43"/><rect x="${s * 118 - 9}" y="-26" width="4" height="64" rx="2" fill="#F0808A" opacity=".55"/><rect x="${s * 138 - 7}" y="-18" width="14" height="48" rx="5" fill="#333A68"/><rect x="${s * 138 - 7}" y="-18" width="3" height="48" rx="1.500" fill="#69729F" opacity=".7"/><rect x="${s * 153 - 4}" y="-2" width="8" height="16" rx="3" fill="#7E88BE"/>`).join('')}</g>` };
     },
-    bed(v, o) {
-      const my = v.y + v.h * .17, st = Array.from({ length: 46 }, (_, i) => { const r = Math.sin(i * 127.1) * 43758.5453, q = Math.sin(i * 311.7) * 24634.6345, a = r - Math.floor(r), b = q - Math.floor(q); return `<circle cx="${fx(v.x + a * v.w)}" cy="${fx(v.y + b * (300 - v.y))}" r="${fx(.7 + (i % 4) * .45)}" fill="#F4EBDD" opacity="${fx(.35 + (i % 5) * .13)}"/>`; }).join('');
-      const row = (y, c, lit, k) => Array.from({ length: 26 }, (_, i) => { const w = 34 + ((i * 17 + k) % 22), h = 34 + ((i * 29 + k * 7) % 46); return house(-460 + i * 52, y, w, h, c, lit, 12 + (i % 3) * 5); }).join('');
-      return { sky: `<defs>${grad('gB', [[0, '#0D1030'], [.5, '#252457'], [.8, '#4A3A78']])}<radialGradient id="mG"><stop offset="0" stop-color="#FCE9B0" stop-opacity=".5"/><stop offset="1" stop-color="#FCE9B0" stop-opacity="0"/></radialGradient></defs>${full(v, 'url(#gB)')}${st}<circle cx="74" cy="${fx(my)}" r="92" fill="url(#mG)"/>${crescent(74, my, 32, -30)}`,
-        rays: null, sun: '', clouds: cloud(300, v.y + v.h * .14, 1, '#3B3870', .8) + cloud(120, my + 48, .8, '#3B3870', .75) + cloud(340, 190, .8, '#3F3A78', .6),
-        land: row(318, '#2A2A5C', '#F6CE73', 3) + wave(312, 20, '#23244F') + row(346, '#1D1F47', '#FFD98A', 11) + wave(350, 12, '#171A3C') };
+    // night over a lake: a large quiet moon, a few lit windows across the water
+    bed(v) {
+      const b = v.y + v.h, H = b - 360, my = v.y + v.h * .2, town = Array.from({ length: 40 }, (_, i) => { const x = -300 + i * 24, w = 15 + rnd(i, 2) * 12, h = 12 + rnd(i, 6) * 34 * (1 - Math.min(.75, Math.abs(x - 180) / 700)); return `<rect x="${fx(x)}" y="${fx(306 - h)}" width="${fx(w)}" height="${fx(h + 14)}" fill="#1B2150"/>${rnd(i, 9) > .5 ? `<rect x="${fx(x + w * .35)}" y="${fx(306 - h * .7)}" width="2.600" height="3.600" fill="#F6CF8A" opacity=".9"/>` : ''}${rnd(i, 12) > .72 ? `<rect x="${fx(x + w * .65)}" y="${fx(306 - h * .4)}" width="2.600" height="3.600" fill="#F6CF8A" opacity=".6"/>` : ''}`; }).join('');
+      return { sky: `<defs>${lin('qs', [[0, '#080B20'], [.38, '#171C46'], [.62, '#39407A']])}${rad('qg', [[0, '#DDE3FF', .42], [.4, '#AEB9F2', .16], [1, '#AEB9F2', 0]])}</defs>${full(v, 'url(#qs)')}${stars(v, 80, 3, 250)}`, rays: null,
+        sun: glow(92, my, 150, 'qg') + `<circle cx="92" cy="${fx(my)}" r="44" fill="#F3F0E2"/><g fill="#D9D6CB" opacity=".6"><circle cx="78" cy="${fx(my - 10)}" r="9"/><circle cx="104" cy="${fx(my + 12)}" r="12"/><circle cx="108" cy="${fx(my - 18)}" r="5"/><circle cx="82" cy="${fx(my + 20)}" r="5"/></g>`,
+        clouds: strat(150, my + 40, 170, '#8D97D6', .2) + strat(320, my - 34, 120, '#8D97D6', .14) + strat(16, my + 82, 120, '#8D97D6', .14),
+        land: ridge('q0', 244, 34, '#2C3269', '#454C8A', 2.6, 1, 0, 90) + ridge('q1', 284, 22, '#232860', '#363D78', 5.2, .8, 0, 60) + town
+          + `<defs>${lin('q2', [[0, '#39427F'], [.3, '#1C2250'], [1, '#0C1030']], 318, b)}</defs><rect x="-700" y="318" width="1770" height="1000" fill="url(#q2)"/>${Array.from({ length: 16 }, (_, i) => `<rect x="${fx(-60 + rnd(i, 21) * 480)}" y="${fx(322 + rnd(i, 22) * 18)}" width="${fx(10 + rnd(i, 23) * 26)}" height="1.300" rx=".6" fill="#F6CF8A" opacity=".32"/>`).join('')}`
+          + `<defs>${lin('q3', [[0, '#171C48'], [1, '#0D1130']], 345, 360 + H * .22)}</defs><path d="M-90 352 C20 344 340 344 450 352 C440 ${fx(360 + H * .16)} 330 ${fx(360 + H * .2)} 200 ${fx(360 + H * .19)} C60 ${fx(360 + H * .22)} -70 ${fx(360 + H * .14)} -90 352Z" fill="url(#q3)"/>` + glints(108, 360 + H * .34, H * .44, 104, '#D5DCFF')
+          + [[-70, 110], [-34, 150], [4, 118], [30, 78], [338, 92], [362, 136], [396, 160], [430, 120]].map(([x, h], i) => pine(x, 372 + (i % 3) * 8, h, i % 2 ? '#0F1332' : '#131840')).join('')
+          + ridge('q4', 360 + H * .88, 14, '#0A0D28', '#070A1E', 4.4, 0, 0, 60) + reeds(v, '#0D1130', H * .5, 5) + reeds(v, '#070A1E', H * .3, 11, 80) };
     },
-    ramadan(v, o) {
-      const st = Array.from({ length: 40 }, (_, i) => { const r = Math.sin(i * 91.7) * 43758.5453, q = Math.sin(i * 217.3) * 24634.6345, a = r - Math.floor(r), b = q - Math.floor(q); return i % 7 ? `<circle cx="${fx(v.x + a * v.w)}" cy="${fx(v.y + b * (270 - v.y))}" r="${fx(.7 + (i % 4) * .4)}" fill="#F4EBDD" opacity="${fx(.35 + (i % 5) * .12)}"/>` : star4(v.x + a * v.w, v.y + b * (230 - v.y), .26, '#F4D98A', 0); }).join('');
-      const R = 146, ring = Array.from({ length: 16 }, (_, i) => `<g transform="rotate(${i * 22.5} 180 196)"><path d="M180 ${196 - R - 14} l7 9 l-7 9 l-7 -9z" fill="#E9B23A"/><path d="M180 ${196 - R} q17 22 0 40 q-17 -18 0 -40z" fill="none" stroke="#E9B23A" stroke-width="1.800"/></g>`).join('');
-      return { sky: `<defs>${grad('gR', [[0, '#0A1238'], [.5, '#1D2F6B'], [.78, '#4B4A8E']])}<radialGradient id="rG"><stop offset="0" stop-color="#FFD98A" stop-opacity=".42"/><stop offset="1" stop-color="#FFD98A" stop-opacity="0"/></radialGradient></defs>${full(v, 'url(#gR)')}${st}<circle cx="180" cy="210" r="230" fill="url(#rG)"/>`,
-        rays: [180, 196, `${ring}<circle cx="180" cy="196" r="${R}" fill="none" stroke="#E9B23A" stroke-width="2.200"/><circle cx="180" cy="196" r="${R - 42}" fill="none" stroke="#E9B23A" stroke-width="1.400"/>`, .34, 178], sun: '', clouds: '',
-        land: [[-150, 340, .9], [22, 338, 1.12], [340, 338, 1.12], [520, 340, .95]].map(([x, y, sc]) => mosque(x, y, sc, '#2B3E82', '#F3C865')).join('') + wave(326, 12, '#1B2A60', 1) + [[-60, 358, .7], [430, 358, .7]].map(([x, y, sc]) => mosque(x, y, sc, '#17234F', '#F6D27E')).join('') + wave(350, 9, '#111A42') };
+    // Ramadan: he is framed by a carved arch, with the city and the crescent behind and a tiled floor in front
+    ramadan(v) {
+      const b = v.y + v.h, H = b - 360, G = '#D9B36A', T = v.y + v.h * .13, L = 34, R = 326, arch = (i, k) => `M${L + i} 352 V${fx(T + 150)} C${L + i} ${fx(T + 78 + k)} ${fx(118 + i * .6)} ${fx(T + 62 + k)} 180 ${fx(T + k)} C${fx(242 - i * .6)} ${fx(T + 62 + k)} ${R - i} ${fx(T + 78 + k)} ${R - i} ${fx(T + 150)} V352`;
+      const st8 = (x, y, r, w = 1.5) => `<g transform="translate(${fx(x)} ${fx(y)})" fill="none" stroke="${G}" stroke-width="${w}"><rect x="${-r}" y="${-r}" width="${2 * r}" height="${2 * r}"/><rect x="${-r}" y="${-r}" width="${2 * r}" height="${2 * r}" transform="rotate(45)"/></g>`;
+      const wall = [], n = Math.ceil((T + 240 - v.y) / 44); for (let j = 0; j < n + 8; j++) for (let i = -8; i <= 16; i++) wall.push(st8(4 + i * 44, v.y - 10 + j * 44, 11));
+      return { sky: `<defs>${lin('qs', [[0, '#0A1030'], [.42, '#22306A'], [.62, '#7A5A86'], [.72, '#D79A7C']])}${rad('qg', [[0, '#FFE3A8', .5], [.5, '#F3B27A', .16], [1, '#F3B27A', 0]])}</defs>${full(v, 'url(#qs)')}${stars(v, 60, 8, 230)}`, rays: null,
+        sun: glow(180, 300, 210, 'qg') + crescent(236, T + 118, 20, -28, '#F6E3B0').replace(/stroke="[^"]*"/g, 'stroke="none"'), clouds: strat(110, T + 160, 110, '#F2B79A', .22) + strat(262, T + 196, 90, '#F2B79A', .2),
+        land: mosque(180, 330, 1.02, '#3A3A72', '#FFD98A') + mosque(66, 340, .72, '#2B2E62', '#FFD98A') + mosque(300, 340, .78, '#2B2E62', '#FFD98A') + mist('qa', 286, 70, '#E3A98A', .3)
+          + `<defs>${lin('q0', [[0, '#0C1230'], [1, '#141B45']], v.y, 352)}${lin('q1', [[0, '#1A2150'], [.4, '#111737'], [1, '#090C20']], 350, b)}${rad('q2', [[0, '#FFC98A', .32], [1, '#FFC98A', 0]])}<clipPath id="q9"><path clip-rule="evenodd" d="M-700 ${fx(v.y - 60)} H1070 V352 H-700Z ${arch(-10, -14)}Z"/></clipPath></defs>`
+          + `<path fill-rule="evenodd" d="M-700 ${fx(v.y - 60)} H1070 V352 H-700Z ${arch(0, 0)}Z" fill="url(#q0)"/><g clip-path="url(#q9)" opacity=".17">${wall.join('')}</g><path d="${arch(0, 0)}" fill="none" stroke="${G}" stroke-width="3"/><path d="${arch(-9, -12)}" fill="none" stroke="${G}" stroke-width="1.300" opacity=".7"/>`
+          + `<rect x="-700" y="350" width="1770" height="1000" fill="url(#q1)"/><path d="M-700 350 H1070" stroke="${G}" stroke-width="2"/><ellipse cx="180" cy="${fx(360 + H * .16)}" rx="180" ry="${fx(H * .3)}" fill="url(#q2)"/>`
+          + `<g opacity=".5">${[.08, .24, .5, .9].map(t => `<path d="M-700 ${fx(360 + H * t)} H1070" stroke="${G}" stroke-width="1" opacity=".55"/>`).join('')}${Array.from({ length: 15 }, (_, i) => `<path d="M${180 + (i - 7) * 60} 350 L${180 + (i - 7) * 176} ${fx(b + 20)}" stroke="${G}" stroke-width="1" opacity=".55"/>`).join('')}</g>`
+          + `<g transform="translate(180 ${fx(360 + H * .5)}) scale(1 ${fx(H / 500)})"><g opacity=".9" fill="none" stroke="${G}" stroke-linejoin="round">${[[104, 2.4], [62, 1.8]].map(([q, w]) => `<path stroke-width="${w}" d="${Array.from({ length: 16 }, (_, i) => `${i ? 'L' : 'M'}${fx(Math.cos(i * Math.PI / 8) * q * (i % 2 ? .77 : 1))} ${fx(Math.sin(i * Math.PI / 8) * q * (i % 2 ? .77 : 1))}`).join('')}Z"/>`).join('')}<circle r="26" stroke-width="1.800"/>${Array.from({ length: 8 }, (_, i) => `<path stroke-width="1.200" d="M0 -26 V-62" transform="rotate(${i * 45 + 22.5})"/>`).join('')}</g><circle r="118" fill="none" stroke="${G}" stroke-width="2" opacity=".6"/><circle r="126" fill="none" stroke="${G}" stroke-width="1" opacity=".5"/></g>` };
     }
   };
-  const opts = (o = {}) => { const h = o.hour ?? 13; return { ...o, eve: h >= 17 || h < 4, ground: o.ground || (o.dark ? '#151829' : '#F6F5F1') }; };
+  const opts = (o = {}) => { const h = o.hour ?? 13; return { ...o, eve: h >= 17 || h < 4 }; };
   function backdrop(mode, o = {}) {
-    const B = (BACK[mode] || BACK.morning)(o.view || VIEW, opts(o)), u = 'b' + (++UID), f = z => typeof z === 'string' ? z.replace(/(id="|url\(#)(gM|dM|gP|pq|gB|mG|gR|rG)\b/g, `$1${u}$2`) : z;
+    const B = (BACK[mode] || BACK.morning)(o.view || VIEW, opts(o)), u = 'b' + (++UID), f = z => typeof z === 'string' ? z.replace(/(id="|url\(#)(q\w)\b/g, `$1${u}$2`) : z;
     Object.keys(B).forEach(k => { B[k] = Array.isArray(B[k]) ? B[k].map(f) : f(B[k]); }); return B;
   }
-  // what he says: one line, in the app's language and that language's own typeface
-  const SAY = {
-    en: { morning: 'Good morning', gym: 'Let’s train', plain: 'Enjoy your day', eve: 'Good evening', bed: 'Good night', ramadan: 'Ramadan Kareem' },
-    ar: { morning: 'صباح الخير', gym: 'هيا نتمرّن', plain: 'نهارك سعيد', eve: 'مساء الخير', bed: 'تصبح على خير', ramadan: 'رمضان كريم' }
-  };
   // one frame of the 3-second welcome: his layer only (o.layered), or the whole picture. o: mode, lang, dark, hour, view
   function frame(t, o = {}) {
-    const mode = SCENES[o.mode] ? o.mode : 'morning', S = SCENES[mode](t), night = !!S.night, q = opts(o), v = o.view || VIEW, ar = o.lang === 'ar';
-    const fg = night || o.dark ? '#F8F1E4' : K, fg2 = mode === 'ramadan' ? '#F0C35C' : mode === 'bed' ? '#C9C3F0' : o.dark ? '#F28A9B' : RED;
-    const x = S.x, dy = S.dy || 0, bob = S.pose.bob || 0, sq = S.sq || 1, name = back(seg(t, 2.05, 2.45)), sub = seg(t, 2.3, 2.7);
+    const mode = SCENES[o.mode] ? o.mode : 'morning', S = SCENES[mode](t), night = !!S.night, v = o.view || VIEW;
+    const x = S.x, dy = S.dy || 0, bob = S.pose.bob || 0, sq = S.sq || 1;
     const zz = mode === 'bed' && t > 2.4 ? [0, 1, 2].map(i => { const p = ((t - 2.4) * .8 + i * .33) % 1; return `<text x="${fx(300 + p * 26)}" y="${fx(118 - p * 80)}" font-family="Fraunces, Georgia, serif" font-weight="900" font-size="${fx(16 + p * 16)}" fill="#F8F1E4" opacity="${fx(Math.sin(p * Math.PI))}">z</text>`; }).join('') : '';
     const sparks = (S.sparks || []).filter(s => s[2] > 0).map(([sx, sy, k]) => `<g transform="translate(${fx(x + sx)} ${sy}) scale(${fx(back(k) * (1 - seg(t, 2.6, 3) * .4))})">${star4(0, 0, 1)}</g>`).join('');
-    const hang = S.ramadan ? `<g transform="translate(${fx(v.x)} ${fx(v.y + (o.safe || 0))})">${garland(v.w, back(seg(t, .05, .6)), Math.sin(t * 3) * 6)}</g>` : '';
+    const dr = back(seg(t, .05, .6)), hang = S.ramadan ? [[v.x + 34, .2, .95], [v.x + v.w - 34, .2, .95], [180, .06, .72]].map(([hx, k, sc], i) => { const y = v.y + v.h * k, a = Math.sin(t * 1.6 + i * 2) * 3, top = v.y - 20; return `<g transform="translate(0 ${fx(-(v.h * k + 90) * (1 - dr))}) rotate(${fx(a)} ${fx(hx)} ${fx(top)})"><path d="M${fx(hx)} ${fx(top)} V${fx(y)}" stroke="#D9B36A" stroke-width="1.600"/>${lantern(hx, y, sc, 0, 1.3)}</g>`; }).join('') : '';
     let bg = '';
     if (!o.layered) { const B = backdrop(mode, o); bg = B.sky + (B.rays ? `<g transform="rotate(${fx(t * 7)} ${B.rays[0]} ${B.rays[1]})" opacity="${B.rays[3]}">${B.rays[2]}</g>` : '') + B.sun + `<g transform="translate(${fx(t * 4)} 0)">${B.clouds}</g>` + B.land; }
-    const words = SAY[ar ? 'ar' : 'en'], say = words[mode === 'plain' && q.eve ? 'eve' : mode];
-    const face = ar ? 'font-family="Tajawal, sans-serif" font-weight="800" direction="rtl"' : `font-family="Fraunces, Georgia, serif" font-weight="900"`;
     return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 520"><defs>${defs()}</defs>${bg}${hang}
       <g transform="translate(180 360) scale(${SIZE}) translate(-180 -360)"><ellipse cx="${fx(x + 100)}" cy="360" rx="${fx(72 * (1 + bob / 60) * (1 - Math.min(.6, Math.abs(dy) / 500)))}" ry="8" fill="#1A0D12" opacity="${night || o.dark ? .38 : .2}"/>
-      <g transform="translate(${fx(x - 15)} ${fx(56 + dy)}) scale(1.15) translate(100 250) scale(${fx(2 - sq)} ${fx(sq)}) translate(-100 -250)">${body(S.pose, S.face, { inked: o.inked !== false })}</g>${sparks}${zz}</g>
-      <g transform="translate(180 ${ar ? 446 : 444}) scale(${fx(Math.max(0, name))})"><text text-anchor="middle" ${face} font-size="${ar ? 74 : 62}" fill="${fg}">${ar ? 'لقمة' : 'Luqma'}</text></g>
-      <text x="180" y="${fx((ar ? 488 : 482) + 8 * (1 - sub))}" text-anchor="middle" ${face} font-size="${ar ? 27 : 25}" fill="${fg2}" opacity="${fx(sub)}">${say}</text></svg>`;
+      <g transform="translate(${fx(x - 15)} ${fx(56 + dy)}) scale(1.15) translate(100 250) scale(${fx(2 - sq)} ${fx(sq)}) translate(-100 -250)">${body(S.pose, S.face, { inked: o.inked !== false })}</g>${sparks}${zz}</g></svg>`;
   }
   // him alone, standing and alive: for the sign-in page and the guide. kind: hello | gym | bed | ramadan | ask
   function still(kind = 'hello', t = 0) {

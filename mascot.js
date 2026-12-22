@@ -213,18 +213,22 @@
     flat: L('M92 136q8 4 16 0', 5), frown: L('M88 140q12-12 24 0', 5), wobble: L('M86 138q4-4 7 0t7 0t7 0t7 0', 4.5)
   };
   // the colour fills sit a few pixels off the black outlines, like old two-colour printing
-  // a striped nightcap that flops to the right, with a pompom; it sits over the crown
-  const NIGHTCAP = `<path d="M52 66 C58 34 92 20 124 26 C150 30 172 44 186 70 C176 60 164 54 150 52 C152 60 150 66 148 70 Q100 56 52 66Z" fill="#3D56B8" stroke="${K}" stroke-width="5" stroke-linejoin="round"/>`
-    + `<path d="M74 40 C84 36 92 50 86 60M104 28 C116 30 118 48 110 58M134 32 C146 38 144 52 136 58M160 46 C168 52 168 58 164 62" fill="none" stroke="#F4D35E" stroke-width="5" stroke-linecap="round"/>`
-    + `<path d="M50 70 Q100 52 150 68 L148 80 Q100 64 52 82Z" fill="#F4EBDD" stroke="${K}" stroke-width="4.5" stroke-linejoin="round"/>`
-    + `<circle cx="188" cy="74" r="10" fill="#F4EBDD" stroke="${K}" stroke-width="4.5"/>`;
+  // a nightcap that really sits on the head: the brim wraps round the body's own curve from side to side, the cloth
+  // rises over the crown and flops to the right, with a pompom hanging at the tip
+  const CAPP = 'M33 80 C36 40 66 14 104 10 C146 6 186 26 203 72 C205 79 203 84 199 84 C190 66 180 60 164 62 L167 80 Q100 48 33 80Z';
+  const NIGHTCAP = `<clipPath id="mCap"><path d="${CAPP}"/></clipPath><path d="${CAPP}" fill="#3D56B8"/>`
+    + `<g clip-path="url(#mCap)"><path d="M60 88 C58 50 72 26 96 4M96 78 C92 48 104 26 124 2M130 76 C128 50 138 32 156 10M160 74 C164 56 172 46 190 30" fill="none" stroke="#F4D35E" stroke-width="7.5"/><path d="M30 84 C38 40 70 22 104 20 C70 30 48 52 44 90Z" fill="#fff" opacity=".14"/><path d="M203 84 C190 50 160 34 132 34 C160 44 172 56 176 74Z" fill="#1B2A6B" opacity=".28"/></g>`
+    + `<path d="${CAPP}" fill="none" stroke="${K}" stroke-width="5" stroke-linejoin="round"/>`
+    + `<path d="M31 72 Q100 38 169 72 C176 76 176 88 168 89 Q100 56 32 89 C24 88 24 76 31 72Z" fill="#F4EBDD" stroke="${K}" stroke-width="4.8" stroke-linejoin="round"/>`
+    + `<path d="M48 74 l2 7M66 66.500 l1.500 7M85 62 l.7 7M104 61 l0 7M123 63 l-1 7M141 68.500 l-1.600 7M157 76 l-2.200 6.500" stroke="#CDBCA3" stroke-width="2.4" stroke-linecap="round"/>`
+    + `<circle cx="200" cy="93" r="11" fill="#F4EBDD" stroke="${K}" stroke-width="4.5"/><path d="M194 90 q3 -4 7 -3" stroke="#CDBCA3" stroke-width="2.4" stroke-linecap="round" fill="none"/>`;
   function pom(f = {}, o = {}) {
     const id = 'mb' + (++UID), mp = o.misprint === false ? [0, 0] : (o.mp || [3, -2]), T = `translate(${mp[0]} ${mp[1]})`;
     return `<defs><clipPath id="${id}"><path d="${BODY}"/></clipPath></defs>
-      <path d="${CROWNP}" fill="${CROWN}" transform="${T}"/><path d="${CROWNP}" fill="none" stroke="${K}" stroke-width="5" stroke-linejoin="round"/>
+      ${f.cap ? '' : `<path d="${CROWNP}" fill="${CROWN}" transform="${T}"/><path d="${CROWNP}" fill="none" stroke="${K}" stroke-width="5" stroke-linejoin="round"/>`}
       <g transform="${T}"><path d="${BODY}" fill="${DK}"/><g clip-path="url(#${id})"><rect width="200" height="200" fill="url(#mHt)"/><circle cx="90" cy="104" r="86" fill="${RED}"/><ellipse cx="58" cy="78" rx="16" ry="9" fill="#FFB2BE" transform="rotate(-35 58 78)"/><circle cx="48" cy="96" r="3.5" fill="#FFB2BE"/>${[[140, 70], [150, 150], [60, 160], [130, 176], [158, 110]].map(([x, y]) => `<circle cx="${x}" cy="${y}" r="2.4" fill="${DK}"/>`).join('')}</g>
       <g transform="translate(${f.turn || 0} 0)"><ellipse cx="62" cy="128" rx="${10 - (f.turn || 0) * .25}" ry="6" fill="#FF7F96" opacity=".85"/><ellipse cx="140" cy="128" rx="10" ry="6" fill="#FF7F96" opacity=".85"/></g></g>
-      <path d="${BODY}" fill="none" stroke="${K}" stroke-width="5.5"/>${L('M84 44l1-14', 3, '#C9405A')}
+      <path d="${BODY}" fill="none" stroke="${K}" stroke-width="5.5"/>${f.cap ? '' : L('M84 44l1-14', 3, '#C9405A')}
       ${f.cap ? NIGHTCAP : ''}
       ${f.headband ? `<path d="M30 84 Q100 52 170 84 L168 100 Q100 70 32 100Z" fill="#fff" stroke="${K}" stroke-width="4.5"/>${L('M31 92 Q100 62 169 92', 5, '#2D3BD1')}` : ''}
       <g transform="translate(${f.turn || 0} 0)">${eyes(f)}${MOUTH[f.mouth || 'grin']}</g>
@@ -276,6 +280,7 @@
     return [ahose(`M${sx} 132 C${c1x} ${c1y} ${c2x} ${c2y} ${hx} ${hy}`), hand(hx, hy, side < 0 ? 'badgeFistB' : 'badgeOpen', 180 - al / D, 1.05)];   // left: back of a fist, right: open hand, palm toward us
   }
   // stop: 0..1 blends from walking into the standing pose (the back foot steps in and turns out)
+  const mixc = (a, b, k) => '#' + [1, 3, 5].map(i => Math.round(parseInt(a.slice(i, i + 2), 16) * (1 - k) + parseInt(b.slice(i, i + 2), 16) * k).toString(16).padStart(2, '0')).join('');
   function walkPose(u, stop = 0) {
     const legs = [], STANDF = [{ x: 80, dir: -1 }, { x: 120, dir: 1 }], b = eio(clamp(stop));
     // body: lowest just after each contact (down), highest just after each passing (up)
@@ -291,7 +296,7 @@
     // far leg first and a shade darker, so the near and far legs read apart
     feet.sort((a, c) => (c.far ? 1 : 0) - (a.far ? 1 : 0)).forEach(f => {
       const bend = Math.max(0, 60 - (f.y - hipY)) * .55 + 5 * (1 - b);                 // knees bend forward as the leg shortens
-      legs.push(hose(`M${f.hx} ${hipY} C${f.hx + bend} ${hipY + 22} ${f.x + bend * .4} ${f.y - 18} ${f.x} ${f.y}`, 13, f.far ? '#741226' : LIMB), shoe(f.x, f.y, f.dir, f.tilt, f.far ? .22 * (1 - b) : 0));
+      legs.push(hose(`M${f.hx} ${hipY} C${f.hx + bend} ${hipY + 22} ${f.x + bend * .4} ${f.y - 18} ${f.x} ${f.y}`, 13, f.far ? mixc('#741226', LIMB, b) : LIMB), shoe(f.x, f.y, f.dir, f.tilt, f.far ? .22 * (1 - b) : 0));
     });
     // arms: pendulums from the shoulders, each opposite its own leg. In this 3/4 view the left arm is the near one
     // (drawn over the body) and the right arm the far one (behind it). The hand trails the upper arm a little.
@@ -307,7 +312,7 @@
     const hx = m(q(180, 216, 192)), hy = q(170, 150, 104);
     const sy = lp(132, 126), c1 = [m(lp(184, 186)), lp(144, 128)], c2 = [m(lp(186, 194)), lp(160, 118)];
     const r = side * (166 - 160 * k) + wig * side;   // fingers-up frame: hanging (~166) to upright (~6)
-    return { arm: ahose(`M${m(170)} ${sy} C${c1[0]} ${c1[1]} ${c2[0]} ${c2[1]} ${hx} ${hy}`), hand: g === 'grip' ? grip(hx, hy, r, obj) : hand(hx, hy, side < 0 ? 'badgeFistB' : g === 'open' ? 'badgeOpen' : g === 'fist' ? 'badgeFistP' : k < .5 ? 'badgeOpen' : badgeUpE(clamp(e, 0, 1.1)), r, 1.05 + .06 * Math.sin(Math.PI * clamp(e))) };
+    return { arm: ahose(`M${m(170)} ${sy} C${c1[0]} ${c1[1]} ${c2[0]} ${c2[1]} ${hx} ${hy}`), hand: g === 'grip' ? grip(hx, hy, r, obj) : hand(hx, hy, g === 'open' ? 'badgeOpen' : side < 0 ? 'badgeFistB' : g === 'fist' ? 'badgeFistP' : k < .5 ? 'badgeOpen' : badgeUpE(clamp(e, 0, 1.1)), r, 1.05 + .06 * Math.sin(Math.PI * clamp(e)), g === 'open' && side < 0 ? -1 : 1) };
   }
   // the left arm moving from hanging (h = 0) to a fist on the hip (h = 1), elbow out to the side
   function hipArm(h) {
@@ -379,12 +384,12 @@
     morning(t) {
       const stopEnd = 1.7, W = walkIn(t, 1.35);
       let pose, sq = W.sq;
-      if (t < stopEnd) pose = { back: [...W.wp.arms[0]], legs: W.wp.legs, front: [...W.wp.arms[1]], bob: W.wp.bob, lean: W.lean };
+      if (t < stopEnd) pose = { back: [...W.wp.arms[1], ...W.wp.arms[0]], legs: W.wp.legs, front: [], bob: W.wp.bob, lean: W.lean };
       else {
         const k = back(seg(t, 1.78, 2.06)) - .09 * Math.sin(Math.PI * seg(t, stopEnd, 1.84)), e = back(seg(t, 1.98, 2.18)), wt = seg(t, 2.24, 2.7);
         sq = 1 + .035 * Math.sin(Math.PI * seg(t, 2.0, 2.22));
         const R1 = thumbsArm(1, clamp(k, -.12, 1.08), e, 6 * Math.sin(wt * Math.PI * 4) * (1 - wt));
-        pose = { back: [...walkPose(0, 1).arms[1], R1.arm], legs: STAND, front: [R1.hand], bob: -2.5 * Math.sin(Math.PI * seg(t, 1.98, 2.24)), lean: -2.5 * eio(seg(t, 1.8, 2.1)) };
+        pose = { back: [...W.wp.arms[1], R1.arm], legs: W.wp.legs, front: [R1.hand], bob: -2.5 * Math.sin(Math.PI * seg(t, 1.98, 2.24)), lean: -2.5 * eio(seg(t, 1.8, 2.1)) };
       }
       const face = t < stopEnd ? { look: 5, mouth: 'grin', turn: 12 * (1 - eio(seg(t, 1.3, stopEnd))) } : t < 2.02 ? { look: -2, lookY: -2, mouth: 'o' } : { look: 4, closeR: t < 2.1 ? 'down' : 'happy', mouth: 'smirk' };
       return { x: W.x, pose, face, sq, rays: seg(t, 1.4, 1.95), sparks: [[252, 122, seg(t, 2.1, 2.45)], [236, 92, seg(t, 2.18, 2.5) * .6]] };
@@ -404,10 +409,10 @@
     // plain: pops up, looks around, blinks, a little ta-da
     plain(t) {
       const x = 80, rise = t < .5 ? 330 * (1 - back(seg(t, 0, .5))) : 0, sq = 1 - .1 * Math.sin(Math.PI * seg(t, .46, .66)) + .05 * Math.sin(Math.PI * seg(t, 1.72, 2.0));
-      const k = .5 * back(seg(t, 1.7, 2.05)), Lr = thumbsArm(-1, k), Rr = thumbsArm(1, k, 0, 0, 'open');
+      const k = .5 * back(seg(t, 1.7, 2.05)), wv = 7 * Math.sin(seg(t, 2.05, 2.8) * Math.PI * 4) * (1 - seg(t, 2.05, 2.8)), Lr = thumbsArm(-1, k, 0, wv, 'open'), Rr = thumbsArm(1, k, 0, wv, 'open');
       const face = { look: t > .7 && t < 1.0 ? -7 : t > 1.0 && t < 1.32 ? 7 : 2, mouth: t > 1.7 ? 'big' : 'grin', closed: t > 1.42 && t < 1.52 ? 'down' : '', closeL: t > 2.1 ? '' : '', brows: t > 1.7 ? 'up' : '' };
       return { x, dy: rise, pose: { back: [Lr.arm, Rr.arm], legs: STAND, front: [Lr.hand, Rr.hand], bob: -6 * Math.sin(Math.PI * seg(t, 1.72, 2.02)) }, face, sq, rays: seg(t, 1.6, 2.1),
-        sparks: [[30, 150, seg(t, 2.0, 2.3) * .7], [262, 150, seg(t, 2.05, 2.35) * .7]] };
+        sparks: [[-34, 118, seg(t, 2.0, 2.3) * .8], [236, 118, seg(t, 2.05, 2.35) * .8]] };
     },
     // bedtime: shuffles in with a nightcap and a pillow, yawns and stretches, dozes off
     bed(t) {
@@ -417,9 +422,9 @@
       else {
         const y = Math.sin(Math.PI * seg(t, 1.9, 2.5)), R1 = thumbsArm(1, .85 * y, 0, 0, 'open');
         sq = 1 + .05 * y;
-        pose = { back: [hold[0], R1.arm], legs: STAND, front: [hold[1], hold[2], R1.hand], bob: -3 * y, lean: 3 * eio(seg(t, 2.5, 2.9)) };
+        pose = { back: [hold[0], R1.arm], legs: W.wp.legs, front: [hold[1], hold[2], R1.hand], bob: -3 * y, lean: 3 * eio(seg(t, 2.5, 2.9)) };
       }
-      const yawn = t > 1.9 && t < 2.5, face = { cap: 1, look: 2, lookY: 2, mouth: yawn ? 'o' : 'flat', closed: 'down', zz: t > 2.55 ? 1 : 0, turn: t < stopEnd ? 8 * (1 - eio(seg(t, 1.5, stopEnd))) : 0 };
+      const yawn = t > 1.9 && t < 2.5, face = { cap: 1, look: 2, lookY: 2, mouth: yawn ? 'o' : 'flat', closed: 'down', turn: t < stopEnd ? 8 * (1 - eio(seg(t, 1.5, stopEnd))) : 0 };
       return { x: W.x, pose, face, sq, rays: 0, night: 1 };
     },
     // Ramadan: lanterns drop in on a garland, he walks in carrying a lantern, lifts it up, the crescent rises
@@ -428,39 +433,119 @@
       const carry = k => { const R1 = thumbsArm(1, k, 0, 0, 'grip', LHANDLE); const m = R1.hand.match(/translate\(([-\d.]+) ([-\d.]+)\) rotate\(([-\d.]+)\)/), r = +m[3] * Math.PI / 180;
         return { arm: R1.arm, hand: R1.hand, at: [+m[1] + 15.75 * Math.sin(r), +m[2] - 15.75 * Math.cos(r)] }; };   // the lantern hangs from its handle, inside the closed fist
       let pose, sq = W.sq, c;
-      if (t < stopEnd) { c = carry(.32); pose = { back: [c.arm], legs: W.wp.legs, front: [...W.wp.arms[1], lantern(c.at[0], c.at[1] - 3, .9, sw), c.hand], bob: W.wp.bob, lean: W.lean }; }   // left arm swings, right arm carries the lantern
-      else { const k = .32 + .32 * back(seg(t, 1.76, 2.1)); c = carry(clamp(k, 0, 1.04));   // holds the lantern out to the side, hanging free sq = 1 + .03 * Math.sin(Math.PI * seg(t, 1.95, 2.2));
-        pose = { back: [...walkPose(0, 1).arms[1], c.arm], legs: STAND, front: [lantern(c.at[0], c.at[1] - 3, .9, sw, 1 + .6 * seg(t, 2.0, 2.4)), c.hand], bob: 0, lean: -2 * eio(seg(t, 1.8, 2.1)) }; }
+      if (t < stopEnd) { c = carry(.32); pose = { back: [...W.wp.arms[1], c.arm], legs: W.wp.legs, front: [lantern(c.at[0], c.at[1] - 3, .9, sw), c.hand], bob: W.wp.bob, lean: W.lean }; }
+      else {                                                       // holds the lantern out to the side, hanging free
+        c = carry(clamp(.32 + .32 * back(seg(t, 1.76, 2.1)), 0, 1.04)); sq = 1 + .03 * Math.sin(Math.PI * seg(t, 1.95, 2.2));
+        pose = { back: [...W.wp.arms[1], c.arm], legs: W.wp.legs, front: [lantern(c.at[0], c.at[1] - 3, .9, sw, 1 + .6 * seg(t, 2.0, 2.4)), c.hand], bob: 0, lean: -2 * eio(seg(t, 1.8, 2.1)) };
+      }
       const face = t < stopEnd ? { look: 5, mouth: 'grin', turn: 12 * (1 - eio(seg(t, 1.3, stopEnd))) } : { look: 5, lookY: -3, closeR: t > 2.05 && t < 2.13 ? 'down' : t > 2.13 ? 'happy' : '', mouth: 'big' };
       return { x: W.x, pose, face, sq, rays: 0, night: 1, ramadan: 1 };
     },
   };
-  const SUB = { morning: 'صباح الخير · GOOD MORNING', gym: 'وقت التمرين · GYM TIME', plain: 'لقمة · YOUR FOOD NOTEBOOK', bed: 'تصبح على خير · GOOD NIGHT', ramadan: 'رمضان كريم · RAMADAN KAREEM' };
-  // one frame of the 3-second welcome. o.mode picks the scene; o.dark for the dark theme
-  function frame(t, o = {}) {
-    const mode = SCENES[o.mode] ? o.mode : 'morning', S = SCENES[mode](t), night = !!S.night;
-    const bg = night ? (S.ramadan ? '#1B2550' : '#1D2140') : (o.bg || '#FFF4E6'), ray = o.ray || '#F9E2D2';
-    const fg = night ? '#F4EBDD' : (o.fg || K), fg2 = night ? (S.ramadan ? GOLD : '#AFA9D6') : (o.fg2 || '#6B5D57');
-    const x = S.x, dy = S.dy || 0, bob = S.pose.bob || 0, sq = S.sq || 1;
-    const name = back(seg(t, 2.2, 2.62)), sub = seg(t, 2.5, 2.88);
-    const sun = S.rays ? Array.from({ length: 16 }, (_, i) => { const a = (i / 16) * Math.PI * 2; return `<path d="M0 0 L${fx(Math.cos(a) * 400)} ${fx(Math.sin(a) * 400)} L${fx(Math.cos(a + .1) * 400)} ${fx(Math.sin(a + .1) * 400)}Z"/>`; }).join('') : '';
-    let sky = '';
-    if (night) {
-      const stars = [[40, 60], [300, 40], [250, 120], [70, 180], [320, 200], [150, 30], [200, 80], [30, 300], [330, 320]];
-      sky = stars.map(([sx, sy], i) => `<circle cx="${sx}" cy="${sy}" r="${fx(1.6 + 1.2 * (.5 + .5 * Math.sin(t * 4 + i * 1.7)))}" fill="#F4EBDD" opacity="${fx(.45 + .4 * Math.sin(t * 3 + i))}"/>`).join('');
-      if (S.ramadan) sky += crescent(292, 96 - 20 * (1 - easeOut(seg(t, 1.3, 2.0))), 30, -28) + garland(360, back(seg(t, .05, .6)), Math.sin(t * 3) * 6);
-      else sky += crescent(74, 92, 30, -30);
+  // ---------- backdrops: four layers (sky, rays, clouds, land), each drawn once and moved as a whole ----------
+  // v = the visible area in drawing units { x, y, w, h }, so skies and garlands reach the real edges of any screen.
+  const VIEW = { x: 0, y: 0, w: 360, h: 520 };
+  const cloud = (x, y, sc, c, op = 1) => `<path transform="translate(${x} ${y}) scale(${sc})" d="M-46 14 C-62 14 -62 -8 -44 -8 C-42 -26 -16 -30 -8 -16 C2 -28 28 -22 28 -4 C46 -8 54 14 38 14Z" fill="${c}" opacity="${op}"/>`;
+  const tree = (x, y, sc, leaf, trunk, fruit) => `<g transform="translate(${x} ${y}) scale(${sc})"><path d="M-3 0 C-2 -10 -4 -18 0 -26 C3 -18 2 -10 4 0Z" fill="${trunk}"/><path d="M-22 -30 C-30 -46 -14 -60 -2 -54 C8 -66 28 -54 23 -40 C32 -28 18 -16 6 -20 C-6 -12 -24 -18 -22 -30Z" fill="${leaf}"/>${[[-12, -38], [6, -46], [12, -30], [-3, -26]].map(([a, b]) => `<circle cx="${a}" cy="${b}" r="3.6" fill="${fruit}"/>`).join('')}</g>`;
+  const wave = (y, amp, c, ph = 0) => { let d = `M-700 ${y}`; for (let i = 0; i < 12; i++) d += ` q60 ${(i + ph) % 2 ? amp : -amp} 120 0`; return `<path d="${d} V1100 H-700Z" fill="${c}"/>`; };
+  const grad = (id, c) => `<linearGradient id="${id}" x1="0" y1="0" x2="0" y2="1">${c.map(([o, k]) => `<stop offset="${o}" stop-color="${k}"/>`).join('')}</linearGradient>`;
+  const dots = (id, c, r = 1.5) => `<pattern id="${id}" width="8" height="8" patternUnits="userSpaceOnUse" patternTransform="rotate(30)"><circle cx="4" cy="4" r="${r}" fill="${c}"/></pattern>`;
+  const rays = (cx, cy, c, n = 18, R = 900) => Array.from({ length: n }, (_, i) => { const a = i / n * Math.PI * 2, b = a + Math.PI / n; return `<path d="M${cx} ${cy} L${fx(cx + Math.cos(a) * R)} ${fx(cy + Math.sin(a) * R)} L${fx(cx + Math.cos(b) * R)} ${fx(cy + Math.sin(b) * R)}Z" fill="${c}"/>`; }).join('');
+  const full = (v, f) => `<rect x="${fx(v.x - 40)}" y="${fx(v.y - 40)}" width="${fx(v.w + 80)}" height="${fx(v.h + 80)}" fill="${f}"/>`;
+  // a mosque skyline: domes with crescents, minarets, small lit windows
+  function mosque(x, y, sc, c, lit) {
+    const fin = (a, b) => `<path d="M${a} ${b} v-8" stroke="${c}" stroke-width="2"/><path d="M${a + 2.4} ${b - 17.5} a5 5 0 1 0 2.4 6.600 a4 4 0 0 1 -2.4 -6.600z" fill="${lit}"/>`;
+    const dome = (a, b, r) => `<path d="M${a - r} ${b} C${a - r * 1.15} ${b - r * .8} ${a - r * .3} ${b - r * 1.05} ${a} ${b - r * 1.5} C${a + r * .3} ${b - r * 1.05} ${a + r * 1.15} ${b - r * .8} ${a + r} ${b}Z" fill="${c}"/>` + fin(a, b - r * 1.45);
+    const min = (a, h) => `<path d="M${a - 5} 0 V${-h} H${a + 5} V0Z M${a - 8} ${-h * .72} h16 v5 h-16z M${a - 7} ${-h} h14 l-7 -20z" fill="${c}"/>` + fin(a, -h - 18) + `<rect x="${a - 1.6}" y="${-h * .9}" width="3.200" height="8" rx="1.600" fill="${lit}"/>`;
+    const win = (a, b) => `<path d="M${a - 3.2} ${b} v-7 q3.200 -6 6.400 0 v7z" fill="${lit}"/>`;
+    return `<g transform="translate(${x} ${y}) scale(${sc})"><rect x="-58" y="-42" width="116" height="60" fill="${c}"/>${dome(0, -41, 30)}${dome(-42, -41, 13)}${dome(42, -41, 13)}${min(-72, 104)}${min(72, 104)}<rect x="-80" y="-14" width="160" height="40" fill="${c}"/>${[-44, -26, -8, 10, 28, 46].map(a => win(a, -20)).join('')}</g>`;
+  }
+  const house = (x, y, w, h, c, lit, roof) => `<g transform="translate(${x} ${y})"><path d="M0 0 V${-h} L${w / 2} ${-h - roof} L${w} ${-h} V0Z" fill="${c}"/>${[[.22, .7], [.62, .7], [.22, .34], [.62, .34]].map(([a, b], i) => `<rect x="${fx(w * a)}" y="${fx(-h * b)}" width="${fx(w * .18)}" height="${fx(h * .17)}" rx="1.500" fill="${lit}" opacity="${[.95, .25, .3, .9][(i + Math.round(x)) & 3]}"/>`).join('')}</g>`;
+  const bell = (x, y, sc, c) => `<g transform="translate(${x} ${y}) scale(${sc})"><path d="M-9 -20 C-11 -36 11 -36 9 -20" fill="none" stroke="${K}" stroke-width="9"/><path d="M-9 -20 C-11 -36 11 -36 9 -20" fill="none" stroke="${c}" stroke-width="4"/><path d="M-12 -21 C-24 -10 -18 0 -11 0 H11 C18 0 24 -10 12 -21Z" fill="${c}" stroke="${K}" stroke-width="3.200"/><path d="M-10 -14 q-4 5 -2 9" stroke="#fff" stroke-width="2.600" opacity=".5" fill="none" stroke-linecap="round"/></g>`;
+  const BACK = {
+    morning(v, o) {
+      const D = o.dark, land = o.ground, sky = D ? [[0, '#1A1C45'], [.45, '#5A3566'], [.72, '#C2665F']] : [[0, '#FFD9A0'], [.45, '#FFEBCB'], [.8, '#FFF6E6']];
+      return { sky: `<defs>${grad('gM', sky)}${dots('dM', D ? '#F0A070' : '#F0A35E', 1.4)}</defs>${full(v, 'url(#gM)')}`,
+        rays: [180, 215, rays(180, 215, D ? '#E7906A' : '#FFCF86'), D ? .16 : .5],
+        sun: `<circle cx="180" cy="215" r="158" fill="${D ? '#E88B62' : '#FFC46B'}" opacity="${D ? .55 : .75}"/><circle cx="180" cy="215" r="158" fill="url(#dM)" opacity=".35"/><circle cx="180" cy="215" r="128" fill="${D ? '#F2A671' : '#FFD88F'}" opacity="${D ? .5 : .9}"/>`,
+        clouds: cloud(36, v.y + v.h * .16, .9, D ? '#8A5575' : '#fff', .85) + cloud(322, v.y + v.h * .11, .7, D ? '#8A5575' : '#fff', .75) + cloud(334, 170, .62, D ? '#8A5575' : '#fff', .8),
+        land: wave(312, 34, D ? '#4A2E58' : '#F5B884') + wave(330, 26, D ? '#33254F' : '#E98F6B', 1) + [[-4, 322, 1.15], [30, 332, .8], [336, 326, 1.2], [372, 336, .8], [-90, 330, 1], [450, 330, 1.1]].map(([x, y, sc]) => tree(x, y, sc, D ? '#26404A' : '#5E9B62', D ? '#1F1838' : '#8A4B3A', D ? '#E2566A' : RED)).join('') + wave(352, 14, land) };
+    },
+    plain(v, o) {
+      const D = o.dark, E = o.eve, land = o.ground;
+      const sky = E ? (D ? [[0, '#191B47'], [.5, '#4C2F6B'], [.75, '#B4586A']] : [[0, '#8E7CC3'], [.42, '#F2A7A0'], [.75, '#FFDDB0']]) : D ? [[0, '#14284F'], [.7, '#2C5A78']] : [[0, '#9FD6EA'], [.55, '#D9F0EE'], [.8, '#FFF8E8']];
+      const h1 = E ? (D ? '#3A2857' : '#C9778A') : D ? '#24506A' : '#A8D5A2', h2 = E ? (D ? '#2B2148' : '#A9566F') : D ? '#1B3E50' : '#74B384', cl = E ? (D ? '#6B4777' : '#FFE3D6') : D ? '#3E6C8C' : '#fff', q1 = D ? '#7C2234' : '#D9455B', q2 = D ? '#E9DDCB' : '#FFF6EA';
+      const cloth = `<defs><pattern id="pq" width="28" height="28" patternUnits="userSpaceOnUse"><rect width="28" height="28" fill="${q2}"/><rect width="14" height="28" fill="${q1}" opacity=".5"/><rect width="28" height="14" fill="${q1}" opacity=".5"/></pattern></defs>`;
+      return { sky: `<defs>${grad('gP', sky)}</defs>${full(v, 'url(#gP)')}`, rays: [180, 200, rays(180, 200, '#fff'), E ? .13 : D ? .07 : .3],
+        sun: E ? `<circle cx="180" cy="262" r="120" fill="${D ? '#F08A6A' : '#FFC98A'}" opacity=".6"/><circle cx="180" cy="262" r="92" fill="${D ? '#F8AE7C' : '#FFE0A8'}" opacity=".6"/>` : `<circle cx="306" cy="${fx(v.y + v.h * .15)}" r="40" fill="#FFD66B" opacity=".35"/><circle cx="306" cy="${fx(v.y + v.h * .15)}" r="27" fill="#FFD66B"/>`,
+        clouds: cloud(52, v.y + v.h * .14, 1, cl, .95) + cloud(180, v.y + v.h * .09, .6, cl, .7) + cloud(20, 176, .7, cl, .85) + cloud(344, 196, .8, cl, .85),
+        land: cloth + wave(300, 36, h1, 1) + wave(322, 24, h2) + [[6, 318, 1.1], [356, 316, 1.15], [-80, 324, 1.1], [440, 324, 1]].map(([x, y, sc]) => tree(x, y, sc, E ? (D ? '#25304A' : '#6D4A72') : D ? '#2F6B58' : '#4F9A64', '#6B3D35', RED)).join('')
+          + `<path d="M-700 340 H1100 V378 H-700Z" fill="url(#pq)"/><path d="M-700 378 H1100" stroke="${q1}" stroke-width="3" opacity=".7"/><rect x="-700" y="379" width="1800" height="900" fill="${land}"/>`
+          + `<g transform="translate(30 366)"><path d="M-26 -22 H26 L21 4 H-21Z" fill="#C98B4B" stroke="${K}" stroke-width="3.400" stroke-linejoin="round"/><path d="M-22 -14 H22M-21 -5 H21M-10 -22 l2 25M10 -22 l-2 25" stroke="#8C5A2B" stroke-width="2.200"/><path d="M-20 -23 C-16 -42 16 -42 20 -23" fill="none" stroke="${K}" stroke-width="8"/><path d="M-20 -23 C-16 -42 16 -42 20 -23" fill="none" stroke="#C98B4B" stroke-width="3.400"/><circle cx="-9" cy="-26" r="7.500" fill="${RED}" stroke="${K}" stroke-width="3"/><circle cx="7" cy="-27" r="7" fill="#F2B33D" stroke="${K}" stroke-width="3"/></g>`
+          + `<g transform="translate(330 368)"><path d="M-22 0 C-22 -20 -10 -30 0 -30 C10 -30 22 -20 22 0Z" fill="${RED}" stroke="${K}" stroke-width="3.400" stroke-linejoin="round"/><path d="M-16 -2 C-15 -16 -7 -24 0 -24 C7 -24 15 -16 16 -2Z" fill="#FFE3D0"/>${[[-9, -7], [-3, -7], [3, -7], [9, -7], [-6, -13], [0, -13], [6, -13], [-3, -19], [3, -19]].map(([a, b]) => `<circle cx="${a}" cy="${b}" r="2.500" fill="#E0304C"/>`).join('')}</g>` };
+    },
+    gym(v, o) {
+      const D = o.dark, wall = D ? '#1E2347' : '#FBDCC6', st = D ? '#2A3161' : '#F7C7AB', land = o.ground, steel = D ? '#8C93B8' : '#6E7590';
+      const plate = (x, y, r, c) => `<circle cx="${x}" cy="${y}" r="${r}" fill="${c}" stroke="${K}" stroke-width="3"/><circle cx="${x}" cy="${y}" r="${r * .55}" fill="none" stroke="#fff" stroke-width="1.800" opacity=".45"/><circle cx="${x}" cy="${y}" r="${r * .2}" fill="${K}"/>`;
+      const top = v.y - 40;
+      return { sky: full(v, wall) + Array.from({ length: 30 }, (_, i) => `<rect x="${-700 + i * 60}" y="${fx(top)}" width="30" height="${fx(340 - top)}" fill="${st}" opacity=".45"/>`).join(''),
+        rays: [180, 200, rays(180, 200, D ? '#E0506A' : '#F0876A', 14, 260), D ? .3 : .42, 262], sun: '',
+        clouds: '',
+        land: `<path d="M-700 262 H1100" stroke="${D ? '#3A4380' : '#E9A583'}" stroke-width="5"/>`
+          + `<g stroke-linecap="round"><path d="M34 ${fx(top)} V96" stroke="${steel}" stroke-width="4" stroke-dasharray="2 7"/><rect x="12" y="96" width="44" height="134" rx="17" fill="${D ? '#A5243C' : '#D9455B'}" stroke="${K}" stroke-width="4"/><path d="M12 122 H56M12 204 H56" stroke="${K}" stroke-width="3"/><path d="M20 134 V190" stroke="#fff" stroke-width="5" opacity=".35"/></g>`
+          + `<g><path d="M318 338 V150M388 338 V150M306 200 H410M306 262 H410" stroke="${K}" stroke-width="9" stroke-linecap="round"/><path d="M318 338 V150M388 338 V150M306 200 H410M306 262 H410" stroke="${steel}" stroke-width="4" stroke-linecap="round"/>${plate(330, 182, 17, '#2D9C8E')}${plate(362, 184, 15, '#F2B33D')}${plate(328, 243, 19, '#3D56B8')}${plate(364, 245, 16, RED)}${plate(336, 316, 21, '#3B4150')}</g>`
+          + `<rect x="-700" y="338" width="1800" height="44" fill="${D ? '#141835' : '#3A4060'}"/>${Array.from({ length: 60 }, (_, i) => `<circle cx="${-500 + i * 24}" cy="${i % 2 ? 350 : 370}" r="1.500" fill="${D ? '#4B5597' : '#8A92BD'}"/>`).join('')}<rect x="-700" y="380" width="1800" height="900" fill="${land}"/>`
+          + bell(30, 372, .95, '#F2B33D') + bell(330, 372, 1.05, '#2D9C8E') };
+    },
+    bed(v, o) {
+      const my = v.y + v.h * .17, st = Array.from({ length: 46 }, (_, i) => { const r = Math.sin(i * 127.1) * 43758.5453, q = Math.sin(i * 311.7) * 24634.6345, a = r - Math.floor(r), b = q - Math.floor(q); return `<circle cx="${fx(v.x + a * v.w)}" cy="${fx(v.y + b * (300 - v.y))}" r="${fx(.7 + (i % 4) * .45)}" fill="#F4EBDD" opacity="${fx(.35 + (i % 5) * .13)}"/>`; }).join('');
+      const row = (y, c, lit, k) => Array.from({ length: 26 }, (_, i) => { const w = 34 + ((i * 17 + k) % 22), h = 34 + ((i * 29 + k * 7) % 46); return house(-460 + i * 52, y, w, h, c, lit, 12 + (i % 3) * 5); }).join('');
+      return { sky: `<defs>${grad('gB', [[0, '#0D1030'], [.5, '#252457'], [.8, '#4A3A78']])}<radialGradient id="mG"><stop offset="0" stop-color="#FCE9B0" stop-opacity=".5"/><stop offset="1" stop-color="#FCE9B0" stop-opacity="0"/></radialGradient></defs>${full(v, 'url(#gB)')}${st}<circle cx="74" cy="${fx(my)}" r="92" fill="url(#mG)"/>${crescent(74, my, 32, -30)}`,
+        rays: null, sun: '', clouds: cloud(300, v.y + v.h * .14, 1, '#3B3870', .8) + cloud(120, my + 48, .8, '#3B3870', .75) + cloud(340, 190, .8, '#3F3A78', .6),
+        land: row(318, '#2A2A5C', '#F6CE73', 3) + wave(312, 20, '#23244F') + row(346, '#1D1F47', '#FFD98A', 11) + wave(350, 12, '#171A3C') };
+    },
+    ramadan(v, o) {
+      const st = Array.from({ length: 40 }, (_, i) => { const r = Math.sin(i * 91.7) * 43758.5453, q = Math.sin(i * 217.3) * 24634.6345, a = r - Math.floor(r), b = q - Math.floor(q); return i % 7 ? `<circle cx="${fx(v.x + a * v.w)}" cy="${fx(v.y + b * (270 - v.y))}" r="${fx(.7 + (i % 4) * .4)}" fill="#F4EBDD" opacity="${fx(.35 + (i % 5) * .12)}"/>` : star4(v.x + a * v.w, v.y + b * (230 - v.y), .26, '#F4D98A', 0); }).join('');
+      const R = 146, ring = Array.from({ length: 16 }, (_, i) => `<g transform="rotate(${i * 22.5} 180 196)"><path d="M180 ${196 - R - 14} l7 9 l-7 9 l-7 -9z" fill="#E9B23A"/><path d="M180 ${196 - R} q17 22 0 40 q-17 -18 0 -40z" fill="none" stroke="#E9B23A" stroke-width="1.800"/></g>`).join('');
+      return { sky: `<defs>${grad('gR', [[0, '#0A1238'], [.5, '#1D2F6B'], [.78, '#4B4A8E']])}<radialGradient id="rG"><stop offset="0" stop-color="#FFD98A" stop-opacity=".42"/><stop offset="1" stop-color="#FFD98A" stop-opacity="0"/></radialGradient></defs>${full(v, 'url(#gR)')}${st}<circle cx="180" cy="210" r="230" fill="url(#rG)"/>`,
+        rays: [180, 196, `${ring}<circle cx="180" cy="196" r="${R}" fill="none" stroke="#E9B23A" stroke-width="2.200"/><circle cx="180" cy="196" r="${R - 42}" fill="none" stroke="#E9B23A" stroke-width="1.400"/>`, .34, 178], sun: '', clouds: '',
+        land: [[-150, 340, .9], [22, 338, 1.12], [340, 338, 1.12], [520, 340, .95]].map(([x, y, sc]) => mosque(x, y, sc, '#2B3E82', '#F3C865')).join('') + wave(326, 12, '#1B2A60', 1) + [[-60, 358, .7], [430, 358, .7]].map(([x, y, sc]) => mosque(x, y, sc, '#17234F', '#F6D27E')).join('') + wave(350, 9, '#111A42') };
     }
-    const zz = mode === 'bed' && t > 2.55 ? [0, 1, 2].map(i => { const p = ((t - 2.55) * .9 + i * .33) % 1; return `<text x="${fx(x + 230 + p * 30)}" y="${fx(150 - p * 90)}" font-family="Georgia,serif" font-weight="700" font-size="${fx(18 + p * 14)}" fill="#F4EBDD" opacity="${fx(Math.sin(p * Math.PI))}">z</text>`; }).join('') : '';
+  };
+  const opts = (o = {}) => { const h = o.hour ?? 13; return { ...o, eve: h >= 17 || h < 4, ground: o.ground || (o.dark ? '#151829' : '#F6F5F1') }; };
+  function backdrop(mode, o = {}) {
+    const B = (BACK[mode] || BACK.morning)(o.view || VIEW, opts(o)), u = 'b' + (++UID), f = z => typeof z === 'string' ? z.replace(/(id="|url\(#)(gM|dM|gP|pq|gB|mG|gR|rG)\b/g, `$1${u}$2`) : z;
+    Object.keys(B).forEach(k => { B[k] = Array.isArray(B[k]) ? B[k].map(f) : f(B[k]); }); return B;
+  }
+  // what he says: one line, in the app's language and that language's own typeface
+  const SAY = {
+    en: { morning: 'Good morning', gym: 'Let’s train', plain: 'Enjoy your day', eve: 'Good evening', bed: 'Good night', ramadan: 'Ramadan Kareem' },
+    ar: { morning: 'صباح الخير', gym: 'هيا نتمرّن', plain: 'نهارك سعيد', eve: 'مساء الخير', bed: 'تصبح على خير', ramadan: 'رمضان كريم' }
+  };
+  // one frame of the 3-second welcome: his layer only (o.layered), or the whole picture. o: mode, lang, dark, hour, view
+  function frame(t, o = {}) {
+    const mode = SCENES[o.mode] ? o.mode : 'morning', S = SCENES[mode](t), night = !!S.night, q = opts(o), v = o.view || VIEW, ar = o.lang === 'ar';
+    const fg = night || o.dark ? '#F8F1E4' : K, fg2 = mode === 'ramadan' ? '#F0C35C' : mode === 'bed' ? '#C9C3F0' : o.dark ? '#F28A9B' : RED;
+    const x = S.x, dy = S.dy || 0, bob = S.pose.bob || 0, sq = S.sq || 1, name = back(seg(t, 2.05, 2.45)), sub = seg(t, 2.3, 2.7);
+    const zz = mode === 'bed' && t > 2.4 ? [0, 1, 2].map(i => { const p = ((t - 2.4) * .8 + i * .33) % 1; return `<text x="${fx(300 + p * 26)}" y="${fx(118 - p * 80)}" font-family="Fraunces, Georgia, serif" font-weight="900" font-size="${fx(16 + p * 16)}" fill="#F8F1E4" opacity="${fx(Math.sin(p * Math.PI))}">z</text>`; }).join('') : '';
     const sparks = (S.sparks || []).filter(s => s[2] > 0).map(([sx, sy, k]) => `<g transform="translate(${fx(x + sx)} ${sy}) scale(${fx(back(k) * (1 - seg(t, 2.6, 3) * .4))})">${star4(0, 0, 1)}</g>`).join('');
-    return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 520"><defs>${defs()}</defs>
-      <rect width="360" height="520" fill="${bg}"/>${sky}
-      ${sun ? `<g transform="translate(180 230) rotate(${fx((t * 12) % 360)})" fill="${ray}" opacity="${fx(S.rays)}">${sun}</g>` : ''}
-      <ellipse cx="${fx(x + 100)}" cy="358" rx="${fx(70 * (1 + bob / 60) * (1 - Math.min(.6, Math.abs(dy) / 500)))}" ry="9" fill="${night ? '#000' : (o.shadow || K)}" opacity="${night ? .3 : .14}"/>
-      <g transform="translate(${fx(x - 15)} ${fx(56 + dy)}) scale(1.15) translate(100 250) scale(${fx(2 - sq)} ${fx(sq)}) translate(-100 -250)">${body(S.pose, S.face, { inked: o.inked !== false })}</g>
-      ${sparks}${zz}
-      <g transform="translate(180 440) scale(${fx(Math.max(0, name))})"><text text-anchor="middle" font-family="${o.font || 'Fraunces, Georgia, serif'}" font-weight="900" font-size="64" fill="${fg}" y="0">Luqma</text></g>
-      <text x="180" y="476" text-anchor="middle" font-family="Tajawal, system-ui, sans-serif" font-weight="700" font-size="15" fill="${fg2}" opacity="${fx(sub)}" letter-spacing="1">${SUB[mode]}</text></svg>`;
+    const hang = S.ramadan ? `<g transform="translate(${fx(v.x)} ${fx(v.y + (o.safe || 0))})">${garland(v.w, back(seg(t, .05, .6)), Math.sin(t * 3) * 6)}</g>` : '';
+    let bg = '';
+    if (!o.layered) { const B = backdrop(mode, o); bg = B.sky + (B.rays ? `<g transform="rotate(${fx(t * 7)} ${B.rays[0]} ${B.rays[1]})" opacity="${B.rays[3]}">${B.rays[2]}</g>` : '') + B.sun + `<g transform="translate(${fx(t * 4)} 0)">${B.clouds}</g>` + B.land; }
+    const words = SAY[ar ? 'ar' : 'en'], say = words[mode === 'plain' && q.eve ? 'eve' : mode];
+    const face = ar ? 'font-family="Tajawal, sans-serif" font-weight="800" direction="rtl"' : `font-family="Fraunces, Georgia, serif" font-weight="900"`;
+    return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 520"><defs>${defs()}</defs>${bg}${hang}
+      <ellipse cx="${fx(x + 100)}" cy="360" rx="${fx(72 * (1 + bob / 60) * (1 - Math.min(.6, Math.abs(dy) / 500)))}" ry="8" fill="#1A0D12" opacity="${night || o.dark ? .38 : .2}"/>
+      <g transform="translate(${fx(x - 15)} ${fx(56 + dy)}) scale(1.15) translate(100 250) scale(${fx(2 - sq)} ${fx(sq)}) translate(-100 -250)">${body(S.pose, S.face, { inked: o.inked !== false })}</g>${sparks}${zz}
+      <g transform="translate(180 ${ar ? 446 : 444}) scale(${fx(Math.max(0, name))})"><text text-anchor="middle" ${face} font-size="${ar ? 74 : 62}" fill="${fg}">${ar ? 'لقمة' : 'Luqma'}</text></g>
+      <text x="180" y="${fx((ar ? 488 : 482) + 8 * (1 - sub))}" text-anchor="middle" ${face} font-size="${ar ? 27 : 25}" fill="${fg2}" opacity="${fx(sub)}">${say}</text></svg>`;
+  }
+  // him alone, standing and alive: for the sign-in page and the guide. kind: hello | gym | bed | ramadan | ask
+  function still(kind = 'hello', t = 0) {
+    const br = Math.sin(t * 2.1), blink = t % 3.4 > 3.26;
+    if (kind === 'gym') { const r = (1 - Math.cos(t * 2.6)) / 2, C = curlArm(150 * r), hip = hipArm(1); return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="-44 -14 320 300"><defs>${defs()}</defs>${body({ back: [hip.arm, C.arm], legs: STAND, front: [hip.hand, ...C.front], bob: -1.5 * r }, { headband: 1, look: 4, brows: 'fierce', mouth: r > .6 ? 'flat' : 'grin', sweat: 1, closed: blink ? 'down' : '' }, { inked: false })}</svg>`; }
+    const wig = 13 * Math.sin(t * 6) * (t % 4 < 1.8 ? 1 : 0), R = thumbsArm(1, kind === 'ask' ? .5 : .96, 0, wig, 'open'), rest = walkPose(0, 1).arms[1];
+    return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="-44 -14 320 300"><defs>${defs()}</defs>${body({ back: [...rest, R.arm], legs: STAND, front: [R.hand], bob: br * 1.4 }, { look: 3, mouth: kind === 'ask' ? 'grin' : 'big', closed: blink ? 'down' : '' }, { inked: false })}</svg>`;
   }
   // the seed sidekick: one shiny pomegranate seed with a face
   const seed = (x, y, sc = 1, a = 0, wink = false) => `<g transform="translate(${fx(x)} ${fx(y)}) rotate(${fx(a)}) scale(${sc})">`
@@ -472,7 +557,7 @@
     const u = t * .85, wp = walkPose(u), shift = (u * STEP * 2 * .8) % 24, hop = Math.abs(Math.sin(t * Math.PI * 3.4));
     const dashes = Array.from({ length: 16 }, (_, i) => `<path d="M${fx(i * 24 - shift)} 236 h12" stroke="${o.ground || K}" stroke-width="3" stroke-linecap="round" opacity=".35"/>`).join('');
     return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 250"><defs>${defs()}</defs>${dashes}<ellipse cx="146" cy="237" rx="${fx(56 + wp.bob)}" ry="6" fill="${K}" opacity=".12"/>`
-      + `<g transform="translate(58 22) scale(.8)">${body({ back: [...wp.arms[0]], legs: wp.legs, front: [...wp.arms[1]], bob: wp.bob, lean: 4 }, { look: 5, mouth: 'grin', turn: 10 }, { inked: false })}</g>`
+      + `<g transform="translate(58 22) scale(.8)">${body({ back: [...wp.arms[1], ...wp.arms[0]], legs: wp.legs, front: [], bob: wp.bob, lean: 4 }, { look: 5, mouth: 'grin', turn: 10 }, { inked: false })}</g>`
       + `<ellipse cx="262" cy="237" rx="${fx(12 - hop * 4)}" ry="3.5" fill="${K}" opacity=".12"/>` + seed(262, 218 - hop * 26, 1.05, Math.sin(t * 10.7) * 10) + `</svg>`;
   }
   // which scene fits right now. hints: { ramadan, gymFrom, gymTo } (hours)
@@ -484,5 +569,5 @@
     if (hr >= 4 && hr < 11) return 'morning';
     return 'plain';
   }
-  window.Mascot = { grip, defs, head, body, frame, pickMode, garland, lantern, crescent, seed, walker, POSES, GLOVE, shoe, walkPose, STEP };
+  window.Mascot = { grip, defs, head, body, frame, backdrop, still, pickMode, garland, lantern, crescent, seed, walker, POSES, GLOVE, shoe, walkPose, STEP };
 })();

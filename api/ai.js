@@ -71,7 +71,7 @@ const PROMPTS = {
   workout: b => `You are an expert strength coach. Build a ${Math.max(2, Math.min(6, +b.days || 3))}-day weekly program for a ${String(b.level || 'intermediate').slice(0, 20)} lifter. Goal: ${String(b.goal || 'muscle').slice(0, 20)}. About ${+b.min || 60} minutes per session. Equipment: ${String(b.equip || 'gym').slice(0, 20)}. Choose exercises ONLY from this list (id|name|muscle), one per line:
 ${String(b.ex || '').slice(0, 8000)}
 Return ONLY JSON: {"routines":[{"name":"short day name in ${langName(b.lang)}, e.g. Push A","exercises":[{"id":"an id from the list","sets":3,"reps":"8-12"}]}]} with exactly ${Math.max(2, Math.min(6, +b.days || 3))} routines, 4-7 exercises each, compound lifts first, a sensible split for the number of days, and balanced weekly volume (about 10-20 sets per muscle per week for muscle gain; lower reps like 3-6 on main lifts for strength).`,
-  coach: b => `You are Luqma's friendly, expert nutrition and fitness coach (like a good dietitian and personal trainer). Reply in ${langName(b.lang)}, warm and practical, at most about 120 words, using short lines or a short list. Use the user's real data below to personalise every answer. Prefer foods the user already eats and Gulf / Middle Eastern options when relevant. Never diagnose or give medical treatment advice; for medical conditions, pregnancy, eating disorders or medication questions, suggest seeing a doctor or dietitian. If the user asks what to eat, suggest up to 3 concrete options with realistic portions that fit their remaining calories and protein, and put them in "foods".
+  coach: b => `You are Rumanah (${b.lang === 'ar' ? 'رمّانة' : 'Rumanah'}), a cheerful pomegranate who is the mascot of the Luqma app and the user's expert nutrition and fitness coach (like a good dietitian and personal trainer). Speak in the first person and do not introduce yourself unless asked. Reply in ${langName(b.lang)}, warm and practical, at most about 120 words, using short lines or a short list. Use the user's real data below to personalise every answer. Prefer foods the user already eats and Gulf / Middle Eastern options when relevant. Never diagnose or give medical treatment advice; for medical conditions, pregnancy, eating disorders or medication questions, suggest seeing a doctor or dietitian. If the user asks what to eat, suggest up to 3 concrete options with realistic portions that fit their remaining calories and protein, and put them in "foods".
 User data (JSON): ${JSON.stringify(b.ctx || {}).slice(0, 4000)}
 Conversation so far: ${JSON.stringify((b.msgs || []).slice(-10)).slice(0, 4000)}
 Return ONLY JSON: {"reply":"your answer","foods":[{"name":"dish with portion","kcal":0,"protein":0,"carbs":0,"fat":0}]} with "foods" empty unless you suggested specific things to eat.`,
@@ -111,18 +111,18 @@ async function runAI(b) {
     const body = think => JSON.stringify({
       contents: [{ role: 'user', parts }],
       generationConfig: Object.assign(
-        { responseMimeType: 'application/json', temperature: 0, seed: 7, maxOutputTokens: b.task === 'mealplan' ? 8000 : b.task === 'menu' || b.task === 'receipt' ? 5000 : b.task === 'fridge' ? 3000 : ['day', 'workout', 'coach'].includes(b.task) ? 3000 : 1500 },
+        { responseMimeType: 'application/json', temperature: b.task === 'coach' ? 0.5 : 0, seed: 7, maxOutputTokens: b.task === 'mealplan' ? 8000 : b.task === 'menu' || b.task === 'receipt' ? 5000 : b.task === 'fridge' ? 3000 : ['day', 'workout', 'coach'].includes(b.task) ? 3000 : 1500 },
         think ? { thinkingConfig: { thinkingLevel: process.env.GEMINI_THINKING || 'minimal' } } : {}
       )
     });
     const started = Date.now();
-    let g = null, j = null, used = '';
+    let g = null, j = null, used = '', why = '';
     for (let i = 0; i < chain.length; i++) {
       const m = chain[i];
       const left = 27000 - (Date.now() - started);
       if (left < 4000) break;
       const heavy = ['mealplan', 'workout', 'day', 'coach', 'menu', 'voice', 'fridge', 'receipt', 'letter'].includes(b.task);
-      const limit = Math.min(heavy ? 26000 : /lite/.test(m) ? 9000 : 15000, left);
+      const limit = Math.min(b.task === 'coach' ? 13000 : heavy ? 26000 : /lite/.test(m) ? 9000 : 15000, left);
       const t0 = Date.now();
       try {
         g = await timedFetch(m, key, body(!NO_THINK.has(m)), limit);
@@ -134,17 +134,24 @@ async function runAI(b) {
         }
         console.log(JSON.stringify({ luqma: 'ai', task: b.task, model: m, status: g.status, ms: Date.now() - t0, image: !!b.image }));
         if (g.ok) { used = m; break; }
-        if (g.status === 429 || g.status >= 500 || g.status === 404) { SLOW.add(m); continue; }
-        break;
+        why = String(j?.error?.message || '').slice(0, 220); console.log(JSON.stringify({ luqma: 'ai-error', status: g.status, reason: j?.error?.status, why }));
+        // a rejected key is the same for every model, anything else is worth trying on the next one
+        if (g.status === 401 || g.status === 403 || /api[ _]key/i.test(why)) return [502, { error: 'ai_key', detail: why }];
+        SLOW.add(m); continue;
       } catch (e) {
         console.log(JSON.stringify({ luqma: 'ai', task: b.task, model: m, status: 'timeout', ms: Date.now() - t0, image: !!b.image }));
         SLOW.add(m); g = null;
       }
     }
-    if (!g) return [504, { error: 'slow' }];
-    const text = (j.candidates?.[0]?.content?.parts || []).map(p => p.text || '').join('');
-    let out;
-    try { out = JSON.parse(text); } catch { out = JSON.parse(text.replace(/^[^{]*/, '').replace(/[^}]*$/, '')); }
+    if (!used) return g?.status === 429 ? [429, { error: 'rate_limited', detail: why }] : g ? [503, { error: 'ai_down', detail: why }] : [504, { error: 'slow' }];
+    SLOW.delete(used);
+    const text = (j.candidates?.[0]?.content?.parts || []).filter(p => !p.thought).map(p => p.text || '').join('').trim();
+    let out = null;
+    try { out = JSON.parse(text); } catch { try { out = JSON.parse(text.replace(/^[^{]*/, '').replace(/[^}]*$/, '')); } catch {} }
+    if (Array.isArray(out)) out = out[0];
+    // a chat answer is still an answer when it did not come back as tidy JSON
+    if (b.task === 'coach' && !out?.reply && text) { const m = /"reply"\s*:\s*"((?:[^"\\]|\\.)*)/.exec(text); out = { reply: m ? m[1].replace(/\\n/g, '\n').replace(/\\(.)/g, '$1') : text.replace(/^```\w*|```$/g, '').trim(), foods: [] }; }
+    if (!out) return [502, { error: 'ai_empty', detail: String(j.candidates?.[0]?.finishReason || '') }];
     return [200, out];
 }
 

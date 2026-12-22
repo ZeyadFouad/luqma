@@ -7,15 +7,16 @@
 'use strict';
 var STORE='luqma-film',
  // hold: wait here until the app is ready · open: the cover starts to open · end: she has left the screen
+ // m: how teal a pixel must be to take the theme colour, and how soft that border is
  // ref: the light that becomes the theme colour · dk: how much of that colour is left in dark mode · bg: the average of the first picture (part theme colour, part its own)
  // knock: the cover can bulge while the film loads · shake: it trembles while it waits
  SC={
   rip:    {src:'/w/rip-1.mp4',    still:'/w/rip-1.jpg',    hold:1.27,open:1.42,end:3.66,ref:.1495,dk:.30,bg:[1,0,0,0],knock:1,shake:1},
-  karak:  {src:'/w/karak-1.mp4',  still:'/w/karak-1.jpg',  hold:1.50,open:1.66,end:3.80,ref:.1791,dk:.45,bg:[.163,.231,.243,.218]},
-  blind:  {src:'/w/blind-1.mp4',  still:'/w/blind-1.jpg',  hold:.92, open:1.06,end:3.83,ref:.1695,dk:.40,bg:[.563,.084,.132,.103],shake:1},
-  shutter:{src:'/w/shutter-1.mp4',still:'/w/shutter-1.jpg',hold:.10, open:.23, end:3.80,ref:.0910,dk:.42,bg:[.988,.001,.002,.002],knock:1,shake:1},
-  biscuit:{src:'/w/biscuit-1.mp4',still:'/w/biscuit-1.jpg',hold:.72, open:.86, end:3.83,ref:.3454,dk:.62,bg:[.789,.106,.128,.114],knock:1},
-  blanket:{src:'/w/blanket-1.mp4',still:'/w/blanket-1.jpg',hold:0,   open:.06, end:3.93,ref:.0858,dk:.45,bg:[.761,.022,.044,.040],knock:1},
+  karak:  {src:'/w/karak-1.mp4',  still:'/w/karak-1.jpg',  hold:1.50,open:1.66,end:3.80,ref:.1791,dk:.45,m:[.09,.2],bg:[.163,.231,.243,.218]},
+  blind:  {src:'/w/blind-1.mp4',  still:'/w/blind-1.jpg',  hold:.92, open:1.06,end:3.83,ref:.1695,dk:.40,m:[.06,.13],bg:[.563,.084,.132,.103],shake:1},
+  shutter:{src:'/w/shutter-1.mp4',still:'/w/shutter-1.jpg',hold:.10, open:.23, end:3.80,ref:.1050,dk:.42,bg:[.988,.001,.002,.002],knock:1,shake:1},
+  biscuit:{src:'/w/biscuit-1.mp4',still:'/w/biscuit-1.jpg',hold:.72, open:.86, end:3.83,ref:.3454,dk:.62,m:[.07,.16],bg:[.789,.106,.128,.114],knock:1},
+  blanket:{src:'/w/blanket-1.mp4',still:'/w/blanket-1.jpg',hold:0,   open:.06, end:3.93,ref:.0858,dk:.45,m:[.06,.15],bg:[.758,.023,.045,.041],knock:1},
   moon:   {src:'/w/moon-1.mp4',   still:'/w/moon-1.jpg',   hold:1.80,open:2.0, end:3.76,ref:.1300,dk:.75,bg:[.161,.041,.034,.025]},
   lantern:{src:'/w/lantern-1.mp4',still:'/w/lantern-1.jpg',hold:1.28,open:1.43,end:3.83,ref:.1600,dk:.60,bg:[.007,.061,.042,.023]}
  },
@@ -71,7 +72,7 @@ function cover(hex,dark,S){return rgb(hex).map(function(x){return toLin(x)*(dark
 F.base=function(n,hex,dark){var S=SC[n],b=S.bg;return'rgb('+cover(hex,dark,S).map(function(x,i){return Math.round(toS(x*b[0]+b[i+1])*255)}).join(',')+')'};
 
 var VS='attribute vec2 a;varying vec2 v;void main(){v=vec2(a.x*.5+.5,.5-a.y*.5);gl_Position=vec4(a,0.,1.);}',
- FS='precision highp float;varying vec2 v;uniform sampler2D T;uniform vec3 C;uniform float R,K,P,J;uniform vec4 B;'+
+ FS='precision highp float;varying vec2 v;uniform sampler2D T;uniform vec3 C;uniform float R,K,P,J;uniform vec4 B;uniform vec2 M;'+
  'vec3 L(vec3 x){return mix(x/12.92,pow((x+.055)/1.055,vec3(2.4)),step(.04045,x));}'+
  'vec3 S(vec3 x){return mix(x*12.92,1.055*pow(max(x,vec3(1e-5)),vec3(1./2.4))-.055,step(.0031308,x));}'+
  'void main(){vec2 q=v*B.xy+B.zw;float g=0.;'+
@@ -79,7 +80,7 @@ var VS='attribute vec2 a;varying vec2 v;void main(){v=vec2(a.x*.5+.5,.5-a.y*.5);
  'if(K>0.){vec2 d=(q-vec2(.5,.47))*vec2(.4615,1.);float h=exp(-dot(d,d)/.006);q-=(q-vec2(.5,.47))*h*K*.14;g=dot(-d,vec2(.6,.8))*h*K*7.;}'+
  'q.x=clamp(q.x+J,.0015,.9985);q.y=clamp(q.y,.001,.999);vec3 c;float a=1.;'+
  'if(P>.5){c=texture2D(T,vec2(q.x*.5,q.y)).rgb;a=clamp((texture2D(T,vec2(.5+q.x*.5,q.y)).g-.02)/.95,0.,1.);}else c=texture2D(T,q).rgb;'+
- 'vec3 u=min(c/max(a,.05),vec3(1.));float m=max(u.g,u.b);m=clamp(((m-u.r)/(m+.02)-.16)/.3,0.,1.)*clamp((m-.045)/.06,0.,1.);'+
+ 'vec3 u=min(c/max(a,.05),vec3(1.));float m=max(u.g,u.b);m=clamp(((m-u.r)/(m+.02)-M.x)/M.y,0.,1.)*clamp((m-.045)/.06,0.,1.);'+
  'float k=dot(L(u),vec3(.2126,.7152,.0722))/R*(1.+g);vec3 y=S(clamp(C*k+clamp(k-1.6,0.,4.)*.06,0.,1.));'+
  'u=mix(u,y,m);gl_FragColor=vec4(u*a,a);}';
 
@@ -99,7 +100,7 @@ F.start=function(n,o){
  gl.enableVertexAttribArray(0);gl.bindAttribLocation(p,0,'a');var al=gl.getAttribLocation(p,'a');gl.enableVertexAttribArray(al);gl.vertexAttribPointer(al,2,gl.FLOAT,false,0,0);
  gl.bindTexture(gl.TEXTURE_2D,gl.createTexture());[[gl.TEXTURE_WRAP_S,gl.CLAMP_TO_EDGE],[gl.TEXTURE_WRAP_T,gl.CLAMP_TO_EDGE],[gl.TEXTURE_MIN_FILTER,gl.LINEAR],[gl.TEXTURE_MAG_FILTER,gl.LINEAR]].forEach(function(x){gl.texParameteri(gl.TEXTURE_2D,x[0],x[1])});
  var U=function(k){return gl.getUniformLocation(p,k)},uK=U('K'),uP=U('P'),uJ=U('J'),C=cover(o.color,o.dark,S),fa=720/1560,sa=cv.width/cv.height;
- gl.uniform3f(U('C'),C[0],C[1],C[2]);gl.uniform1f(U('R'),S.ref);gl.viewport(0,0,cv.width,cv.height);gl.clearColor(0,0,0,0);
+ gl.uniform3f(U('C'),C[0],C[1],C[2]);gl.uniform1f(U('R'),S.ref);gl.uniform2f(U('M'),(S.m||[.16,.3])[0],(S.m||[.16,.3])[1]);gl.viewport(0,0,cv.width,cv.height);gl.clearColor(0,0,0,0);
  if(sa<fa)gl.uniform4f(U('B'),sa/fa,1,(1-sa/fa)/2,0);else gl.uniform4f(U('B'),1,fa/sa,0,(1-fa/sa)*.5);
 
  var t0=performance.now(),ready=false,prepped=0,playing=false,held=0,open=false,over=false,video=false,skip=false,raf=0,url=null,cb=null,last=-1,lastMove=t0,have=false,gone=false,loud=!!o.sound,im=new Image(),vd=document.createElement('video');

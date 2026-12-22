@@ -3,10 +3,11 @@
 
 
 
+const Coach = require('./_coach.js');
 const SLOW = new Set(), NO_THINK = new Set();
-let MODELS = null, modelsAt = 0;
+let MODELS = null, THINKERS = null, modelsAt = 0;
 const ver = n => { const m = /gemini-(\d+(?:\.\d+)?)/.exec(n); return m ? parseFloat(m[1]) : 0; };
-async function modelChain(key) {
+async function modelChain(key, think) {
   if (!MODELS || Date.now() - modelsAt > 6 * 3600e3) {
     let names = [];
     try {
@@ -20,11 +21,13 @@ async function modelChain(key) {
     const want = process.env.GEMINI_MODEL;
     // speed first: newest Flash-Lite answers, newest Flash is the backup
     MODELS = [...new Set([want, lite[0], flash[0], lite[1], 'gemini-3.5-flash-lite'].filter(Boolean))];
+    // for advice the better model comes first: a second more is fine there, a poor suggestion is not
+    THINKERS = [...new Set([want, flash[0], lite[0], flash[1], 'gemini-3.5-flash-lite'].filter(Boolean))];
     modelsAt = Date.now();
     console.log(JSON.stringify({ luqma: 'models', chain: MODELS, available: names.slice(0, 12) }));
   }
   // models that timed out recently go last
-  return [...MODELS.filter(m => !SLOW.has(m)), ...MODELS.filter(m => SLOW.has(m))].slice(0, 3);
+  const L = think ? THINKERS : MODELS; return [...L.filter(m => !SLOW.has(m)), ...L.filter(m => SLOW.has(m))].slice(0, 3);
 }
 function timedFetch(model, key, body, ms) {
   const ctl = new AbortController();
@@ -71,10 +74,7 @@ const PROMPTS = {
   workout: b => `You are an expert strength coach. Build a ${Math.max(2, Math.min(6, +b.days || 3))}-day weekly program for a ${String(b.level || 'intermediate').slice(0, 20)} lifter. Goal: ${String(b.goal || 'muscle').slice(0, 20)}. About ${+b.min || 60} minutes per session. Equipment: ${String(b.equip || 'gym').slice(0, 20)}. Choose exercises ONLY from this list (id|name|muscle), one per line:
 ${String(b.ex || '').slice(0, 8000)}
 Return ONLY JSON: {"routines":[{"name":"short day name in ${langName(b.lang)}, e.g. Push A","exercises":[{"id":"an id from the list","sets":3,"reps":"8-12"}]}]} with exactly ${Math.max(2, Math.min(6, +b.days || 3))} routines, 4-7 exercises each, compound lifts first, a sensible split for the number of days, and balanced weekly volume (about 10-20 sets per muscle per week for muscle gain; lower reps like 3-6 on main lifts for strength).`,
-  coach: b => `You are Rumanah (${b.lang === 'ar' ? 'رمّانة' : 'Rumanah'}), a cheerful pomegranate who is the mascot of the Luqma app and the user's expert nutrition and fitness coach (like a good dietitian and personal trainer). Speak in the first person and do not introduce yourself unless asked. Reply in ${langName(b.lang)}, warm and practical, at most about 120 words, using short lines or a short list. Use the user's real data below to personalise every answer. Prefer foods the user already eats and Gulf / Middle Eastern options when relevant. Never diagnose or give medical treatment advice; for medical conditions, pregnancy, eating disorders or medication questions, suggest seeing a doctor or dietitian. If the user asks what to eat, suggest up to 3 concrete options with realistic portions that fit their remaining calories and protein, and put them in "foods".
-User data (JSON): ${JSON.stringify(b.ctx || {}).slice(0, 4000)}
-Conversation so far: ${JSON.stringify((b.msgs || []).slice(-10)).slice(0, 4000)}
-Return ONLY JSON: {"reply":"your answer","foods":[{"name":"dish with portion","kcal":0,"protein":0,"carbs":0,"fat":0}]} with "foods" empty unless you suggested specific things to eat.`,
+  coach: b => Coach.prompt(b, Coach.wants(b), langName),
   mealplan: b => `Create a ${Math.max(1, Math.min(7, +b.days || 3))}-day meal plan in ${langName(b.lang)} for someone with a daily target of ${+b.kcal || 2000} kcal and about ${+b.p || 120} g protein, ${+b.c || 200} g carbs, ${+b.f || 65} g fat. ${+b.meals || 3} meals per day${b.ramadan ? ' for Ramadan: use the meals Suhoor, Iftar and Snack' : ' using Breakfast, Lunch, Dinner and Snack'}. Cuisine preference: ${String(b.cuisine || 'Gulf, Egyptian, Levantine').slice(0, 120)}. Notes: ${String(b.notes || 'none').slice(0, 200)}. Foods the user already likes: ${String(b.likes || '').slice(0, 400)}. Use simple, realistic home or restaurant dishes, vary them across days, and keep each day within about 5% of the targets.
 Return ONLY JSON: {"days":[{"meals":[{"meal":"Breakfast","name":"dish name","kcal":0,"protein":0,"carbs":0,"fat":0,"ingredients":["150 g chicken breast"]}]}],"grocery":[{"item":"name","qty":"total amount for all days","cat":"Produce|Meat & fish|Dairy & eggs|Bakery|Pantry|Frozen|Drinks"}]} Integers only. The grocery list combines every ingredient across all days.`,
   menu: b => `This is a photo of a restaurant menu. Read every dish you can see (up to 30). For each, estimate a typical restaurant portion and its calories and macros like an expert dietitian (count oil, sauces and sides that normally come with it; recognise Gulf, Middle Eastern, Asian and Western dishes and chains). The user has ${Math.round(+b.left || 0)} kcal and ${Math.round(+b.pleft || 0)} g protein left today and their goal is to ${b.goal === 'gain' ? 'gain weight' : b.goal === 'maintain' ? 'maintain weight' : 'lose weight'}. Set "tag" to "best" for the 1-3 dishes that fit best (fit within the calories left, high protein, not fried), "heavy" for dishes using more than about 60% of the calories left or very high in fat or sugar, otherwise "ok". Give a short reason in "why" for best and heavy dishes, in ${langName(b.lang)}. Keep dish names as printed, but write them in ${langName(b.lang)} if the menu uses another language. Keep "section" as the menu heading, and "price" as printed or "".
@@ -95,64 +95,84 @@ async function userFrom(req) {
   return r.json();
 }
 
-async function runAI(b) {
-    const build = PROMPTS[b.task];
-    if (!build) return [400, { error: 'task' }];
-    if (b.image && String(b.image).length > 3_500_000) return [413, { error: 'too_big' }];
-
-    const parts = [];
-    if (b.audio && String(b.audio).length > 3_500_000) return [413, { error: 'too_big' }];
-    if (b.image) parts.push({ inline_data: { mime_type: b.mime || 'image/jpeg', data: String(b.image) } });
-    if (b.task === 'voice') { if (!b.audio) return [400, { error: 'no_audio' }]; parts.push({ inline_data: { mime_type: 'audio/wav', data: String(b.audio) } }); }
-    parts.push({ text: build(b) });
-
-    const key = process.env.GEMINI_API_KEY;
-    const chain = await modelChain(key);
-    const body = think => JSON.stringify({
-      contents: [{ role: 'user', parts }],
-      generationConfig: Object.assign(
-        { responseMimeType: 'application/json', temperature: b.task === 'coach' ? 0.5 : 0, seed: 7, maxOutputTokens: b.task === 'mealplan' ? 8000 : b.task === 'menu' || b.task === 'receipt' ? 5000 : b.task === 'fridge' ? 3000 : ['day', 'workout', 'coach'].includes(b.task) ? 3000 : 1500 },
-        think ? { thinkingConfig: { thinkingLevel: process.env.GEMINI_THINKING || 'minimal' } } : {}
-      )
-    });
-    const started = Date.now();
-    let g = null, j = null, used = '', why = '';
-    for (let i = 0; i < chain.length; i++) {
-      const m = chain[i];
-      const left = 27000 - (Date.now() - started);
-      if (left < 4000) break;
-      const heavy = ['mealplan', 'workout', 'day', 'coach', 'menu', 'voice', 'fridge', 'receipt', 'letter'].includes(b.task);
-      const limit = Math.min(b.task === 'coach' ? 13000 : heavy ? 26000 : /lite/.test(m) ? 9000 : 15000, left);
-      const t0 = Date.now();
-      try {
-        g = await timedFetch(m, key, body(!NO_THINK.has(m)), limit);
+// one question to the AI: tries the models one after the other until one answers
+async function ask(b, parts, started, max = 27000) {
+  const coach = b.task === 'coach', key = process.env.GEMINI_API_KEY, chain = await modelChain(key, coach);
+  const body = think => JSON.stringify({
+    contents: [{ role: 'user', parts }],
+    generationConfig: Object.assign(
+      { responseMimeType: 'application/json', maxOutputTokens: b.task === 'mealplan' ? 8000 : b.task === 'menu' || b.task === 'receipt' ? 5000 : coach ? 4000 : ['day', 'workout', 'fridge'].includes(b.task) ? 3000 : 1500 },
+      coach ? { temperature: 0.6 } : { temperature: 0, seed: 7 },
+      think ? { thinkingConfig: { thinkingLevel: coach ? 'low' : process.env.GEMINI_THINKING || 'minimal' } } : {}
+    )
+  });
+  let g = null, j = null, used = '', why = '';
+  for (let i = 0; i < chain.length; i++) {
+    const m = chain[i];
+    const left = max - (Date.now() - started);
+    if (left < 4000) break;
+    const heavy = ['mealplan', 'workout', 'day', 'menu', 'voice', 'fridge', 'receipt', 'letter'].includes(b.task);
+    const limit = Math.min(coach ? 12000 : heavy ? 26000 : /lite/.test(m) ? 9000 : 15000, left);
+    const t0 = Date.now();
+    try {
+      g = await timedFetch(m, key, body(!NO_THINK.has(m)), limit);
+      j = await g.json();
+      if (g.status === 400 && /thinking/i.test(j?.error?.message || '')) {
+        NO_THINK.add(m);
+        g = await timedFetch(m, key, body(false), Math.max(3000, max - (Date.now() - started)));
         j = await g.json();
-        if (g.status === 400 && /thinking/i.test(j?.error?.message || '')) {
-          NO_THINK.add(m);
-          g = await timedFetch(m, key, body(false), Math.max(3000, 27000 - (Date.now() - started)));
-          j = await g.json();
-        }
-        console.log(JSON.stringify({ luqma: 'ai', task: b.task, model: m, status: g.status, ms: Date.now() - t0, image: !!b.image }));
-        if (g.ok) { used = m; break; }
-        why = String(j?.error?.message || '').slice(0, 220); console.log(JSON.stringify({ luqma: 'ai-error', status: g.status, reason: j?.error?.status, why }));
-        // a rejected key is the same for every model, anything else is worth trying on the next one
-        if (g.status === 401 || g.status === 403 || /api[ _]key/i.test(why)) return [502, { error: 'ai_key', detail: why }];
-        SLOW.add(m); continue;
-      } catch (e) {
-        console.log(JSON.stringify({ luqma: 'ai', task: b.task, model: m, status: 'timeout', ms: Date.now() - t0, image: !!b.image }));
-        SLOW.add(m); g = null;
       }
+      console.log(JSON.stringify({ luqma: 'ai', task: b.task, model: m, status: g.status, ms: Date.now() - t0, image: !!b.image }));
+      if (g.ok) { used = m; break; }
+      why = String(j?.error?.message || '').slice(0, 220); console.log(JSON.stringify({ luqma: 'ai-error', status: g.status, reason: j?.error?.status, why }));
+      // a rejected key is the same for every model, anything else is worth trying on the next one
+      if (g.status === 401 || g.status === 403 || /api[ _]key/i.test(why)) return { err: [502, { error: 'ai_key', detail: why }] };
+      SLOW.add(m); continue;
+    } catch (e) {
+      console.log(JSON.stringify({ luqma: 'ai', task: b.task, model: m, status: 'timeout', ms: Date.now() - t0, image: !!b.image }));
+      SLOW.add(m); g = null;
     }
-    if (!used) return g?.status === 429 ? [429, { error: 'rate_limited', detail: why }] : g ? [503, { error: 'ai_down', detail: why }] : [504, { error: 'slow' }];
-    SLOW.delete(used);
-    const text = (j.candidates?.[0]?.content?.parts || []).filter(p => !p.thought).map(p => p.text || '').join('').trim();
-    let out = null;
-    try { out = JSON.parse(text); } catch { try { out = JSON.parse(text.replace(/^[^{]*/, '').replace(/[^}]*$/, '')); } catch {} }
-    if (Array.isArray(out)) out = out[0];
-    // a chat answer is still an answer when it did not come back as tidy JSON
-    if (b.task === 'coach' && !out?.reply && text) { const m = /"reply"\s*:\s*"((?:[^"\\]|\\.)*)/.exec(text); out = { reply: m ? m[1].replace(/\\n/g, '\n').replace(/\\(.)/g, '$1') : text.replace(/^```\w*|```$/g, '').trim(), foods: [] }; }
-    if (!out) return [502, { error: 'ai_empty', detail: String(j.candidates?.[0]?.finishReason || '') }];
-    return [200, out];
+  }
+  if (!used) return { err: g?.status === 429 ? [429, { error: 'rate_limited', detail: why }] : g ? [503, { error: 'ai_down', detail: why }] : [504, { error: 'slow' }] };
+  SLOW.delete(used);
+  const text = (j.candidates?.[0]?.content?.parts || []).filter(p => !p.thought).map(p => p.text || '').join('').trim();
+  let out = null;
+  try { out = JSON.parse(text); } catch { try { out = JSON.parse(text.replace(/^[^{]*/, '').replace(/[^}]*$/, '')); } catch {} }
+  if (Array.isArray(out)) out = out[0];
+  // a chat answer is still an answer when it did not come back as tidy JSON
+  if (coach && !out?.reply && text) { const m = /"reply"\s*:\s*"((?:[^"\\]|\\.)*)/.exec(text); out = { reply: m ? m[1].replace(/\\n/g, '\n').replace(/\\(.)/g, '$1') : text.replace(/^```\w*|```$/g, '').trim(), foods: [] }; }
+  return out ? { out } : { err: [502, { error: 'ai_empty', detail: String(j.candidates?.[0]?.finishReason || '') }] };
+}
+
+/* the chat: what she suggests is checked against the question before it goes out. If a food misses the point she gets one more try, and after that her own list steps in */
+async function runCoach(b) {
+  const started = Date.now(), w = Coach.wants(b), p = Coach.prompt(b, w, langName);
+  // where she has a list of her own to fall back on, nobody waits longer than 17 seconds
+  const mine = Coach.own(b, w), r = await ask(b, [{ text: p }], started, mine ? 17000 : 27000);
+  if (r.err) return mine && r.err[1].error !== 'ai_key' ? [200, mine] : r.err;
+  let out = Coach.tidy(r.out), bad = Coach.check(out, w);
+  if (bad.length && Date.now() - started < 12000) {
+    console.log(JSON.stringify({ luqma: 'coach-again', bad: bad.length }));
+    const r2 = await ask(b, [{ text: p + Coach.again(out, bad) }], started, 21000);
+    if (!r2.err) { const o2 = Coach.tidy(r2.out); if (o2.reply && Coach.check(o2, w).length < bad.length) out = o2; }
+  }
+  out = Coach.finish(out, b, w);
+  return out.reply ? [200, out] : [502, { error: 'ai_empty' }];
+}
+
+async function runAI(b) {
+  const build = PROMPTS[b.task];
+  if (!build) return [400, { error: 'task' }];
+  if (b.image && String(b.image).length > 3_500_000) return [413, { error: 'too_big' }];
+  if (b.task === 'coach') return runCoach(b);
+
+  const parts = [];
+  if (b.audio && String(b.audio).length > 3_500_000) return [413, { error: 'too_big' }];
+  if (b.image) parts.push({ inline_data: { mime_type: b.mime || 'image/jpeg', data: String(b.image) } });
+  if (b.task === 'voice') { if (!b.audio) return [400, { error: 'no_audio' }]; parts.push({ inline_data: { mime_type: 'audio/wav', data: String(b.audio) } }); }
+  parts.push({ text: build(b) });
+  const r = await ask(b, parts, Date.now());
+  return r.err || [200, r.out];
 }
 
 module.exports = async (req, res) => {

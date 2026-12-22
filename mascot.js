@@ -372,12 +372,14 @@
   }
 
   // ---------- the welcome scenes ----------
+  // how big he stands in the welcome, scaled about the middle of the ground; walks and jumps cover more of it to match
+  const SIZE = .8;
   // shared walk-in: returns where he is and his walking pose until he stops
   function walkIn(t, walkEnd, pace = 1, carry) {
-    const D = 230, v = D / (walkEnd - .35 + .35 * .5);
+    const D = 230 / SIZE, v = D / (walkEnd - .35 + .35 * .5);
     const dist = t < walkEnd - .35 ? v * t : v * (walkEnd - .35) + v * .35 * (() => { const s = seg(t, walkEnd - .35, walkEnd); return s - s * s / 2; })();
-    const u = dist / 1.15 / (STEP * 2) * pace + .06, st = seg(t, walkEnd - .14, walkEnd + .22), wp = walkPose(u, st), s = seg(t, walkEnd + .05, walkEnd + .35);
-    return { x: -150 + dist, wp, st, sq: 1 - Math.sin(s * Math.PI) * .06, lean: 4 * (1 - eio(st)) - 5 * Math.sin(s * Math.PI) * (1 - s * .3) };
+    const u = (dist - D + 230) / 1.15 / (STEP * 2) * pace + .06, st = seg(t, walkEnd - .14, walkEnd + .22), wp = walkPose(u, st), s = seg(t, walkEnd + .05, walkEnd + .35);
+    return { x: 80 - D + dist, wp, st, sq: 1 - Math.sin(s * Math.PI) * .06, lean: 4 * (1 - eio(st)) - 5 * Math.sin(s * Math.PI) * (1 - s * .3) };
   }
   const SCENES = {
     // morning: walks in, stops, one thumbs up and a wink
@@ -396,7 +398,7 @@
     },
     // gym: drops in wearing a sweatband, curls a dumbbell twice, presses it overhead
     gym(t) {
-      const x = 80, fall = t < .42 ? -330 * Math.pow(1 - seg(t, 0, .42), 2) : 0;
+      const x = 80, fall = t < .42 ? -650 * Math.pow(1 - seg(t, 0, .42), 2) : 0;
       let sq = 1 - .13 * Math.sin(Math.PI * seg(t, .42, .64)) + .04 * Math.sin(Math.PI * seg(t, 2.0, 2.24));
       const rep = t < .7 ? 0 : t < 1.25 ? Math.sin(Math.PI * seg(t, .7, 1.25)) : t < 1.8 ? Math.sin(Math.PI * seg(t, 1.25, 1.8)) : 0;
       const up = back(seg(t, 1.86, 2.16)), C = curlArm(150 * eio(rep), clamp(up, 0, 1.06)), H = walkPose(0, 1), hip = hipArm(back(seg(t, .3, .7)));
@@ -408,7 +410,7 @@
     },
     // plain: pops up, looks around, blinks, a little ta-da
     plain(t) {
-      const x = 80, rise = t < .5 ? 330 * (1 - back(seg(t, 0, .5))) : 0, sq = 1 - .1 * Math.sin(Math.PI * seg(t, .46, .66)) + .05 * Math.sin(Math.PI * seg(t, 1.72, 2.0));
+      const x = 80, rise = t < .5 ? 330 * (1 - back(seg(t, 0, .5))) + 320 * Math.pow(1 - seg(t, 0, .4), 2) : 0, sq = 1 - .1 * Math.sin(Math.PI * seg(t, .46, .66)) + .05 * Math.sin(Math.PI * seg(t, 1.72, 2.0));
       const k = .5 * back(seg(t, 1.7, 2.05)), wv = 7 * Math.sin(seg(t, 2.05, 2.8) * Math.PI * 4) * (1 - seg(t, 2.05, 2.8)), Lr = thumbsArm(-1, k, 0, wv, 'open'), Rr = thumbsArm(1, k, 0, wv, 'open');
       const face = { look: t > .7 && t < 1.0 ? -7 : t > 1.0 && t < 1.32 ? 7 : 2, mouth: t > 1.7 ? 'big' : 'grin', closed: t > 1.42 && t < 1.52 ? 'down' : '', closeL: t > 2.1 ? '' : '', brows: t > 1.7 ? 'up' : '' };
       return { x, dy: rise, pose: { back: [Lr.arm, Rr.arm], legs: STAND, front: [Lr.hand, Rr.hand], bob: -6 * Math.sin(Math.PI * seg(t, 1.72, 2.02)) }, face, sq, rays: seg(t, 1.6, 2.1),
@@ -535,8 +537,8 @@
     const words = SAY[ar ? 'ar' : 'en'], say = words[mode === 'plain' && q.eve ? 'eve' : mode];
     const face = ar ? 'font-family="Tajawal, sans-serif" font-weight="800" direction="rtl"' : `font-family="Fraunces, Georgia, serif" font-weight="900"`;
     return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 520"><defs>${defs()}</defs>${bg}${hang}
-      <ellipse cx="${fx(x + 100)}" cy="360" rx="${fx(72 * (1 + bob / 60) * (1 - Math.min(.6, Math.abs(dy) / 500)))}" ry="8" fill="#1A0D12" opacity="${night || o.dark ? .38 : .2}"/>
-      <g transform="translate(${fx(x - 15)} ${fx(56 + dy)}) scale(1.15) translate(100 250) scale(${fx(2 - sq)} ${fx(sq)}) translate(-100 -250)">${body(S.pose, S.face, { inked: o.inked !== false })}</g>${sparks}${zz}
+      <g transform="translate(180 360) scale(${SIZE}) translate(-180 -360)"><ellipse cx="${fx(x + 100)}" cy="360" rx="${fx(72 * (1 + bob / 60) * (1 - Math.min(.6, Math.abs(dy) / 500)))}" ry="8" fill="#1A0D12" opacity="${night || o.dark ? .38 : .2}"/>
+      <g transform="translate(${fx(x - 15)} ${fx(56 + dy)}) scale(1.15) translate(100 250) scale(${fx(2 - sq)} ${fx(sq)}) translate(-100 -250)">${body(S.pose, S.face, { inked: o.inked !== false })}</g>${sparks}${zz}</g>
       <g transform="translate(180 ${ar ? 446 : 444}) scale(${fx(Math.max(0, name))})"><text text-anchor="middle" ${face} font-size="${ar ? 74 : 62}" fill="${fg}">${ar ? 'لقمة' : 'Luqma'}</text></g>
       <text x="180" y="${fx((ar ? 488 : 482) + 8 * (1 - sub))}" text-anchor="middle" ${face} font-size="${ar ? 27 : 25}" fill="${fg2}" opacity="${fx(sub)}">${say}</text></svg>`;
   }

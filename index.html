@@ -51,6 +51,8 @@ button{cursor:pointer;border:0;background:none;padding:0}
 input,select,textarea{font-size:16px;border:1.5px solid var(--line);background:var(--card2);border-radius:14px;padding:12px 14px;width:100%;outline:0}
 input:focus,select:focus,textarea:focus{border-color:var(--ink)}
 :focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+/* search boxes: the ring goes round the whole box */
+.sbox input:focus-visible{outline:none}.sbox:focus-within{box-shadow:0 0 0 2px var(--acc)}
 svg.i{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;flex:none}
 .app{max-width:440px;margin:0 auto;min-height:100dvh;padding:calc(env(safe-area-inset-top) + 14px) 16px 120px;position:relative}
 .card{background:var(--card);border-radius:var(--r);padding:16px}

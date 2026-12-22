@@ -1049,16 +1049,18 @@ html.sp-on body>*:not(#splash){visibility:hidden!important}html.sp-on body::befo
       <div class="pc-stats"><div><b class="num" id="psW">–</b><span data-i="current">Current</span></div><div><b class="num" id="psG">–</b><span data-i="target">Goal</span></div><div><b class="num" id="psB">–</b><span>BMI</span></div><div><b class="num" id="psL">–</b><span id="psLl" data-i="lostL">Lost</span></div></div>
       <div class="pc-chips"><span class="chip2"><svg class="i"><use href="#i-flame"/></svg><b class="num" id="pStk">0</b> <span data-i="dayStreak">day streak</span></span><span class="chip2"><svg class="i"><use href="#i-check"/></svg><b class="num" id="pDays">0</b> <span data-i="daysLogged">days logged</span></span></div>
     </div>
+    <div class="sec">
     <button class="plan2" id="planCard">
       <div class="p2h"><b data-i="yourPlan">Your daily plan</b><span class="edit"><svg class="i"><use href="#i-pen"/></svg><span data-i="edit">Edit</span></span></div>
       <div class="p2b"><div class="p2ring" id="p2ring"></div><div class="p2m" id="p2m"></div></div>
     </button>
-    <div class="sgrp" data-i="sPlan">Plan</div>
     <div class="list">
       <button class="row" data-scr="goalScr"><span class="ic"><svg class="i"><use href="#i-target"/></svg></span><span data-i="goalsPlan">Goals &amp; plan</span><svg class="i r flip"><use href="#i-next"/></svg></button>
       <button class="row" id="healthBtn"><span class="ic"><svg class="i"><use href="#i-heart"/></svg></span><span data-i="healthRow">Apple Health &amp; band</span><span class="r" id="healthV"></span></button>
     </div>
-    <div class="sgrp" data-i="sApp">App</div>
+    </div>
+    <div class="sec">
+    <div class="sh"><h3 data-i="sApp">App</h3></div>
     <div class="list">
       <button class="row" data-scr="notifScr"><span class="ic"><svg class="i"><use href="#i-bell"/></svg></span><span data-i="notifs">Notifications</span><span class="r" id="notifV"></span></button>
       <button class="row" data-scr="apprScr"><span class="ic"><svg class="i"><use href="#i-palette"/></svg></span><span data-i="appearance">Appearance</span><span class="r" id="apprV"></span></button>
@@ -1066,10 +1068,13 @@ html.sp-on body>*:not(#splash){visibility:hidden!important}html.sp-on body::befo
       <button class="row" id="langBtn"><span class="ic"><svg class="i"><use href="#i-globe"/></svg></span><span data-i="language">Language</span><span class="r" id="langV">English</span></button>
       <button class="row" id="instBtn" hidden><span class="ic"><svg class="i"><use href="#i-desk"/></svg></span><span id="instTxt" data-i="install">Install app</span></button>
     </div>
-    <div class="sgrp" data-i="sData">Data &amp; account</div>
+    </div>
+    <div class="sec">
+    <div class="sh"><h3 data-i="sData">Data &amp; account</h3></div>
     <div class="list">
       <button class="row" id="csvBtn"><span class="ic"><svg class="i"><use href="#i-dl"/></svg></span><span data-i="csv">Export data (CSV)</span></button>
       <button class="row" id="outBtn"><span class="ic"><svg class="i flip"><use href="#i-back"/></svg></span><span data-i="signOut">Sign out</span><span class="r" id="whoami"></span></button>
+    </div>
     </div>
     <p class="mut" style="font-size:13px;margin:14px 6px" data-i="disclaimer">AI and barcode values are estimates. Check labels when accuracy matters.</p>
   </section>
@@ -4199,13 +4204,13 @@ svg.i{stroke-width:1.8;filter:url(#ink)}
 .gweek .mmap{transform:none!important;margin-bottom:0!important;opacity:1!important}
 
 /* home section cards */
-:is(#v-home,#v-prog,#v-gym) div.sec{background:var(--card);border:0;border-radius:20px;padding:2px 16px 16px;margin-top:14px!important;box-shadow:0 0 0 1px var(--line),0 12px 26px -16px rgba(21,24,41,.22)}
-:root[data-theme=dark] :is(#v-home,#v-prog,#v-gym) div.sec{box-shadow:0 0 0 1px var(--line),0 12px 26px -14px rgba(0,0,0,.5)}
-@media (prefers-color-scheme:dark){:root:not([data-theme=light]) :is(#v-home,#v-prog,#v-gym) div.sec{box-shadow:0 0 0 1px var(--line),0 12px 26px -14px rgba(0,0,0,.5)}}
-:is(#v-home,#v-prog,#v-gym) .sec>.sh{margin-top:12px!important;padding-bottom:8px!important;border-bottom:1px solid var(--line)!important}
-:is(#v-home,#v-prog,#v-gym) .sec>.sh h3{font-size:24px!important}
+:is(#v-home,#v-prog,#v-gym,#v-prof) div.sec{background:var(--card);border:0;border-radius:20px;padding:2px 16px 16px;margin-top:14px!important;box-shadow:0 0 0 1px var(--line),0 12px 26px -16px rgba(21,24,41,.22)}
+:root[data-theme=dark] :is(#v-home,#v-prog,#v-gym,#v-prof) div.sec{box-shadow:0 0 0 1px var(--line),0 12px 26px -14px rgba(0,0,0,.5)}
+@media (prefers-color-scheme:dark){:root:not([data-theme=light]) :is(#v-home,#v-prog,#v-gym,#v-prof) div.sec{box-shadow:0 0 0 1px var(--line),0 12px 26px -14px rgba(0,0,0,.5)}}
+:is(#v-home,#v-prog,#v-gym,#v-prof) .sec>.sh{margin-top:12px!important;padding-bottom:8px!important;border-bottom:1px solid var(--line)!important}
+:is(#v-home,#v-prog,#v-gym,#v-prof) .sec>.sh h3{font-size:24px!important}
 /* Progress and Gym: cards that draw their own title wear the same header */
-:is(#v-prog,#v-gym) .sec>.sh,:is(#v-prog,#v-gym) .sec.card>.h:first-child,#v-prog .sec>.card>.h:first-child,#v-prog .led .lh,#v-prog .stc .sth{display:flex;align-items:center;justify-content:space-between;gap:10px;min-height:40px;margin:12px 0 14px!important;padding-bottom:8px;border-bottom:1px solid var(--line)}
+:is(#v-prog,#v-gym,#v-prof) .sec>.sh,#v-prof .p2h,:is(#v-prog,#v-gym) .sec.card>.h:first-child,#v-prog .sec>.card>.h:first-child,#v-prog .led .lh,#v-prog .stc .sth{display:flex;align-items:center;justify-content:space-between;gap:10px;min-height:40px;margin:12px 0 14px!important;padding-bottom:8px;border-bottom:1px solid var(--line)}
 :is(#v-prog,#v-gym) .sec.card>.h:first-child b,#v-prog .sec>.card>.h:first-child b,#v-prog .led .lh b,#v-prog .sec.stc>div.sth>b:first-child{font:400 24px/1.15 var(--serif)!important;letter-spacing:-.01em;color:var(--ink)!important}
 #v-prog .sec>.card{border:0;margin:0!important;padding:0}
 #v-prog .sec .chip{flex:none}
@@ -4217,6 +4222,8 @@ svg.i{stroke-width:1.8;filter:url(#ink)}
 :lang(ar) :is(#v-prog,#v-gym,#v-prof)>.top .logo{font:800 29px/1.3 Tajawal,sans-serif;letter-spacing:0}
 :lang(ar) #v-prog .scale{background-image:linear-gradient(270deg,#4aa3df 0 18%,#2e9e5b 18% 50%,#e8a317 50% 75%,#d4214f 75%)}
 :lang(ar) .rtc .play svg{transform:scaleX(-1)}#v-prog .sec .sh>.num{white-space:nowrap;font-size:13px}
+#v-prof .plan2{border:0;margin:0;padding:0;background:none;box-shadow:none;width:100%}#v-prof .p2h>b{font:400 24px/1.15 var(--serif)!important;letter-spacing:-.01em;color:var(--ink)}:lang(ar) #v-prof .p2h>b{font:800 24px/1.25 Tajawal,sans-serif!important;letter-spacing:0}
+#v-prof .sec .list{border:0;margin:0}#v-prof .sec .sh{margin-bottom:0!important}#v-prof .sec .plan2+.list{margin-top:14px;border-top:1px solid var(--line)}#v-prof .sec .row:last-of-type{border-bottom:0}#v-prof div.sec{padding-bottom:4px}:lang(ar) svg.flip{transform:scaleX(-1)}#v-prof .row>span:not(.ic):not(.r){flex:none}#v-prof .row>span.r{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 #v-gym #gRcv{padding-top:16px;cursor:pointer}
 #v-gym .tools3{margin-top:0;gap:8px}#v-gym .tools3 button{background:var(--bg)}
 #v-gym .rtc,#v-gym .hic{background:var(--bg);box-shadow:none}#v-gym .sec .emp2{background:none;box-shadow:none}

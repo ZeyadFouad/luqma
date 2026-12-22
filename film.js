@@ -7,8 +7,9 @@
 'use strict';
 var STORE='luqma-film',
  // hold: wait here until the app is ready · open: the cover starts to open · end: she has left the screen
- // every film comes in two sizes: src for ordinary screens, and one named -2 at the full 1170 x 2536 of a phone with 3 pixels per point
+ // hi: the film at the full 1170 x 2536 of a phone with 3 pixels per point · src: a smaller one for phones that can't play that (not every scene has one)
  // m: how teal a pixel must be to take the theme colour, how soft that border is, and how much of the colour it takes
+ // pale: how teal a pixel must be to take the full colour; paler ones (clear glass) only take a hint
  // ref: the light that becomes the theme colour (r2: in the large file) · dk: how much of that colour is left in dark mode · bg: the average of the first picture (part theme colour, part its own)
  // knock: the cover can bulge while the film loads · shake: it trembles while it waits
  SC={
@@ -17,19 +18,23 @@ var STORE='luqma-film',
   blind:  {src:'/w/blind-1.mp4',  hi:'/w/blind-2.mp4',still:'/w/blind-2.jpg',  hold:.92, open:1.06,end:3.83,ref:.1695,r2:.1703,dk:.40,m:[.035,.1],bg:[.555,.086,.134,.106],shake:1},
   shutter:{src:'/w/shutter-1.mp4',hi:'/w/shutter-2.mp4',still:'/w/shutter-2.jpg',hold:.10, open:.23, end:3.80,ref:.1050,r2:.0971,dk:.42,bg:[.99,.001,.002,.002],knock:1,shake:1},
   biscuit:{src:'/w/biscuit-1.mp4',hi:'/w/biscuit-2.mp4',still:'/w/biscuit-2.jpg',hold:.72, open:.86, end:3.83,ref:.3454,r2:.3473,dk:.62,m:[.07,.16],bg:[.787,.106,.128,.115],knock:1},
-  blanket:{src:'/w/blanket-1.mp4',hi:'/w/blanket-2.mp4',still:'/w/blanket-2.jpg',hold:0,   open:.06, end:3.93,ref:.0858,r2:.0873,dk:.45,m:[.06,.15],bg:[.758,.023,.045,.042],knock:1},
-  moon:   {src:'/w/moon-1b.mp4',  hi:'/w/moon-2b.mp4',still:'/w/moon-2.jpg',  hold:1.80,open:2.0, end:3.76,ref:.1300,dk:.75,bg:[.173,.034,.031,.022]},
-  lantern:{src:'/w/lantern-1.mp4',hi:'/w/lantern-2.mp4',still:'/w/lantern-2.jpg',hold:1.60,open:1.86,end:3.83,ref:.1600,dk:.60,bg:[.006,.061,.042,.024]}
+  blanket:{src:'/w/blanket-1b.mp4',hi:'/w/blanket-2b.mp4',still:'/w/blanket-2.jpg',hold:0,   open:.06, end:3.93,ref:.0858,r2:.0873,dk:.45,m:[.06,.15],bg:[.758,.023,.045,.042],knock:1},
+  moon:   {src:'/w/moon-1c.mp4',  hi:'/w/moon-2c.mp4',still:'/w/moon-2.jpg',  hold:1.80,open:2.0, end:3.76,ref:.1300,dk:.75,bg:[.173,.034,.031,.022]},
+  lantern:{src:'/w/lantern-1.mp4',hi:'/w/lantern-2.mp4',still:'/w/lantern-2.jpg',hold:1.60,open:1.86,end:3.83,ref:.1600,dk:.60,bg:[.006,.061,.042,.024]},
+  punch:  {hi:'/w/punch-2.mp4',  still:'/w/punch-2.jpg',  hold:1.07,open:2.17,end:3.78,ref:.1600,dk:.60,m:[.03,.1],pale:.62,bg:[.170,.085,.065,.066]},
+  splat:  {hi:'/w/splat-2.mp4',  still:'/w/splat-2.jpg',  hold:1.07,open:1.15,end:3.74,ref:.2441,dk:.45,bg:[.966,.011,.004,.005]},
+  cannon: {hi:'/w/cannon-2.mp4', still:'/w/cannon-2.jpg', hold:1.10,open:1.62,end:3.66,ref:.2000,dk:.70,bg:[.003,.240,.127,.117]},
+  drum:   {hi:'/w/drum-2.mp4',   still:'/w/drum-2.jpg',   hold:1.24,open:1.50,end:3.70,ref:.1600,dk:.70,m:[.03,.12,.86],bg:[.086,.057,.040,.033],shake:1}
  },
  // the parts of the day and their scenes
- SETS={rip:['rip'],morning:['karak','blind'],gym:['shutter'],plain:['biscuit','rip'],bed:['moon','blanket'],ramadan:['lantern']},
+ SETS={rip:['rip'],morning:['karak','blind'],gym:['shutter','punch'],plain:['biscuit','splat','rip'],bed:['moon','blanket'],ramadan:['lantern','cannon','drum'],iftar:['cannon','lantern'],suhoor:['drum','lantern']},
  F=window.Film={on:null,off:false,scenes:SC,sets:SETS};
 function store(k,v){try{if(v===undefined)return JSON.parse(localStorage.getItem(k)||'null');localStorage.setItem(k,JSON.stringify(v))}catch(e){}return null}
 
 // which part of the day it is. Without a known gym hour, early evening mixes the gym scenes in with the daytime ones
 F.part=function(d,h){
  h=h||{};var t=d.getHours()+d.getMinutes()/60;
- if(h.ramadan)return'ramadan';
+ if(h.ramadan){var fj=h.fajr||5.5,mg=h.maghrib||18.5;return t<fj+.5||t>=23.5?'suhoor':t>=mg-1&&t<mg+2.5?'iftar':'ramadan'}
  if(t>=21.5||t<4)return'bed';
  if(h.gymFrom!=null&&t>=h.gymFrom&&t<h.gymTo)return'gym';
  if(t<11)return'morning';
@@ -46,13 +51,13 @@ F.next=function(part,any){
  T[part]=L.indexOf(n);T.last=n;store('luqma.spTurn',T);return n};
 
 F.can=function(n){
- if(!SC[n]||F.off||!window.WebGLRenderingContext||!window.fetch)return false;
+ if(!SC[n]||F.off||!window.WebGLRenderingContext||!window.fetch||!SC[n].src&&!F.big())return false;
  if(matchMedia('(prefers-reduced-motion: reduce)').matches||innerWidth/innerHeight>.8)return false;
  var v=document.createElement('video');return !!(v.canPlayType&&v.canPlayType('video/mp4; codecs="avc1.640033"'))};
 
-// the large file for screens that can show it, unless this phone could not keep up with it in the last two weeks
-F.big=function(){return(window.devicePixelRatio||1)>=2.5&&!(Date.now()-(store('luqma.lite')||0)<12096e5)};
-F.file=function(n){var S=SC[n];return S.hi&&F.big()?S.hi:S.src};
+// the large file, unless the screen is a simple one or this phone could not keep up with it in the last two weeks
+F.big=function(){return(window.devicePixelRatio||1)>=1.8&&!(Date.now()-(store('luqma.lite')||0)<12096e5)};
+F.file=function(n){var S=SC[n];return F.big()?S.hi:S.src||S.hi};
 // the file is kept on the phone after the first time, so later opens start at once and work offline. It joins the list of scenes once it is really there
 function film(u,n){
  var ok=function(b){if(!b||b.size<1e5||!/video|octet/.test(b.type))throw Error('film');return b},
@@ -62,11 +67,11 @@ function film(u,n){
 // the list of films on the phone, by file. Only one size of a scene is kept. A film that was improved has a new file name, so phones fetch it again
 function drop(u){var h=(store('luqma.films')||[]).filter(function(x){return x!==u});store('luqma.films',h);if(window.caches)caches.open(STORE).then(function(c){c.delete(u)}).catch(function(){});return h}
 function got(n,u){var S=SC[n],big=u===S.hi,h=store('luqma.films')||[];if(!big&&F.big()&&h.indexOf(S.hi)>=0)return;
- h=drop(big?S.src:S.hi);if(h.indexOf(u)<0)store('luqma.films',h.concat(u))}
+ h=S.src?drop(big?S.src:S.hi):h;if(h.indexOf(u)<0)store('luqma.films',h.concat(u))}
 function kept(n){var h=store('luqma.films')||[],S=SC[n];return h.indexOf(S.hi)>=0?S.hi:h.indexOf(S.src)>=0?S.src:null}
 // throw away films that no scene uses any more, and make the list match what is really there
 function tidy(){return window.caches?caches.open(STORE).then(function(c){return c.keys().then(function(ks){
- var use={},h=[];Object.keys(SC).forEach(function(n){use[SC[n].hi]=use[SC[n].src]=1});
+ var use={},h=[];Object.keys(SC).forEach(function(n){use[SC[n].hi]=1;if(SC[n].src)use[SC[n].src]=1});
  ks.forEach(function(r){var u=new URL(r.url).pathname;if(use[u])h.push(u);else c.delete(r)});store('luqma.films',h)})}).catch(function(){}):Promise.resolve()}
 function has(n){return kept(n)===F.file(n)}
 // the scenes that can play right now without a connection
@@ -74,7 +79,7 @@ F.kept=function(){return Object.keys(SC).filter(function(n){return F.can(n)&&kep
 F.warm=function(n){var u=F.file(n);return F.can(n)?film(u,n).catch(function(){}):Promise.resolve()};
 // quietly put the next few scenes on the phone: the rest of this part of the day, then the parts that follow
 F.stock=function(part,max){
- var o=['morning','plain','evening','bed'],i=o.indexOf(part),L=list(part).slice();
+ var o=/ram|ift|suh/.test(part)?['suhoor','ramadan','iftar','bed']:['morning','plain','evening','bed'],i=o.indexOf(part),L=list(part).slice();
  for(var k=1;k<4;k++)L=L.concat(list(o[(Math.max(0,i)+k)%4]));
  return tidy().then(function(){
   L=L.filter(function(n,j){return L.indexOf(n)===j&&F.can(n)&&!has(n)}).slice(0,max||3);
@@ -88,7 +93,7 @@ function cover(hex,dark,S){return rgb(hex).map(function(x){return toLin(x)*(dark
 F.base=function(n,hex,dark){var S=SC[n],b=S.bg;return'rgb('+cover(hex,dark,S).map(function(x,i){return Math.round(toS(x*b[0]+b[i+1])*255)}).join(',')+')'};
 
 var VS='attribute vec2 a;varying vec2 v;void main(){v=vec2(a.x*.5+.5,.5-a.y*.5);gl_Position=vec4(a,0.,1.);}',
- FS='precision highp float;varying vec2 v;uniform sampler2D T;uniform vec3 C;uniform float R,K,P,J;uniform vec4 B;uniform vec3 M;'+
+ FS='precision highp float;varying vec2 v;uniform sampler2D T;uniform vec3 C;uniform float R,K,P,J,N;uniform vec4 B;uniform vec3 M;'+
  'vec3 L(vec3 x){return mix(x/12.92,pow((x+.055)/1.055,vec3(2.4)),step(.04045,x));}'+
  'vec3 S(vec3 x){return mix(x*12.92,1.055*pow(max(x,vec3(1e-5)),vec3(1./2.4))-.055,step(.0031308,x));}'+
  'void main(){vec2 q=v*B.xy+B.zw;float g=0.;'+
@@ -96,8 +101,10 @@ var VS='attribute vec2 a;varying vec2 v;void main(){v=vec2(a.x*.5+.5,.5-a.y*.5);
  'if(K>0.){vec2 d=(q-vec2(.5,.47))*vec2(.4615,1.);float h=exp(-dot(d,d)/.006);q-=(q-vec2(.5,.47))*h*K*.14;g=dot(-d,vec2(.6,.8))*h*K*7.;}'+
  'q.x=clamp(q.x+J,.0015,.9985);q.y=clamp(q.y,.001,.999);vec3 c;float a=1.;'+
  'if(P>.5){c=texture2D(T,vec2(q.x*.5,q.y)).rgb;a=clamp((texture2D(T,vec2(.5+q.x*.5,q.y)).g-.02)/.95,0.,1.);}else c=texture2D(T,q).rgb;'+
- 'vec3 u=min(c/max(a,.05),vec3(1.));float m=max(u.g,u.b);m=clamp(((m-u.r)/(m+.02)-M.x)/M.y,0.,1.)*clamp((m-.045)/.06,0.,1.)*M.z;'+
- 'float k=dot(L(u),vec3(.2126,.7152,.0722))/R*(1.+g);vec3 y=S(clamp(C*k+clamp(k-1.6,0.,4.)*.06,0.,1.));'+
+ 'vec3 u=min(c/max(a,.05),vec3(1.));float x=max(u.g,u.b),s=(x-u.r)/(x+.02),m=clamp((s-M.x)/M.y,0.,1.)*clamp((x-.045)/.06,0.,1.)*M.z;'+
+ 'float k=dot(L(u),vec3(.2126,.7152,.0722))/R*(1.+g);float h=clamp(k-1.6,0.,4.)*.06;vec3 y=S(clamp(C*k+h,0.,1.));'+
+ // clear glass only takes a hint of the colour: the paler the pixel was, the paler it stays
+ 'if(N>0.)y=mix(S(vec3(clamp(dot(C,vec3(.2126,.7152,.0722))*k+h,0.,1.))),y,clamp(s/N,0.,1.));'+
  'u=mix(u,y,m);u+=(fract(52.9829189*fract(dot(gl_FragCoord.xy,vec2(.06711056,.00583715))))-.5)/200.;gl_FragColor=vec4(clamp(u,0.,1.)*a,a);}';
 
 function program(gl){
@@ -116,7 +123,7 @@ F.start=function(n,o){
  gl.enableVertexAttribArray(0);gl.bindAttribLocation(p,0,'a');var al=gl.getAttribLocation(p,'a');gl.enableVertexAttribArray(al);gl.vertexAttribPointer(al,2,gl.FLOAT,false,0,0);
  gl.bindTexture(gl.TEXTURE_2D,gl.createTexture());[[gl.TEXTURE_WRAP_S,gl.CLAMP_TO_EDGE],[gl.TEXTURE_WRAP_T,gl.CLAMP_TO_EDGE],[gl.TEXTURE_MIN_FILTER,gl.LINEAR],[gl.TEXTURE_MAG_FILTER,gl.LINEAR]].forEach(function(x){gl.texParameteri(gl.TEXTURE_2D,x[0],x[1])});
  var U=function(k){return gl.getUniformLocation(p,k)},uK=U('K'),uP=U('P'),uJ=U('J'),uR=U('R'),C=cover(o.color,o.dark,S),fa=720/1560,sa=cv.width/cv.height;
- gl.uniform3f(U('C'),C[0],C[1],C[2]);var mk=S.m||[.16,.3];gl.uniform3f(U('M'),mk[0],mk[1],mk[2]||1);gl.viewport(0,0,cv.width,cv.height);gl.clearColor(0,0,0,0);
+ gl.uniform3f(U('C'),C[0],C[1],C[2]);var mk=S.m||[.16,.3];gl.uniform3f(U('M'),mk[0],mk[1],mk[2]||1);gl.uniform1f(U('N'),S.pale||0);gl.viewport(0,0,cv.width,cv.height);gl.clearColor(0,0,0,0);
  if(sa<fa)gl.uniform4f(U('B'),sa/fa,1,(1-sa/fa)/2,0);else gl.uniform4f(U('B'),1,fa/sa,0,(1-fa/sa)*.5);
 
  var t0=performance.now(),ready=false,prepped=0,playing=false,held=0,open=false,over=false,video=false,skip=false,raf=0,url=null,cb=null,last=-1,lastMove=t0,have=false,gone=false,file=F.file(n),fresh=true,upAt=0,fr=0,frT=0,prev=0,UA=navigator.userActivation,loud=!!o.sound&&(!UA||UA.hasBeenActive),im=new Image(),vd=document.createElement('video');
@@ -163,7 +170,7 @@ F.start=function(n,o){
  vd.addEventListener('playing',function(){if(!playing){playing=true;lastMove=performance.now()}});
  if(vd.requestVideoFrameCallback)(function next(){vd.requestVideoFrameCallback(function(){fresh=true;if(!over)next()})})();
  // the large file did not work on this phone: remember it and go on with the small one
- function lesser(e){if(over)return;if(file!==S.hi||playing)return fail(e&&e.name);store('luqma.lite',Date.now());drop(S.hi);swap(S.src)}
+ function lesser(e){if(over)return;if(file!==S.hi||playing)return fail(e&&e.name);store('luqma.lite',Date.now());drop(S.hi);if(!S.src)return fail('file');swap(S.src)}
  function swap(u){file=u;if(url)URL.revokeObjectURL(url);url=null;load()}
  vd.addEventListener('error',function(){if(!playing&&vd.getAttribute('src'))lesser(vd.error)});
  function load(){var mine=file,k=kept(n);

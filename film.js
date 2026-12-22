@@ -20,10 +20,10 @@ var STORE='luqma-film',
   blanket:{src:'/w/blanket-1.mp4',hi:'/w/blanket-2.mp4',still:'/w/blanket-2.jpg',hold:0,   open:.06, end:3.93,ref:.0858,r2:.0873,dk:.45,m:[.06,.15],bg:[.758,.023,.045,.042],knock:1},
   moon:   {src:'/w/moon-1b.mp4',  hi:'/w/moon-2b.mp4',still:'/w/moon-2.jpg',  hold:1.80,open:2.0, end:3.76,ref:.1300,dk:.75,bg:[.173,.034,.031,.022]},
   lantern:{src:'/w/lantern-1.mp4',hi:'/w/lantern-2.mp4',still:'/w/lantern-2.jpg',hold:1.60,open:1.86,end:3.83,ref:.1600,dk:.60,bg:[.006,.061,.042,.024]},
-  punch:  {hi:'/w/punch-2.mp4',  still:'/w/punch-2.jpg',  hold:1.07,open:2.17,end:3.78,ref:.0731,dk:.60,bg:[.280,.087,.082,.083]},
+  punch:  {hi:'/w/punch-2.mp4',  still:'/w/punch-2.jpg',  hold:1.07,open:2.17,end:3.78,ref:.1600,dk:.60,m:[.03,.1],bg:[.160,.060,.040,.040]},
   splat:  {hi:'/w/splat-2.mp4',  still:'/w/splat-2.jpg',  hold:1.07,open:1.15,end:3.74,ref:.2441,dk:.45,bg:[.966,.011,.004,.005]},
   cannon: {hi:'/w/cannon-2.mp4', still:'/w/cannon-2.jpg', hold:1.10,open:1.62,end:3.66,ref:.2000,dk:.70,bg:[.003,.240,.127,.117]},
-  drum:   {hi:'/w/drum-2.mp4',   still:'/w/drum-2.jpg',   hold:1.24,open:1.50,end:3.70,ref:.1600,dk:.70,bg:[.064,.060,.044,.036],shake:1}
+  drum:   {hi:'/w/drum-2.mp4',   still:'/w/drum-2.jpg',   hold:1.24,open:1.50,end:3.70,ref:.1600,dk:.70,m:[.03,.12,.86],bg:[.064,.060,.044,.036],shake:1}
  },
  // the parts of the day and their scenes
  SETS={rip:['rip'],morning:['karak','blind'],gym:['shutter','punch'],plain:['biscuit','splat','rip'],bed:['moon','blanket'],ramadan:['lantern','cannon','drum'],iftar:['cannon','lantern'],suhoor:['drum','lantern']},

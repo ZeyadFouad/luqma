@@ -23,7 +23,7 @@ var STORE='luqma-film',
   punch:  {hi:'/w/punch-2.mp4',  still:'/w/punch-2.jpg',  hold:1.07,open:2.17,end:3.78,ref:.0731,dk:.60,bg:[.280,.087,.082,.083]},
   splat:  {hi:'/w/splat-2.mp4',  still:'/w/splat-2.jpg',  hold:1.07,open:1.15,end:3.74,ref:.2441,dk:.45,bg:[.966,.011,.004,.005]},
   cannon: {hi:'/w/cannon-2.mp4', still:'/w/cannon-2.jpg', hold:1.10,open:1.62,end:3.66,ref:.2000,dk:.70,bg:[.003,.240,.127,.117]},
-  drum:   {hi:'/w/drum-2.mp4',   still:'/w/drum-2.jpg',   hold:1.24,open:1.50,end:3.70,ref:.0600,dk:.70,bg:[0,0,0,0],shake:1}
+  drum:   {hi:'/w/drum-2.mp4',   still:'/w/drum-2.jpg',   hold:1.24,open:1.50,end:3.70,ref:.1600,dk:.70,bg:[.064,.060,.044,.036],shake:1}
  },
  // the parts of the day and their scenes
  SETS={rip:['rip'],morning:['karak','blind'],gym:['shutter','punch'],plain:['biscuit','splat','rip'],bed:['moon','blanket'],ramadan:['lantern','cannon','drum'],iftar:['cannon','lantern'],suhoor:['drum','lantern']},

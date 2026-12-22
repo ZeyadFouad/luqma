@@ -1,1 +1,1 @@
-{"regions": ["sin1"], "functions": {"api/ai.js": {"maxDuration": 30}, "api/cron.js": {"maxDuration": 30}, "api/log.js": {"maxDuration": 30}}}
+{"regions": ["sin1"], "functions": {"api/ai.js": {"maxDuration": 30}, "api/cron.js": {"maxDuration": 30}, "api/log.js": {"maxDuration": 30}}, "rewrites": [{"source": "/w/rip-1.mp4", "destination": "https://d2ol7oe51mr4n9.cloudfront.net/user_3NpEMz4frmKMbY7sHyu4KqVIxG1/25a02f8c-90c8-42ed-8ccd-15b13a5262c3.mp4"}]}

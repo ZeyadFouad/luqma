@@ -1,17 +1,17 @@
 // Luqma service worker: caches the app shell so it opens instantly and offline.
-const CACHE = 'luqma-v50';
-const SHELL = ['/', '/index.html', '/manifest.webmanifest', '/icon.svg', '/icon-192.png', '/apple-touch-icon.png', '/mascot.js', '/fraunces-latin-900-normal.woff2',
+const CACHE = 'luqma-v51', FILM = 'luqma-film';
+const SHELL = ['/', '/index.html', '/manifest.webmanifest', '/icon.svg', '/icon-192.png', '/apple-touch-icon.png', '/mascot.js', '/film.js', '/w/rip-1.jpg', '/w/face-1.webp', '/fraunces-latin-900-normal.woff2',
   '/ibm-plex-sans-latin-400-normal.woff2', '/ibm-plex-sans-latin-500-normal.woff2', '/ibm-plex-sans-latin-600-normal.woff2', '/ibm-plex-sans-latin-700-normal.woff2', '/gloock-latin-400-normal.woff2', '/zxing.min.js', '/supabase.min.js', '/foods.js', '/exercises.js', '/bodies/map.js', '/bodies/male-front-light.webp', '/bodies/male-back-light.webp', '/bodies/male-front-dark.webp', '/bodies/male-back-dark.webp', '/tajawal-arabic-400-normal.woff2', '/tajawal-arabic-500-normal.woff2', '/tajawal-arabic-700-normal.woff2', '/tajawal-arabic-800-normal.woff2'];
 
 self.addEventListener('install', e => {
   e.waitUntil(caches.open(CACHE).then(c => c.addAll(SHELL)).then(() => self.skipWaiting()));
 });
 self.addEventListener('activate', e => {
-  e.waitUntil(caches.keys().then(ks => Promise.all(ks.filter(k => k !== CACHE).map(k => caches.delete(k)))).then(() => self.clients.claim()));
+  e.waitUntil(caches.keys().then(ks => Promise.all(ks.filter(k => k !== CACHE && k !== FILM).map(k => caches.delete(k)))).then(() => self.clients.claim()));
 });
 self.addEventListener('fetch', e => {
   const u = new URL(e.request.url);
-  if (e.request.method !== 'GET' || u.origin !== location.origin || u.pathname.startsWith('/api/')) return;
+  if (e.request.method !== 'GET' || u.origin !== location.origin || u.pathname.startsWith('/api/') || u.pathname.endsWith('.mp4')) return; // the welcome film keeps its own copy (film.js)
   // network first for the page, so updates arrive; cache as fallback
   e.respondWith(
     fetch(e.request).then(r => {

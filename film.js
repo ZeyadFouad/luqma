@@ -1,0 +1,112 @@
+/* Film welcome: a short 3D scene with Rumanah, played over the real page.
+   Each film file holds the colour on its left half and a see-through mask on its right half. A small WebGL shader
+   paints the cover (the paper) in the user's theme colour and lets the page show wherever the mask is open.
+   If anything is missing (no WebGL, Low Power Mode, no file) it steps aside and the drawn welcome plays instead. */
+(function(){
+'use strict';
+var STORE='luqma-film',
+ // hold: wait here until the app is ready · open: the cover starts to open · end: she has left the screen · cut: where the short version starts · ref: average light of the cover
+ SC={rip:{src:'/w/rip-1.mp4',still:'/w/rip-1.jpg',hold:1.27,open:1.42,end:3.66,cut:.80,ref:.1495}},
+ F=window.Film={on:null,off:false,scenes:SC};
+
+F.can=function(n){
+ if(!SC[n]||F.off||!window.WebGLRenderingContext||!window.fetch)return false;
+ if(matchMedia('(prefers-reduced-motion: reduce)').matches||innerWidth/innerHeight>.8)return false;
+ var v=document.createElement('video');return !!(v.canPlayType&&v.canPlayType('video/mp4; codecs="avc1.640033"'))};
+
+// the file is kept on the phone after the first time, so later opens start at once and work offline
+function film(u){
+ var ok=function(b){if(!b||b.size<1e5||!/video|octet/.test(b.type))throw Error('film');return b},
+  net=function(c){return fetch(u).then(function(r){if(!r.ok)throw Error('film '+r.status);var k=r.clone();return r.blob().then(ok).then(function(b){if(c)c.put(u,k).catch(function(){});return b})})};
+ if(!window.caches)return net();
+ return caches.open(STORE).then(function(c){return c.match(u).then(function(r){return r?r.blob().then(ok).catch(function(){return net(c)}):net(c)})},function(){return net()})}
+F.warm=function(n){if(F.can(n))film(SC[n].src).catch(function(){})};
+
+function rgb(h){h=h.replace('#','');if(h.length===3)h=h.replace(/./g,'$&$&');return[0,2,4].map(function(i){return parseInt(h.slice(i,i+2),16)/255})}
+function toLin(x){return x<=.04045?x/12.92:Math.pow((x+.055)/1.055,2.4)}
+function toS(x){x=Math.max(0,Math.min(1,x));return x<=.0031308?x*12.92:1.055*Math.pow(x,1/2.4)-.055}
+// the cover's colour in light: the theme colour, and a much calmer version of it in dark mode
+function cover(hex,dark){return rgb(hex).map(function(x){return toLin(x)*(dark?.30:1)})}
+F.base=function(hex,dark){return'rgb('+cover(hex,dark).map(function(x){return Math.round(toS(x)*255)}).join(',')+')'};
+
+var VS='attribute vec2 a;varying vec2 v;void main(){v=vec2(a.x*.5+.5,.5-a.y*.5);gl_Position=vec4(a,0.,1.);}',
+ FS='precision highp float;varying vec2 v;uniform sampler2D T;uniform vec3 C;uniform float R,K,P,J;uniform vec4 B;'+
+ 'vec3 L(vec3 x){return mix(x/12.92,pow((x+.055)/1.055,vec3(2.4)),step(.04045,x));}'+
+ 'vec3 S(vec3 x){return mix(x*12.92,1.055*pow(max(x,vec3(1e-5)),vec3(1./2.4))-.055,step(.0031308,x));}'+
+ 'void main(){vec2 q=v*B.xy+B.zw;float g=0.;'+
+ // a knock from behind: the paper bulges towards you
+ 'if(K>0.){vec2 d=(q-vec2(.5,.47))*vec2(.4615,1.);float h=exp(-dot(d,d)/.006);q-=(q-vec2(.5,.47))*h*K*.14;g=dot(-d,vec2(.6,.8))*h*K*7.;}'+
+ 'q.x=clamp(q.x+J,.0015,.9985);q.y=clamp(q.y,.001,.999);vec3 c;float a=1.;'+
+ 'if(P>.5){c=texture2D(T,vec2(q.x*.5,q.y)).rgb;a=clamp((texture2D(T,vec2(.5+q.x*.5,q.y)).g-.02)/.95,0.,1.);}else c=texture2D(T,q).rgb;'+
+ 'vec3 u=min(c/max(a,.05),vec3(1.));float m=max(u.g,u.b);m=clamp(((m-u.r)/(m+.02)-.16)/.3,0.,1.)*clamp((m-.045)/.06,0.,1.);'+
+ 'float k=dot(L(u),vec3(.2126,.7152,.0722))/R*(1.+g);vec3 y=S(clamp(C*k+clamp(k-1.6,0.,4.)*.06,0.,1.));'+
+ 'u=mix(u,y,m);gl_FragColor=vec4(u*a,a);}';
+
+function program(gl){
+ var p=gl.createProgram();
+ [[gl.VERTEX_SHADER,VS],[gl.FRAGMENT_SHADER,FS]].forEach(function(s){var h=gl.createShader(s[0]);gl.shaderSource(h,s[1]);gl.compileShader(h);gl.attachShader(p,h)});
+ gl.linkProgram(p);return gl.getProgramParameter(p,gl.LINK_STATUS)?p:null}
+
+/* o: sp (the layer), color, dark, short, and what to do when: prep (app is ready, put the page underneath), reveal (the cover opens),
+   done (finished; true when it was skipped or could not play), fail (never started: play the drawn one) */
+F.start=function(n,o){
+ var S=SC[n],sp=o.sp,cv=document.createElement('canvas'),d=Math.min(window.devicePixelRatio||1,2),gl=null;
+ cv.width=Math.round(innerWidth*d);cv.height=Math.round(innerHeight*d);cv.style.cssText='position:absolute;inset:0;width:100%;height:100%;display:block';
+ try{gl=cv.getContext('webgl',{alpha:true,premultipliedAlpha:true,antialias:false,depth:false,stencil:false,powerPreference:'high-performance'})}catch(e){}
+ var p=gl&&program(gl);if(!p)return false;
+ gl.useProgram(p);gl.bindBuffer(gl.ARRAY_BUFFER,gl.createBuffer());gl.bufferData(gl.ARRAY_BUFFER,new Float32Array([-1,-1,1,-1,-1,1,1,1]),gl.STATIC_DRAW);
+ gl.enableVertexAttribArray(0);gl.bindAttribLocation(p,0,'a');var al=gl.getAttribLocation(p,'a');gl.enableVertexAttribArray(al);gl.vertexAttribPointer(al,2,gl.FLOAT,false,0,0);
+ gl.bindTexture(gl.TEXTURE_2D,gl.createTexture());[[gl.TEXTURE_WRAP_S,gl.CLAMP_TO_EDGE],[gl.TEXTURE_WRAP_T,gl.CLAMP_TO_EDGE],[gl.TEXTURE_MIN_FILTER,gl.LINEAR],[gl.TEXTURE_MAG_FILTER,gl.LINEAR]].forEach(function(x){gl.texParameteri(gl.TEXTURE_2D,x[0],x[1])});
+ var U=function(k){return gl.getUniformLocation(p,k)},uK=U('K'),uP=U('P'),uJ=U('J'),C=cover(o.color,o.dark),fa=720/1560,sa=cv.width/cv.height;
+ gl.uniform3f(U('C'),C[0],C[1],C[2]);gl.uniform1f(U('R'),S.ref);gl.viewport(0,0,cv.width,cv.height);gl.clearColor(0,0,0,0);
+ if(sa<fa)gl.uniform4f(U('B'),sa/fa,1,(1-sa/fa)/2,0);else gl.uniform4f(U('B'),1,fa/sa,0,(1-fa/sa)*.5);
+
+ var t0=performance.now(),ready=false,prepped=0,playing=false,held=0,open=false,over=false,video=false,skip=false,raf=0,url=null,cb=null,last=-1,lastMove=t0,have=false,gone=false,im=new Image(),vd=document.createElement('video');
+ vd.muted=vd.defaultMuted=vd.playsInline=true;vd.setAttribute('muted','');vd.setAttribute('playsinline','');vd.preload='auto';vd.disableRemotePlayback=true;
+ vd.style.cssText='position:absolute;left:0;top:0;width:2px;height:2px;opacity:.01;pointer-events:none';
+ sp.innerHTML='';sp.appendChild(vd);sp.appendChild(cv);
+
+ function put(x){gl.texImage2D(gl.TEXTURE_2D,0,gl.RGB,gl.RGB,gl.UNSIGNED_BYTE,x);have=true}
+ function paint(k,j){gl.uniform1f(uK,k);gl.uniform1f(uJ,j);gl.uniform1f(uP,video?1:0);gl.clear(gl.COLOR_BUFFER_BIT);gl.drawArrays(gl.TRIANGLE_STRIP,0,4)}
+ function stop(){over=true;cancelAnimationFrame(raf);document.removeEventListener('visibilitychange',seen);try{vd.pause()}catch(e){}
+  setTimeout(function(){vd.removeAttribute('src');try{vd.load()}catch(e){}if(url)URL.revokeObjectURL(url);var x=gl.getExtension('WEBGL_lose_context');if(x)x.loseContext()},900)}
+ function finish(early){if(over)return;stop();F.on=null;if(!prepped)o.prep();if(!open){open=true;o.reveal(cb)}o.done(early)}
+ function fail(why){if(over)return;stop();F.on=null;F.why=String(why||'');o.fail(ready?cb||function(){}:null)}
+ function seen(){if(!document.hidden&&!over&&playing&&!held&&vd.paused)vd.play().catch(function(){});lastMove=performance.now()}
+ document.addEventListener('visibilitychange',seen);
+
+ // knock, knock: what you see while the film is still loading
+ function knock(s){s-=.35;if(s<0)return 0;s%=1.7;var f=function(a){var x=(s-a)/.17;return x>0&&x<1?Math.sin(Math.PI*Math.pow(x,.6)):0};return Math.max(f(0),f(.24)*.85)}
+
+ function frame(now){
+  if(over)return;raf=requestAnimationFrame(frame);
+  var t=vd.currentTime||0,k=0,j=0;
+  if(playing&&vd.readyState>=2&&t!==last){last=t;lastMove=now;try{put(vd);video=true}catch(e){return fail(e)}}
+  if(ready&&!prepped){prepped=now;o.prep()}
+  if(skip&&ready&&now-prepped>60)return finish(true);
+  if(!video)k=knock((now-t0)/1000);
+  else{
+   // she waits here, pulling at the paper, until the page behind it is ready
+   if(!held&&!open&&t>=S.hold&&!(prepped&&now-prepped>90)){held=now;vd.pause();if(t>S.hold+.07)try{vd.currentTime=S.hold}catch(e){}}
+   if(held){j=Math.sin(now/21)*.0011;lastMove=now;if(prepped&&now-prepped>90&&now-held>60){held=0;vd.play().catch(function(e){finish(true)})}}
+   if(!open&&!held&&prepped&&t>=S.open-.06){open=true;o.reveal(cb)}
+   if(vd.ended||t>=S.end)return finish(false)}
+  if(have)paint(k,j);
+  // never get stuck
+  if(ready&&!video&&(gone||now-t0>6500))return finish(true);
+  if(video&&!held&&now-lastMove>1600)return finish(true);
+  if(now-t0>20000)return finish(true)}
+
+ im.onload=function(){if(!video&&!over)try{put(im);paint(0,0)}catch(e){}};im.src=S.still;
+ film(S.src).then(function(b){if(over)return;
+  url=URL.createObjectURL(b);vd.src=url;
+  if(o.short)vd.addEventListener('loadedmetadata',function(){try{vd.currentTime=S.cut}catch(e){}},{once:true});
+  var g=vd.play();vd.addEventListener('playing',function(){if(!playing){playing=true;lastMove=performance.now();if(o.short)vd.playbackRate=1.12}});
+  if(g&&g.catch)g.catch(function(e){if(!playing)fail(e&&e.name)})
+ }).catch(function(e){if(over)return;F.miss=String(e);if(performance.now()-t0<2500)fail('file');else gone=true});
+ raf=requestAnimationFrame(frame);
+ F.on={name:n,video:vd,skip:function(){skip=true}};
+ F.ready=function(f){if(ready)return;ready=true;cb=f||null};
+ return true};
+F.ready=function(){};
+})();

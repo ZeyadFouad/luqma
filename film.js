@@ -12,14 +12,14 @@ var STORE='luqma-film',
  // ref: the light that becomes the theme colour (r2: in the large file) · dk: how much of that colour is left in dark mode · bg: the average of the first picture (part theme colour, part its own)
  // knock: the cover can bulge while the film loads · shake: it trembles while it waits
  SC={
-  rip:    {src:'/w/rip-1.mp4',    hi:'/w/rip-2.mp4',still:'/w/rip-2.jpg',    hold:1.27,open:1.42,end:3.66,ref:.1495,dk:.30,bg:[1,0,0,0],knock:1,shake:1},
-  karak:  {src:'/w/karak-1.mp4',  hi:'/w/karak-2.mp4',still:'/w/karak-2.jpg',  hold:1.50,open:1.66,end:3.80,ref:.1791,dk:.45,m:[.10,.24,.7],bg:[.163,.231,.243,.218]},
-  blind:  {src:'/w/blind-1.mp4',  hi:'/w/blind-2.mp4',still:'/w/blind-2.jpg',  hold:.92, open:1.06,end:3.83,ref:.1695,dk:.40,m:[.035,.1],bg:[.563,.084,.132,.103],shake:1},
-  shutter:{src:'/w/shutter-1.mp4',hi:'/w/shutter-2.mp4',still:'/w/shutter-2.jpg',hold:.10, open:.23, end:3.80,ref:.1050,dk:.42,bg:[.988,.001,.002,.002],knock:1,shake:1},
-  biscuit:{src:'/w/biscuit-1.mp4',hi:'/w/biscuit-2.mp4',still:'/w/biscuit-2.jpg',hold:.72, open:.86, end:3.83,ref:.3454,dk:.62,m:[.07,.16],bg:[.789,.106,.128,.114],knock:1},
-  blanket:{src:'/w/blanket-1.mp4',hi:'/w/blanket-2.mp4',still:'/w/blanket-2.jpg',hold:0,   open:.06, end:3.93,ref:.0858,dk:.45,m:[.06,.15],bg:[.758,.023,.045,.041],knock:1},
-  moon:   {src:'/w/moon-1.mp4',   hi:'/w/moon-2.mp4',still:'/w/moon-2.jpg',   hold:1.80,open:2.0, end:3.76,ref:.1300,dk:.75,bg:[.161,.041,.034,.025]},
-  lantern:{src:'/w/lantern-1.mp4',hi:'/w/lantern-2.mp4',still:'/w/lantern-2.jpg',hold:1.60,open:1.86,end:3.83,ref:.1600,dk:.60,bg:[.007,.061,.042,.023]}
+  rip:    {src:'/w/rip-1.mp4',    hi:'/w/rip-2.mp4',still:'/w/rip-2.jpg',    hold:1.27,open:1.42,end:3.66,ref:.1495,r2:.1427,dk:.30,bg:[1,0,0,0],knock:1,shake:1},
+  karak:  {src:'/w/karak-1.mp4',  hi:'/w/karak-2.mp4',still:'/w/karak-2.jpg',  hold:1.50,open:1.66,end:3.80,ref:.1791,r2:.1766,dk:.45,m:[.10,.24,.7],bg:[.149,.234,.243,.224]},
+  blind:  {src:'/w/blind-1.mp4',  hi:'/w/blind-2.mp4',still:'/w/blind-2.jpg',  hold:.92, open:1.06,end:3.83,ref:.1695,r2:.1703,dk:.40,m:[.035,.1],bg:[.555,.086,.134,.106],shake:1},
+  shutter:{src:'/w/shutter-1.mp4',hi:'/w/shutter-2.mp4',still:'/w/shutter-2.jpg',hold:.10, open:.23, end:3.80,ref:.1050,r2:.0971,dk:.42,bg:[.99,.001,.002,.002],knock:1,shake:1},
+  biscuit:{src:'/w/biscuit-1.mp4',hi:'/w/biscuit-2.mp4',still:'/w/biscuit-2.jpg',hold:.72, open:.86, end:3.83,ref:.3454,r2:.3473,dk:.62,m:[.07,.16],bg:[.787,.106,.128,.115],knock:1},
+  blanket:{src:'/w/blanket-1.mp4',hi:'/w/blanket-2.mp4',still:'/w/blanket-2.jpg',hold:0,   open:.06, end:3.93,ref:.0858,r2:.0873,dk:.45,m:[.06,.15],bg:[.758,.023,.045,.042],knock:1},
+  moon:   {src:'/w/moon-1.mp4',   hi:'/w/moon-2.mp4',still:'/w/moon-2.jpg',   hold:1.80,open:2.0, end:3.76,ref:.1300,dk:.75,bg:[.173,.034,.031,.022]},
+  lantern:{src:'/w/lantern-1.mp4',hi:'/w/lantern-2.mp4',still:'/w/lantern-2.jpg',hold:1.60,open:1.86,end:3.83,ref:.1600,dk:.60,bg:[.006,.061,.042,.024]}
  },
  // the parts of the day and their scenes
  SETS={rip:['rip'],morning:['karak','blind'],gym:['shutter'],plain:['biscuit','rip'],bed:['moon','blanket'],ramadan:['lantern']},
@@ -53,12 +53,12 @@ F.can=function(n){
 // the large file for screens that can show it, unless this phone could not keep up with it in the last two weeks
 F.big=function(){return(window.devicePixelRatio||1)>=2.5&&!(Date.now()-(store('luqma.lite')||0)<12096e5)};
 F.file=function(n){var S=SC[n];return S.hi&&F.big()?S.hi:S.src};
-// the file is kept on the phone after the first time, so later opens start at once and work offline
-function film(u){
+// the file is kept on the phone after the first time, so later opens start at once and work offline. It joins the list of scenes once it is really there
+function film(u,n){
  var ok=function(b){if(!b||b.size<1e5||!/video|octet/.test(b.type))throw Error('film');return b},
-  net=function(c){return fetch(u).then(function(r){if(!r.ok)throw Error('film '+r.status);var k=r.clone();return r.blob().then(ok).then(function(b){if(c)c.put(u,k).catch(function(){});return b})})};
+  net=function(c){return fetch(u).then(function(r){if(!r.ok)throw Error('film '+r.status);var k=r.clone();return r.blob().then(ok).then(function(b){if(c)c.put(u,k).then(function(){got(n,u)}).catch(function(){});return b})})};
  if(!window.caches)return net();
- return caches.open(STORE).then(function(c){return c.match(u).then(function(r){return r?r.blob().then(ok).catch(function(){return net(c)}):net(c)})},function(){return net()})}
+ return caches.open(STORE).then(function(c){return c.match(u).then(function(r){return r?r.blob().then(ok).then(function(b){got(n,u);return b}).catch(function(){return net(c)}):net(c)})},function(){return net()})}
 // the list of scenes on the phone (a + is the large one). Only one size of a scene is kept
 function drop(n,u){var h=(store('luqma.films')||[]).filter(function(x){return x!==n+(u===SC[n].hi?'+':'')});store('luqma.films',h);if(window.caches)caches.open(STORE).then(function(c){c.delete(u)}).catch(function(){});return h}
 function got(n,u){var S=SC[n],big=u===S.hi,h=store('luqma.films')||[];if(!big&&F.big()&&h.indexOf(n+'+')>=0)return;
@@ -67,7 +67,7 @@ function kept(n){var h=store('luqma.films')||[];return h.indexOf(n+'+')>=0?SC[n]
 function has(n){return kept(n)===F.file(n)}
 // the scenes that can play right now without a connection
 F.kept=function(){return Object.keys(SC).filter(function(n){return F.can(n)&&kept(n)})};
-F.warm=function(n){var u=F.file(n);return F.can(n)?film(u).then(function(){got(n,u)}).catch(function(){}):Promise.resolve()};
+F.warm=function(n){var u=F.file(n);return F.can(n)?film(u,n).catch(function(){}):Promise.resolve()};
 // quietly put the next few scenes on the phone: the rest of this part of the day, then the parts that follow
 F.stock=function(part,max){
  var o=['morning','plain','evening','bed'],i=o.indexOf(part),L=list(part).slice();
@@ -164,7 +164,7 @@ F.start=function(n,o){
  function load(){var mine=file,k=kept(n);
   // a slow connection, and the other size is already here: play that one now and keep the better one for next time
   if(k&&k!==mine)setTimeout(function(){if(!over&&!url&&file===mine)swap(k)},3200);
-  film(mine).then(function(b){got(n,mine);if(over||url||file!==mine)return;
+  film(mine,n).then(function(b){if(over||url||file!==mine)return;
   url=URL.createObjectURL(b);vd.src=url;var my=url;
   (function go(){var g=vd.play();if(g&&g.catch)g.catch(function(e){if(playing||over||url!==my)return;if(e&&e.name==='NotAllowedError'){if(!vd.muted){vd.muted=true;return go()}return fail(e.name)}if(e&&e.name!=='AbortError')lesser(e)})})()
  }).catch(function(e){if(over||url||file!==mine)return;F.miss=String(e);if(k&&k!==mine)return swap(k);if(mine===S.hi&&!/Failed|Load|network|connection/i.test(F.miss))return lesser(e);if(performance.now()-t0<2500)fail('file');else gone=true})}

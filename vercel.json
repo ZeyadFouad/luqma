@@ -16,7 +16,7 @@
  "rewrites": [
   {
    "source": "/w/rip-1.mp4",
-   "destination": "https://d2ol7oe51mr4n9.cloudfront.net/user_3NpEMz4frmKMbY7sHyu4KqVIxG1/25a02f8c-90c8-42ed-8ccd-15b13a5262c3.mp4"
+   "destination": "https://d2ol7oe51mr4n9.cloudfront.net/user_3NpEMz4frmKMbY7sHyu4KqVIxG1/3f9dabff-0d17-40c3-92d4-a07f5da2723f.mp4"
   },
   {
    "source": "/w/karak-1.mp4",
@@ -45,6 +45,38 @@
   {
    "source": "/w/lantern-1.mp4",
    "destination": "https://d2ol7oe51mr4n9.cloudfront.net/user_3NpEMz4frmKMbY7sHyu4KqVIxG1/3a9b9bcc-1bd0-4312-a7a8-5eb61f0b0c3a.mp4"
+  },
+  {
+   "source": "/w/rip-2.mp4",
+   "destination": "https://d2ol7oe51mr4n9.cloudfront.net/user_3NpEMz4frmKMbY7sHyu4KqVIxG1/40ae5d70-0750-4470-8175-441924b13465.mp4"
+  },
+  {
+   "source": "/w/karak-2.mp4",
+   "destination": "https://d2ol7oe51mr4n9.cloudfront.net/user_3NpEMz4frmKMbY7sHyu4KqVIxG1/e7ef5bc7-7788-42ca-bc16-31a77a9b2c5a.mp4"
+  },
+  {
+   "source": "/w/blind-2.mp4",
+   "destination": "https://d2ol7oe51mr4n9.cloudfront.net/user_3NpEMz4frmKMbY7sHyu4KqVIxG1/7c796776-2d79-4fff-83b1-20daad0f4702.mp4"
+  },
+  {
+   "source": "/w/shutter-2.mp4",
+   "destination": "https://d2ol7oe51mr4n9.cloudfront.net/user_3NpEMz4frmKMbY7sHyu4KqVIxG1/229558b0-46f0-4519-a952-8c771a8af624.mp4"
+  },
+  {
+   "source": "/w/biscuit-2.mp4",
+   "destination": "https://d2ol7oe51mr4n9.cloudfront.net/user_3NpEMz4frmKMbY7sHyu4KqVIxG1/2fb766fd-d902-4b7e-aea5-8912b9b99f43.mp4"
+  },
+  {
+   "source": "/w/blanket-2.mp4",
+   "destination": "https://d2ol7oe51mr4n9.cloudfront.net/user_3NpEMz4frmKMbY7sHyu4KqVIxG1/7e598998-b807-4aa2-a9c1-b4dd54c65b57.mp4"
+  },
+  {
+   "source": "/w/moon-2.mp4",
+   "destination": "https://d2ol7oe51mr4n9.cloudfront.net/user_3NpEMz4frmKMbY7sHyu4KqVIxG1/a59e786d-4458-42b2-a6ae-15c00abb35fc.mp4"
+  },
+  {
+   "source": "/w/lantern-2.mp4",
+   "destination": "https://d2ol7oe51mr4n9.cloudfront.net/user_3NpEMz4frmKMbY7sHyu4KqVIxG1/fb7fb94f-a2dc-48b9-986a-d3f5f8b693f1.mp4"
   }
  ]
 }

@@ -18,7 +18,7 @@ var STORE='luqma-film',
   shutter:{src:'/w/shutter-1.mp4',hi:'/w/shutter-2.mp4',still:'/w/shutter-2.jpg',hold:.10, open:.23, end:3.80,ref:.1050,r2:.0971,dk:.42,bg:[.99,.001,.002,.002],knock:1,shake:1},
   biscuit:{src:'/w/biscuit-1.mp4',hi:'/w/biscuit-2.mp4',still:'/w/biscuit-2.jpg',hold:.72, open:.86, end:3.83,ref:.3454,r2:.3473,dk:.62,m:[.07,.16],bg:[.787,.106,.128,.115],knock:1},
   blanket:{src:'/w/blanket-1.mp4',hi:'/w/blanket-2.mp4',still:'/w/blanket-2.jpg',hold:0,   open:.06, end:3.93,ref:.0858,r2:.0873,dk:.45,m:[.06,.15],bg:[.758,.023,.045,.042],knock:1},
-  moon:   {src:'/w/moon-1.mp4',   hi:'/w/moon-2.mp4',still:'/w/moon-2.jpg',   hold:1.80,open:2.0, end:3.76,ref:.1300,dk:.75,bg:[.173,.034,.031,.022]},
+  moon:   {src:'/w/moon-1b.mp4',  hi:'/w/moon-2b.mp4',still:'/w/moon-2.jpg',  hold:1.80,open:2.0, end:3.76,ref:.1300,dk:.75,bg:[.173,.034,.031,.022]},
   lantern:{src:'/w/lantern-1.mp4',hi:'/w/lantern-2.mp4',still:'/w/lantern-2.jpg',hold:1.60,open:1.86,end:3.83,ref:.1600,dk:.60,bg:[.006,.061,.042,.024]}
  },
  // the parts of the day and their scenes
@@ -59,11 +59,15 @@ function film(u,n){
   net=function(c){return fetch(u).then(function(r){if(!r.ok)throw Error('film '+r.status);var k=r.clone();return r.blob().then(ok).then(function(b){if(c)c.put(u,k).then(function(){got(n,u)}).catch(function(){});return b})})};
  if(!window.caches)return net();
  return caches.open(STORE).then(function(c){return c.match(u).then(function(r){return r?r.blob().then(ok).then(function(b){got(n,u);return b}).catch(function(){return net(c)}):net(c)})},function(){return net()})}
-// the list of scenes on the phone (a + is the large one). Only one size of a scene is kept
-function drop(n,u){var h=(store('luqma.films')||[]).filter(function(x){return x!==n+(u===SC[n].hi?'+':'')});store('luqma.films',h);if(window.caches)caches.open(STORE).then(function(c){c.delete(u)}).catch(function(){});return h}
-function got(n,u){var S=SC[n],big=u===S.hi,h=store('luqma.films')||[];if(!big&&F.big()&&h.indexOf(n+'+')>=0)return;
- h=drop(n,big?S.src:S.hi);if(h.indexOf(n+(big?'+':''))<0)store('luqma.films',h.concat(n+(big?'+':'')))}
-function kept(n){var h=store('luqma.films')||[];return h.indexOf(n+'+')>=0?SC[n].hi:h.indexOf(n)>=0?SC[n].src:null}
+// the list of films on the phone, by file. Only one size of a scene is kept. A film that was improved has a new file name, so phones fetch it again
+function drop(u){var h=(store('luqma.films')||[]).filter(function(x){return x!==u});store('luqma.films',h);if(window.caches)caches.open(STORE).then(function(c){c.delete(u)}).catch(function(){});return h}
+function got(n,u){var S=SC[n],big=u===S.hi,h=store('luqma.films')||[];if(!big&&F.big()&&h.indexOf(S.hi)>=0)return;
+ h=drop(big?S.src:S.hi);if(h.indexOf(u)<0)store('luqma.films',h.concat(u))}
+function kept(n){var h=store('luqma.films')||[],S=SC[n];return h.indexOf(S.hi)>=0?S.hi:h.indexOf(S.src)>=0?S.src:null}
+// throw away films that no scene uses any more, and make the list match what is really there
+function tidy(){return window.caches?caches.open(STORE).then(function(c){return c.keys().then(function(ks){
+ var use={},h=[];Object.keys(SC).forEach(function(n){use[SC[n].hi]=use[SC[n].src]=1});
+ ks.forEach(function(r){var u=new URL(r.url).pathname;if(use[u])h.push(u);else c.delete(r)});store('luqma.films',h)})}).catch(function(){}):Promise.resolve()}
 function has(n){return kept(n)===F.file(n)}
 // the scenes that can play right now without a connection
 F.kept=function(){return Object.keys(SC).filter(function(n){return F.can(n)&&kept(n)})};
@@ -72,8 +76,9 @@ F.warm=function(n){var u=F.file(n);return F.can(n)?film(u,n).catch(function(){})
 F.stock=function(part,max){
  var o=['morning','plain','evening','bed'],i=o.indexOf(part),L=list(part).slice();
  for(var k=1;k<4;k++)L=L.concat(list(o[(Math.max(0,i)+k)%4]));
- L=L.filter(function(n,j){return L.indexOf(n)===j&&F.can(n)&&!has(n)}).slice(0,max||3);
- return L.reduce(function(p,n){return p.then(function(){return document.hidden?0:F.warm(n)})},Promise.resolve())};
+ return tidy().then(function(){
+  L=L.filter(function(n,j){return L.indexOf(n)===j&&F.can(n)&&!has(n)}).slice(0,max||3);
+  return L.reduce(function(p,n){return p.then(function(){return document.hidden?0:F.warm(n)})},Promise.resolve())})};
 
 function rgb(h){h=h.replace('#','');if(h.length===3)h=h.replace(/./g,'$&$&');return[0,2,4].map(function(i){return parseInt(h.slice(i,i+2),16)/255})}
 function toLin(x){return x<=.04045?x/12.92:Math.pow((x+.055)/1.055,2.4)}
@@ -158,7 +163,7 @@ F.start=function(n,o){
  vd.addEventListener('playing',function(){if(!playing){playing=true;lastMove=performance.now()}});
  if(vd.requestVideoFrameCallback)(function next(){vd.requestVideoFrameCallback(function(){fresh=true;if(!over)next()})})();
  // the large file did not work on this phone: remember it and go on with the small one
- function lesser(e){if(over)return;if(file!==S.hi||playing)return fail(e&&e.name);store('luqma.lite',Date.now());drop(n,S.hi);swap(S.src)}
+ function lesser(e){if(over)return;if(file!==S.hi||playing)return fail(e&&e.name);store('luqma.lite',Date.now());drop(S.hi);swap(S.src)}
  function swap(u){file=u;if(url)URL.revokeObjectURL(url);url=null;load()}
  vd.addEventListener('error',function(){if(!playing&&vd.getAttribute('src'))lesser(vd.error)});
  function load(){var mine=file,k=kept(n);

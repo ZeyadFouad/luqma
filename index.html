@@ -594,7 +594,7 @@ html.sp-hi .buddy .bhd{animation:bDrop .66s both}html.sp-hi .buddy .bcl{animatio
     // no connection and this one is not on the phone yet: play one that is
     var had=Film.kept().filter(function(n){return n!==name});
     if(Film.why==='file'&&!again&&had.length&&film(sp,had[0],part,full,now,dark,hint,true)){if(cb)Film.ready(cb);return}
-    Film.off=true;run(part==='rip'||part==='evening'?undefined:part,full);if(cb)window.__spWait(cb)}});
+    Film.off=true;run(/ift|suh/.test(part)?'ramadan':part==='rip'||part==='evening'?undefined:part,full);if(cb)window.__spWait(cb)}});
   if(!ok)return false;
   window.__spTok=(window.__spTok||0)+1;window.__spEnd=performance.now()+6e4;
   sp.dataset.mode='film';sp.dataset.film=name;sp.style.backgroundImage='';sp.style.background='';H.style.setProperty('--spc',bc);H.classList.add('sp-on');if(tc){if(tc0===null)tc0=tc.content;tc.content=bc}
@@ -3864,7 +3864,7 @@ function appDeco(force){const ram=!!goals.fast?.ramadan,r=document.documentEleme
   if(!force&&Date.now()-decoAt<6e4)return;decoAt=Date.now();
   try{const hist={};for(const w of D.workouts.values()){if((w.start||0)<Date.now()-60*864e5)continue;const h=new Date(w.start).getHours();hist[h]=(hist[h]||0)+1}
     let bh=null,bn=0;for(const h in hist)if(hist[h]>bn){bn=hist[h];bh=+h}
-    const hint={ramadan:ram};if(bh!=null&&bn>=3){hint.gymFrom=bh-.5;hint.gymTo=bh+1.5}
+    const hint={ramadan:ram};if(ram){const pt=prayerToday();if(pt){hint.fajr=pt.fajr/60;hint.maghrib=pt.maghrib/60}}if(bh!=null&&bn>=3){hint.gymFrom=bh-.5;hint.gymTo=bh+1.5}
     localStorage.setItem('luqma.spHint',JSON.stringify(hint))}catch{}}
 // Appearance: which welcome animation
 function drawWlc(){let v='auto';try{v=localStorage.getItem('luqma.spMode')||'auto'}catch{}$$('#wlcSeg button').forEach(b=>b.classList.toggle('on',b.dataset.wl===v))}

@@ -7,7 +7,7 @@
 'use strict';
 var STORE='luqma-film',
  // hold: wait here until the app is ready · open: the cover starts to open · end: she has left the screen
- // every film comes in two sizes: src for ordinary screens, and one named -2 at the full 1170 x 2536 of a phone with 3 pixels per point
+ // hi: the film at the full 1170 x 2536 of a phone with 3 pixels per point · src: a smaller one for phones that can't play that (not every scene has one)
  // m: how teal a pixel must be to take the theme colour, how soft that border is, and how much of the colour it takes
  // ref: the light that becomes the theme colour (r2: in the large file) · dk: how much of that colour is left in dark mode · bg: the average of the first picture (part theme colour, part its own)
  // knock: the cover can bulge while the film loads · shake: it trembles while it waits
@@ -19,17 +19,21 @@ var STORE='luqma-film',
   biscuit:{src:'/w/biscuit-1.mp4',hi:'/w/biscuit-2.mp4',still:'/w/biscuit-2.jpg',hold:.72, open:.86, end:3.83,ref:.3454,r2:.3473,dk:.62,m:[.07,.16],bg:[.787,.106,.128,.115],knock:1},
   blanket:{src:'/w/blanket-1.mp4',hi:'/w/blanket-2.mp4',still:'/w/blanket-2.jpg',hold:0,   open:.06, end:3.93,ref:.0858,r2:.0873,dk:.45,m:[.06,.15],bg:[.758,.023,.045,.042],knock:1},
   moon:   {src:'/w/moon-1b.mp4',  hi:'/w/moon-2b.mp4',still:'/w/moon-2.jpg',  hold:1.80,open:2.0, end:3.76,ref:.1300,dk:.75,bg:[.173,.034,.031,.022]},
-  lantern:{src:'/w/lantern-1.mp4',hi:'/w/lantern-2.mp4',still:'/w/lantern-2.jpg',hold:1.60,open:1.86,end:3.83,ref:.1600,dk:.60,bg:[.006,.061,.042,.024]}
+  lantern:{src:'/w/lantern-1.mp4',hi:'/w/lantern-2.mp4',still:'/w/lantern-2.jpg',hold:1.60,open:1.86,end:3.83,ref:.1600,dk:.60,bg:[.006,.061,.042,.024]},
+  punch:  {hi:'/w/punch-2.mp4',  still:'/w/punch-2.jpg',  hold:1.07,open:2.17,end:3.78,ref:.0731,dk:.60,bg:[.280,.087,.082,.083]},
+  splat:  {hi:'/w/splat-2.mp4',  still:'/w/splat-2.jpg',  hold:1.07,open:1.15,end:3.74,ref:.2441,dk:.45,bg:[.966,.011,.004,.005]},
+  cannon: {hi:'/w/cannon-2.mp4', still:'/w/cannon-2.jpg', hold:1.10,open:1.62,end:3.66,ref:.2000,dk:.70,bg:[.003,.240,.127,.117]},
+  drum:   {hi:'/w/drum-2.mp4',   still:'/w/drum-2.jpg',   hold:1.24,open:1.50,end:3.70,ref:.0600,dk:.70,bg:[0,0,0,0],shake:1}
  },
  // the parts of the day and their scenes
- SETS={rip:['rip'],morning:['karak','blind'],gym:['shutter'],plain:['biscuit','rip'],bed:['moon','blanket'],ramadan:['lantern']},
+ SETS={rip:['rip'],morning:['karak','blind'],gym:['shutter','punch'],plain:['biscuit','splat','rip'],bed:['moon','blanket'],ramadan:['lantern','cannon','drum'],iftar:['cannon','lantern'],suhoor:['drum','lantern']},
  F=window.Film={on:null,off:false,scenes:SC,sets:SETS};
 function store(k,v){try{if(v===undefined)return JSON.parse(localStorage.getItem(k)||'null');localStorage.setItem(k,JSON.stringify(v))}catch(e){}return null}
 
 // which part of the day it is. Without a known gym hour, early evening mixes the gym scenes in with the daytime ones
 F.part=function(d,h){
  h=h||{};var t=d.getHours()+d.getMinutes()/60;
- if(h.ramadan)return'ramadan';
+ if(h.ramadan){var fj=h.fajr||5.5,mg=h.maghrib||18.5;return t<fj+.5||t>=23.5?'suhoor':t>=mg-1&&t<mg+2.5?'iftar':'ramadan'}
  if(t>=21.5||t<4)return'bed';
  if(h.gymFrom!=null&&t>=h.gymFrom&&t<h.gymTo)return'gym';
  if(t<11)return'morning';
@@ -46,13 +50,13 @@ F.next=function(part,any){
  T[part]=L.indexOf(n);T.last=n;store('luqma.spTurn',T);return n};
 
 F.can=function(n){
- if(!SC[n]||F.off||!window.WebGLRenderingContext||!window.fetch)return false;
+ if(!SC[n]||F.off||!window.WebGLRenderingContext||!window.fetch||!SC[n].src&&!F.big())return false;
  if(matchMedia('(prefers-reduced-motion: reduce)').matches||innerWidth/innerHeight>.8)return false;
  var v=document.createElement('video');return !!(v.canPlayType&&v.canPlayType('video/mp4; codecs="avc1.640033"'))};
 
-// the large file for screens that can show it, unless this phone could not keep up with it in the last two weeks
-F.big=function(){return(window.devicePixelRatio||1)>=2.5&&!(Date.now()-(store('luqma.lite')||0)<12096e5)};
-F.file=function(n){var S=SC[n];return S.hi&&F.big()?S.hi:S.src};
+// the large file, unless the screen is a simple one or this phone could not keep up with it in the last two weeks
+F.big=function(){return(window.devicePixelRatio||1)>=1.8&&!(Date.now()-(store('luqma.lite')||0)<12096e5)};
+F.file=function(n){var S=SC[n];return F.big()?S.hi:S.src||S.hi};
 // the file is kept on the phone after the first time, so later opens start at once and work offline. It joins the list of scenes once it is really there
 function film(u,n){
  var ok=function(b){if(!b||b.size<1e5||!/video|octet/.test(b.type))throw Error('film');return b},
@@ -62,11 +66,11 @@ function film(u,n){
 // the list of films on the phone, by file. Only one size of a scene is kept. A film that was improved has a new file name, so phones fetch it again
 function drop(u){var h=(store('luqma.films')||[]).filter(function(x){return x!==u});store('luqma.films',h);if(window.caches)caches.open(STORE).then(function(c){c.delete(u)}).catch(function(){});return h}
 function got(n,u){var S=SC[n],big=u===S.hi,h=store('luqma.films')||[];if(!big&&F.big()&&h.indexOf(S.hi)>=0)return;
- h=drop(big?S.src:S.hi);if(h.indexOf(u)<0)store('luqma.films',h.concat(u))}
+ h=S.src?drop(big?S.src:S.hi):h;if(h.indexOf(u)<0)store('luqma.films',h.concat(u))}
 function kept(n){var h=store('luqma.films')||[],S=SC[n];return h.indexOf(S.hi)>=0?S.hi:h.indexOf(S.src)>=0?S.src:null}
 // throw away films that no scene uses any more, and make the list match what is really there
 function tidy(){return window.caches?caches.open(STORE).then(function(c){return c.keys().then(function(ks){
- var use={},h=[];Object.keys(SC).forEach(function(n){use[SC[n].hi]=use[SC[n].src]=1});
+ var use={},h=[];Object.keys(SC).forEach(function(n){use[SC[n].hi]=1;if(SC[n].src)use[SC[n].src]=1});
  ks.forEach(function(r){var u=new URL(r.url).pathname;if(use[u])h.push(u);else c.delete(r)});store('luqma.films',h)})}).catch(function(){}):Promise.resolve()}
 function has(n){return kept(n)===F.file(n)}
 // the scenes that can play right now without a connection
@@ -74,7 +78,7 @@ F.kept=function(){return Object.keys(SC).filter(function(n){return F.can(n)&&kep
 F.warm=function(n){var u=F.file(n);return F.can(n)?film(u,n).catch(function(){}):Promise.resolve()};
 // quietly put the next few scenes on the phone: the rest of this part of the day, then the parts that follow
 F.stock=function(part,max){
- var o=['morning','plain','evening','bed'],i=o.indexOf(part),L=list(part).slice();
+ var o=/ram|ift|suh/.test(part)?['suhoor','ramadan','iftar','bed']:['morning','plain','evening','bed'],i=o.indexOf(part),L=list(part).slice();
  for(var k=1;k<4;k++)L=L.concat(list(o[(Math.max(0,i)+k)%4]));
  return tidy().then(function(){
   L=L.filter(function(n,j){return L.indexOf(n)===j&&F.can(n)&&!has(n)}).slice(0,max||3);
@@ -163,7 +167,7 @@ F.start=function(n,o){
  vd.addEventListener('playing',function(){if(!playing){playing=true;lastMove=performance.now()}});
  if(vd.requestVideoFrameCallback)(function next(){vd.requestVideoFrameCallback(function(){fresh=true;if(!over)next()})})();
  // the large file did not work on this phone: remember it and go on with the small one
- function lesser(e){if(over)return;if(file!==S.hi||playing)return fail(e&&e.name);store('luqma.lite',Date.now());drop(S.hi);swap(S.src)}
+ function lesser(e){if(over)return;if(file!==S.hi||playing)return fail(e&&e.name);store('luqma.lite',Date.now());drop(S.hi);if(!S.src)return fail('file');swap(S.src)}
  function swap(u){file=u;if(url)URL.revokeObjectURL(url);url=null;load()}
  vd.addEventListener('error',function(){if(!playing&&vd.getAttribute('src'))lesser(vd.error)});
  function load(){var mine=file,k=kept(n);

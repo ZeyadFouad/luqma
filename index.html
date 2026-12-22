@@ -523,7 +523,7 @@ body.lock #bindTab,body.dwon #bindTab,body:has(.ob:not([hidden])) #bindTab{displ
 /* Ramadan look: a garland of flags and lanterns over every page, a crescent by the greeting, a gold pull tab */
 .ram .app{padding-top:calc(env(safe-area-inset-top) + 60px)}
 .ram .app::before{content:"";position:absolute;inset-inline:0;top:calc(env(safe-area-inset-top) + 2px);aspect-ratio:360/64;background:var(--garland) center top/100% 100% no-repeat;pointer-events:none;z-index:2}
-.ram .top2 .gr b::after,.ram .dwh b::after{content:"";display:inline-block;width:.8em;height:.8em;margin-inline-start:8px;vertical-align:-.04em;background:var(--cres) center/contain no-repeat}
+.ram .top2 .gr b i:first-child::after,.ram .dwh b::after{content:"";display:inline-block;width:.8em;height:.8em;margin-inline-start:8px;vertical-align:-.04em;background:var(--cres) center/contain no-repeat}
 </style>
 <style id="crit">@font-face{font-family:Fraunces;font-weight:900;font-display:block;src:url(/fraunces-latin-900-normal.woff2) format("woff2")}
 /* the welcome covers the whole screen; while it plays, nothing behind it is drawn and the page cannot scroll */
@@ -1683,8 +1683,10 @@ function sittings(list){const at=m=>+m.at||0,G=[];
   return G}
 // greeting and name take one line each between the menu button and Rumanah: the letters get smaller before anything is cut
 let fitK='';
-function fitGreet(){const b=$('#greet'),w=b.clientWidth,k=b.textContent+w+lang+(document.fonts?.status||'');if(!w||k===fitK)return;fitK=k;let z=25;
-  do b.style.setProperty('font-size',z+'px','important');while([...b.children].some(i=>i.scrollWidth>i.clientWidth+1)&&--z>16)}
+function fitGreet(){const b=$('#greet'),w=b.clientWidth,k=b.textContent+w+lang+(document.fonts?.status||'')+document.body.classList.contains('ram');if(!w||k===fitK)return;fitK=k;let z=25;const over=()=>[...b.children].some(i=>i.scrollWidth>i.clientWidth+1);b.classList.remove('tight');
+  do b.style.setProperty('font-size',z+'px','important');while(over()&&--z>16);
+  // a very narrow phone: without the crescent, and if need be the greeting may take two lines
+  if(over())b.classList.add('tight')}
 addEventListener('resize',()=>fitGreet());document.fonts?.ready?.then(()=>setTimeout(fitGreet,60));
 /* ---------- one meal card ---------- */
 // A meal shows its own photo, or a small drawing picked from its name. The kind of dish wins over what is in it
@@ -3458,7 +3460,7 @@ function wakeAudio(){if(!ui.sound)return;const a=actx();if(a&&a.state!=='running
 for(const ev of ['touchend','click'])document.addEventListener(ev,wakeAudio,{passive:true,capture:true});
 function noiseBuf(a,sec){const b=a.createBuffer(1,Math.ceil(a.sampleRate*sec),a.sampleRate),d=b.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=Math.random()*2-1;return b}
 // how loud each one is, set by ear-weighted level from a phone-sized speaker
-const SVOL={hi:1.1,giggle:.9,gasp:.9,dizzy:.8,yawn:.8,send:.8,aww:.9,pen:.66,page:.7,stamp:1.2,drop:1.25,pop:1.6,tick:1.25,tap:1.35,found:.9,ready:.62,bell:.68,crush:.76};
+const SVOL={hi:1.1,giggle:.9,gasp:.9,dizzy:.8,yawn:.8,send:.8,aww:.9,pen:.66,page:.7,stamp:1.08,drop:1.25,pop:1.6,tick:1.25,tap:1.35,found:.9,ready:.62,bell:.68,crush:.76};
 function synth(a,kind,t){const out=a.createDynamicsCompressor();out.threshold.value=-14;out.ratio.value=6;out.attack.value=.002;out.release.value=.08;const vol=a.createGain();vol.gain.value=SVOL[kind]||1;out.connect(vol).connect(a.destination);
   const nz=(sec,type,f0,f1,q,g0,at)=>{const s=a.createBufferSource();s.buffer=noiseBuf(a,sec);const f=a.createBiquadFilter();f.type=type;f.Q.value=q;f.frequency.setValueAtTime(f0,at);f.frequency.exponentialRampToValueAtTime(f1,at+sec);const g=a.createGain();g.gain.setValueAtTime(.0001,at);g.gain.linearRampToValueAtTime(g0,at+.01);g.gain.exponentialRampToValueAtTime(.001,at+sec);s.connect(f).connect(g).connect(out);s.start(at);s.stop(at+sec+.02)};
   const tone=(type,f0,f1,sec,g0,at)=>{const o=a.createOscillator(),g=a.createGain();o.type=type;o.frequency.setValueAtTime(f0,at);o.frequency.exponentialRampToValueAtTime(f1,at+sec);g.gain.setValueAtTime(g0,at);g.gain.exponentialRampToValueAtTime(.001,at+sec);o.connect(g).connect(out);o.start(at);o.stop(at+sec+.02)};
@@ -4487,7 +4489,7 @@ html,body{overscroll-behavior-y:none}
 .mnu{width:44px;height:44px;border-radius:50%;display:grid;place-items:center;flex:none;color:var(--ink);transition:transform .16s var(--ease);--c1:light-dark(#fff,#3B3E5C);--c2:light-dark(#EDE7E2,#282B44);background:linear-gradient(172deg,var(--c1) 34%,var(--c2));box-shadow:inset 0 1.5px 1px light-dark(#fff,rgb(255 255 255/.22)),inset 0 -4px 7px light-dark(rgb(120 60 70/.09),rgb(0 0 0/.22)),0 6px 12px -3px light-dark(rgb(70 20 35/.22),rgb(0 0 0/.55)),0 1px 3px light-dark(rgb(70 20 35/.16),rgb(0 0 0/.4))}
 .mnu:active{transform:scale(.92)}.mnu .i{width:21px;height:21px;stroke-width:2.1!important}:lang(ar) .mnu .i{transform:scaleX(-1)}
 .top2{display:grid;grid-template-columns:auto minmax(0,1fr) auto;column-gap:12px;row-gap:3px;align-items:center}.top2 .gr{display:contents}.top2 .buddy{grid-row:1/3;grid-column:3}
-.top2 .gr b{min-width:0;overflow:hidden;padding-block:2px}.top2 .gr b i{display:block;font-style:normal;white-space:nowrap}[dir=rtl] .top2 .gr b i{text-align:right}.top2 .gr b i:last-child:not(:first-child){overflow:hidden;text-overflow:ellipsis}.top2 .grd{grid-row:2;grid-column:1/3;white-space:nowrap;line-height:1.35}
+.top2 .gr b{min-width:0;overflow:hidden;padding-block:2px}.top2 .gr b i{display:block;font-style:normal;white-space:nowrap}[dir=rtl] .top2 .gr b i{text-align:right}.top2 .gr b.tight i:first-child{white-space:normal}.top2 .gr b.tight i::after{display:none!important}.top2 .gr b i:last-child:not(:first-child){overflow:hidden;text-overflow:ellipsis}.top2 .grd{grid-row:2;grid-column:1/3;white-space:nowrap;line-height:1.35}
 /* Rumanah and the speech cloud */
 .top2 .buddy{position:relative;display:flex;align-items:center;gap:3px;flex:none;min-height:60px;background:none;margin-inline-end:-6px}
 /* her live face: pictures on a canvas, with the still one under it until they are here */

@@ -2,7 +2,7 @@
    Each film file holds the colour on its left half and a see-through mask on its right half. A small WebGL shader
    paints the cover (paper, glass, shutter, blanket...) in the user's theme colour and lets the page show wherever the mask is open.
    Which scene plays depends on the time of day; the scenes of one part of the day take turns.
-   If anything is missing (no WebGL, Low Power Mode, no file) it steps aside and the drawn welcome plays instead. */
+   If anything is missing (no WebGL, Low Power Mode, no file) it steps aside and one picture of her stands in for it (index.html). */
 (function(){
 'use strict';
 var STORE='luqma-film',

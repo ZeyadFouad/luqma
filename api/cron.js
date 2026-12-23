@@ -15,8 +15,8 @@ const n0 = v => Math.max(0, Math.round(+v || 0));
 const fmt = n => n0(n).toLocaleString('en');
 
 function score(days, g) {
-  // days: [{kcal,p,water,logged}] for 7 days
-  const gk = n0(g.kcal) || 2000, gp = n0(g.p) || 0, gw = n0(g.water) || 8;
+  // days: [{kcal,p,water (ml),logged}] for 7 days
+  const gk = n0(g.kcal) || 2000, gp = n0(g.p) || 0, gw = n0(g.waterMl) || (n0(g.water) || 8) * 250;
   let lg = 0, cal = 0, pro = 0, wat = 0;
   for (const d of days) { if (!d.logged) continue; lg++; if (Math.abs(d.kcal - gk) <= gk * 0.1) cal++; if (!gp || d.p >= gp * 0.9) pro++; if (d.water >= gw) wat++; }
   return Math.round(100 * (0.25 * lg / 7 + 0.35 * cal / 7 + 0.25 * pro / 7 + 0.15 * wat / 7));
@@ -68,17 +68,20 @@ module.exports = async (req, res) => {
       const tz = typeof g.tz === 'string' && /^[A-Za-z_\/+\-]+$/.test(g.tz) ? g.tz : 'Asia/Kuala_Lumpur';
       const L = TXT[g.lang === 'ar' ? 'ar' : 'en'];
       const { date, min, wd } = localNow(tz);
-      const quiet = inQuiet(min, N.qf, N.qt);
+      const quiet = inQuiet(min, N.qf, N.qt), ram = !!(g.fast && g.fast.ramadan);
+      // most runs have nothing to say: look at the clock first, and only then at the meals
+      const times = [...(N.meals ? (ram ? [N.su, N.ift] : [N.b, N.l, N.d]) : []), ...(N.summary ? [N.st, ...(wd === 0 ? ['10:00'] : [])] : []), ...(Array.isArray(g.supps) ? g.supps.map(x => x?.time).filter(t => /^\d{2}:\d{2}$/.test(t || '')) : []),
+        ...(N.streak ? ['21:00'] : []), ...(N.weekly && wd === 0 ? ['20:00'] : []), ...(N.weigh && wd === +N.wday ? ['08:00'] : [])];
+      if (quiet || !times.some(t => due(min, t))) { log.skipped++; continue; }
       const from = addDays(date, -60);
-      const meals = await P.rest(`items?user_id=eq.${uid}&col=eq.meals&data->>date=gte.${from}&select=data`);
+      const meals = await P.rest(`items?user_id=eq.${uid}&col=eq.meals&data->>date=gte.${from}&select=date:data->>date,meal:data->>meal,kcal:data->kcal,p:data->p`);   // never the photos
       const sentLog = new Set(((await P.rest(`items?user_id=eq.${uid}&col=eq.notiflog&id=like.${date}*&select=id`)) || []).map(r => r.id));
       const days = await P.rest(`items?user_id=eq.${uid}&col=eq.days&id=gte.${addDays(date, -7)}&select=id,data`);
       const dayMap = Object.fromEntries((days || []).map(d => [d.id, d.data || {}]));
       const byDate = {};
-      for (const { data: m } of meals || []) { if (!m?.date) continue; const t = byDate[m.date] = byDate[m.date] || { kcal: 0, p: 0, meals: new Set() }; t.kcal += n0(m.kcal); t.p += n0(m.p); t.meals.add(m.meal || 'Snack'); }
+      for (const m of meals || []) { if (!m?.date) continue; const t = byDate[m.date] = byDate[m.date] || { kcal: 0, p: 0, meals: new Set() }; t.kcal += n0(m.kcal); t.p += n0(m.p); t.meals.add(m.meal || 'Snack'); }
       const today = byDate[date] || { kcal: 0, p: 0, meals: new Set() };
       const out = [];
-      const ram = !!(g.fast && g.fast.ramadan);
       if (!quiet && N.meals) {
         const slots = ram ? [['Suhoor', N.su], ['Iftar', N.ift]] : [['Breakfast', N.b], ['Lunch', N.l], ['Dinner', N.d]];
         for (const [k, t] of slots) if (due(min, t) && !today.meals.has(k)) out.push([`meal-${k}`, { title: L[k][0], body: L[k][1], url: '/?add=1', tag: 'meal' }]);
@@ -99,7 +102,7 @@ module.exports = async (req, res) => {
       }
       if (!quiet && N.weekly && wd === 0 && due(min, '20:00')) {
         const wk = []; let tot = 0, lg = 0;
-        for (let i = 6; i >= 0; i--) { const d = addDays(date, -i), t = byDate[d]; const w = n0(dayMap[d]?.water); wk.push({ logged: !!t, kcal: t?.kcal || 0, p: t?.p || 0, water: w }); if (t) { tot += t.kcal; lg++; } }
+        for (let i = 6; i >= 0; i--) { const d = addDays(date, -i), t = byDate[d]; const dd = dayMap[d], w = dd?.waterMl != null ? n0(dd.waterMl) : n0(dd?.water) * 250; wk.push({ logged: !!t, kcal: t?.kcal || 0, p: t?.p || 0, water: w }); if (t) { tot += t.kcal; lg++; } }
         out.push(['weekly', { title: L.wkT(score(wk, g)), body: L.wkB(lg, lg ? tot / lg : 0), url: '/?go=prog', tag: 'weekly' }]);
       }
       if (!quiet && N.weigh && wd === +N.wday && due(min, '08:00')) {

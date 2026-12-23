@@ -29,9 +29,9 @@ module.exports = async (req, res) => {
     const meal = hr < 11 ? 'Breakfast' : hr < 16 ? 'Lunch' : hr < 21 ? 'Dinner' : 'Snack';
     const m = { date, at: now.getTime(), name: String(r.name || text).slice(0, 80), meal, kcal: n(r.kcal), p: n(r.protein), c: n(r.carbs), f: n(r.fat), fib: n(r.fiber), sug: n(r.sugar), sod: n(r.sodium_mg), caf: n(r.caffeine_mg), items: Array.isArray(r.items) ? r.items.slice(0, 12) : [], src: 'siri', desc: text };
     const id = 'm' + now.getTime() + crypto.randomBytes(2).toString('hex');
-    await P.upsert([{ user_id: uid, col: 'meals', id, data: m }]);
-    const today = await P.rest(`items?user_id=eq.${uid}&col=eq.meals&data->>date=eq.${date}&select=data`);
-    const eaten = (today || []).reduce((a, x) => a + n(x.data?.kcal), 0), left = n(g.kcal || 2000) - eaten;
+    await P.upsert([{ user_id: uid, col: 'meals', id, data: m, updated_at: now.toISOString() }]);
+    const today = await P.rest(`items?user_id=eq.${uid}&col=eq.meals&data->>date=eq.${date}&select=kcal:data->kcal`);
+    const eaten = (today || []).reduce((a, x) => a + n(x.kcal), 0), left = n(g.kcal || 2000) - eaten;
     const say = lang === 'ar'
       ? `سجّلت ${m.name}، ${m.kcal} سعرة. ${left >= 0 ? `باقي ${left} سعرة اليوم.` : `تجاوزت هدفك بـ ${-left} سعرة.`}`
       : `Logged ${m.name}, ${m.kcal} calories. ${left >= 0 ? `${left} left today.` : `${-left} over your goal today.`}`;

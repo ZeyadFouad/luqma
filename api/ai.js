@@ -4,6 +4,7 @@
 
 
 const Coach = require('./_coach.js');
+const Ground = require('./_ground.js');
 const SLOW = new Set(), NO_THINK = new Set();
 let MODELS = null, THINKERS = null, modelsAt = 0;
 const ver = n => { const m = /gemini-(\d+(?:\.\d+)?)/.exec(n); return m ? parseFloat(m[1]) : 0; };
@@ -39,6 +40,9 @@ function timedFetch(model, key, body, ms) {
 }
 
 const langName = l => (l === 'ar' ? 'Arabic' : 'English');
+// the app's own table: the AI only says which food it is and how much, the numbers of common foods come from the table (_ground.js)
+const KNOWN = `The app has its own table of foods (id=name, kcal per 100 g as eaten). If an item is one of these foods, prepared the same way, put that id in "id". If it is only similar, another recipe, or a brand or restaurant product that is not listed, leave "id" empty. Always give your own grams, kcal and macros too.
+${Ground.TABLE}`;
 
 function mealPrompt(b) {
   let p = `You are an expert dietitian estimating a meal for a calorie tracker. Work in this order:
@@ -46,7 +50,8 @@ function mealPrompt(b) {
 2. Estimate each item's weight in grams from visual scale: a dinner plate is about 26 cm, a fork 19 cm, a hand about 18 cm, a can 330 ml. Packaged items: use the visible size.
 3. Compute nutrition from standard USDA-style values per 100 g for that item as cooked/served. Add oil absorbed by fried or sauteed food.
 If the user states a weight, count or size (e.g. 250 g, a quarter chicken, 2 eggs, small cup), use exactly that amount and do not change it. Otherwise be realistic, not conservative: restaurant portions are large. Write "name", "food", "portion", "note", "question" and "options" in ${langName(b.lang)}.
-Return ONLY JSON: {"name":"short meal name","items":[{"food":"","grams":0,"portion":"e.g. 1 cup (150 g)","kcal":0,"protein":0,"carbs":0,"fat":0}],"kcal":0,"protein":0,"carbs":0,"fat":0,"fiber":0,"sugar":0,"sodium_mg":0,"caffeine_mg":0,"health_score":7,"confidence":"low|medium|high","note":"one short sentence on why it got that health score","question":"","options":[]}
+${KNOWN}
+Return ONLY JSON: {"name":"short meal name","items":[{"id":"","food":"","grams":0,"portion":"e.g. 1 cup (150 g)","kcal":0,"protein":0,"carbs":0,"fat":0}],"kcal":0,"protein":0,"carbs":0,"fat":0,"fiber":0,"sugar":0,"sodium_mg":0,"caffeine_mg":0,"health_score":7,"confidence":"low|medium|high","note":"one short sentence on why it got that health score","question":"","options":[]}
 Integers only; kcal, protein, carbs and fat totals equal the sum of the items; fiber and sugar are grams; sodium_mg and caffeine_mg are milligrams for the whole meal (caffeine 0 if none). health_score is 1-10 for overall nutritional quality. Set "question" with 2-4 short "options" ONLY if confidence is low and one answer (cooking method, portion) would change the total by more than 20%; otherwise "" and []. If there is no food, return {"error":"no_food"}.`;
   if (b.image) p += '\nA photo of the meal is attached.';
   if (b.desc) p += '\nThe user describes it as: ' + String(b.desc).slice(0, 600);
@@ -70,7 +75,8 @@ const PROMPTS = {
   meal: mealPrompt,
   label: b => `Read this nutrition facts label${b.code ? ' (product barcode ' + String(b.code).replace(/\D/g, '') + ')' : ''}. Return ONLY JSON: {"name":"product name if visible, else a short description in ${langName(b.lang)}","brand":"","serving_g":0,"package_g":0,"per100":{"kcal":0,"protein":0,"carbs":0,"fat":0}}. Give values per 100 g or 100 ml; if only per serving is shown, convert using the serving size. Use 0 for unknown sizes. If this is not a nutrition label, return {"error":"not_label"}.`,
   food: b => `A user is searching a calorie tracker for: "${String(b.query || '').slice(0, 120)}". It may be misspelled, Arabic or a regional dish. Return ONLY JSON: {"options":[{"name":"clean dish name in ${langName(b.lang)}","serving_name":"typical serving in ${langName(b.lang)}, e.g. 1 wrap","serving_g":0,"per100":{"kcal":0,"protein":0,"carbs":0,"fat":0}}]} with 1-3 likely matches, best first, using standard restaurant-style recipes. If a restaurant chain is named (for example AlBaik, Kudu, Herfy, Shawarmer, Mama Noura), use that chain's published menu calories when you know them. Values per 100 g; serving_g is a typical portion in grams.`,
-  day: b => `A user describes everything they ate today for a calorie tracker: "${String(b.desc || '').slice(0, 800)}". Split it into separate meals. For each meal, estimate like an expert dietitian (realistic restaurant-style portions; if the user states an amount, use it exactly; recognise regional and Gulf dishes and Saudi chains such as AlBaik, Kudu, Herfy, Shawarmer and Mama Noura, using their published menu calories when you know them). Use "meal" values exactly from: ${b.ramadan ? 'Suhoor, Iftar, Snack' : 'Breakfast, Lunch, Dinner, Snack'}. Write "name", "food" and "portion" in ${langName(b.lang)}. Return ONLY JSON: {"meals":[{"meal":"Breakfast","name":"short meal name","items":[{"food":"","portion":"","kcal":0,"protein":0,"carbs":0,"fat":0}],"kcal":0,"protein":0,"carbs":0,"fat":0,"fiber":0,"sugar":0,"sodium_mg":0}]} Integers only; each meal's totals equal the sum of its items. If there is no food, return {"error":"no_food"}.`,
+  day: b => `A user describes everything they ate today for a calorie tracker: "${String(b.desc || '').slice(0, 800)}". Split it into separate meals. For each meal, estimate like an expert dietitian (realistic restaurant-style portions; if the user states an amount, use it exactly; recognise regional and Gulf dishes and Saudi chains such as AlBaik, Kudu, Herfy, Shawarmer and Mama Noura, using their published menu calories when you know them). Use "meal" values exactly from: ${b.ramadan ? 'Suhoor, Iftar, Snack' : 'Breakfast, Lunch, Dinner, Snack'}. Write "name", "food" and "portion" in ${langName(b.lang)}. ${KNOWN}
+Return ONLY JSON: {"meals":[{"meal":"Breakfast","name":"short meal name","items":[{"id":"","food":"","grams":0,"portion":"","kcal":0,"protein":0,"carbs":0,"fat":0}],"kcal":0,"protein":0,"carbs":0,"fat":0,"fiber":0,"sugar":0,"sodium_mg":0}]} Integers only; each meal's totals equal the sum of its items. If there is no food, return {"error":"no_food"}.`,
   workout: b => `You are an expert strength coach. Build a ${Math.max(2, Math.min(6, +b.days || 3))}-day weekly program for a ${String(b.level || 'intermediate').slice(0, 20)} lifter. Goal: ${String(b.goal || 'muscle').slice(0, 20)}. About ${+b.min || 60} minutes per session. Equipment: ${String(b.equip || 'gym').slice(0, 20)}. Choose exercises ONLY from this list (id|name|muscle), one per line:
 ${String(b.ex || '').slice(0, 8000)}
 Return ONLY JSON: {"routines":[{"name":"short day name in ${langName(b.lang)}, e.g. Push A","exercises":[{"id":"an id from the list","sets":3,"reps":"8-12"}]}]} with exactly ${Math.max(2, Math.min(6, +b.days || 3))} routines, 4-7 exercises each, compound lifts first, a sensible split for the number of days, and balanced weekly volume (about 10-20 sets per muscle per week for muscle gain; lower reps like 3-6 on main lifts for strength).`,
@@ -101,7 +107,7 @@ async function ask(b, parts, started, max = 27000) {
   const body = think => JSON.stringify({
     contents: [{ role: 'user', parts }],
     generationConfig: Object.assign(
-      { responseMimeType: 'application/json', maxOutputTokens: b.task === 'mealplan' ? 8000 : b.task === 'menu' || b.task === 'receipt' ? 5000 : coach ? 4000 : ['day', 'workout', 'fridge'].includes(b.task) ? 3000 : 1500 },
+      { responseMimeType: 'application/json', maxOutputTokens: b.task === 'mealplan' ? 8000 : b.task === 'menu' || b.task === 'receipt' ? 5000 : coach ? 4000 : ['day', 'workout', 'fridge'].includes(b.task) ? 3500 : 2000 },
       coach ? { temperature: 0.6 } : { temperature: 0, seed: 7 },
       think ? { thinkingConfig: { thinkingLevel: coach ? 'low' : process.env.GEMINI_THINKING || 'minimal' } } : {}
     )
@@ -172,7 +178,7 @@ async function runAI(b) {
   if (b.task === 'voice') { if (!b.audio) return [400, { error: 'no_audio' }]; parts.push({ inline_data: { mime_type: 'audio/wav', data: String(b.audio) } }); }
   parts.push({ text: build(b) });
   const r = await ask(b, parts, Date.now());
-  return r.err || [200, r.out];
+  return r.err || [200, Ground.check(b.task, r.out, b)];
 }
 
 module.exports = async (req, res) => {

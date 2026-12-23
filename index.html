@@ -14,11 +14,11 @@
 <link rel="icon" href="/icon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" id="appleIcon" href="/apple-touch-icon.png">
 <script>try{var u=JSON.parse(localStorage.getItem("luqma.ui")||"{}"),r=document.documentElement,dk=u.theme==="dark"||((!u.theme||u.theme==="auto")&&matchMedia("(prefers-color-scheme: dark)").matches);var hr=new Date().getHours();if(u.theme==="time"){dk=hr>=20||hr<6;r.dataset.theme=dk?"dark":"light";r.dataset.tod=hr>=6&&hr<11?"am":hr>=16&&hr<20?"pm":"day"}else if(u.theme&&u.theme!=="auto")r.dataset.theme=u.theme;if(u.acc&&u.acc!=="pom")r.dataset.acc=u.acc;document.getElementById("appleIcon").href="/icons/"+(u.acc||"pom")+"-"+(dk?"d":"l")+".png"}catch(e){}</script>
-<script src="/foods.js?v=5932cd82" defer></script>
+<script src="/foods.js?v=cc396bbe" defer></script>
 <script src="/exercises.js?v=d933193f" defer></script>
 <script src="/bodies/map.js?v=1b33fe9e" defer></script>
 <script src="/supabase.min.js?v=fda9d67f" defer></script>
-<link rel="preload" href="/app.js?v=938b4155" as="script">
+<link rel="preload" href="/app.js?v=0c268a23" as="script">
 <link rel="preload" href="/ibm-plex-sans-latin-500-normal.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="/gloock-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="/tajawal-arabic-800-normal.woff2" as="font" type="font/woff2" crossorigin>
@@ -1003,7 +1003,7 @@ html.sp-hi .buddy .bhd{animation:bDrop .66s both}html.sp-hi .buddy .bcl{animatio
       <div class="pbig" ><div style="background:var(--card2)"><span data-i="current">Current</span><b class="num" id="pCur">–</b></div><div style="background:var(--card2)"><span data-i="start">Start</span><b class="num" id="pStart">–</b></div><div style="background:var(--card2)"><span data-i="target">Goal</span><b class="num" id="pGoal">–</b></div></div>
       <div class="gbar"><i id="pBar" style="width:0"></i></div>
       <div class="mut" id="pTxt" style="font-size:14px;margin-top:6px"></div><div class="eta" id="pEta"></div>
-      <div class="seg" id="wRange" style="margin-top:18px"><button data-r="30" class="on">1M</button><button data-r="90">3M</button><button data-r="365">1Y</button><button data-r="0" data-i="all">All</button></div>
+      <div class="seg" id="wRange" style="margin-top:18px"><button data-r="30" class="on" data-i="r30">1M</button><button data-r="90" data-i="r90">3M</button><button data-r="365" data-i="r365">1Y</button><button data-r="0" data-i="all">All</button></div>
       <svg class="chart" id="wChart" role="img" aria-label="Weight chart"></svg>
     </div>
     <div class="sec">
@@ -1063,7 +1063,7 @@ html.sp-hi .buddy .bhd{animation:bDrop .66s both}html.sp-hi .buddy .bcl{animatio
     <div class="top"><button class="mnu" data-menu aria-label="Menu" aria-controls="drawer" aria-haspopup="true"><svg class="i"><use href="#i-menu"/></svg></button><div class="logo" data-i="profile">Profile</div><span class="pill" id="syncPill" style="font-weight:600;font-size:13px"></span></div>
     <div class="pcard">
       <div class="pc-top"><div class="av" id="pAv">Z</div><div class="pc-id"><b id="pName">You</b><span id="pEmail"></span><span id="pSince"></span></div><button class="rbtn sm" id="pNameEd" aria-label="Edit name"><svg class="i"><use href="#i-pen"/></svg></button></div>
-      <div class="pc-stats"><div><b class="num" id="psW">–</b><span data-i="current">Current</span></div><div><b class="num" id="psG">–</b><span data-i="target">Goal</span></div><div><b class="num" id="psB">–</b><span>BMI</span></div><div><b class="num" id="psL">–</b><span id="psLl" data-i="lostL">Lost</span></div></div>
+      <div class="pc-stats"><div><b class="num" id="psW">–</b><span data-i="current">Current</span></div><div><b class="num" id="psG">–</b><span data-i="target">Goal</span></div><div><b class="num" id="psB">–</b><span data-i="bmiS">BMI</span></div><div><b class="num" id="psL">–</b><span id="psLl" data-i="lostL">Lost</span></div></div>
       <div class="pc-chips"><span class="chip2"><svg class="i"><use href="#i-flame"/></svg><b class="num" id="pStk">0</b> <span data-i="dayStreak">day streak</span></span><span class="chip2"><svg class="i"><use href="#i-check"/></svg><b class="num" id="pDays">0</b> <span data-i="daysLogged">days logged</span></span></div>
     </div>
     <div class="sec">
@@ -1134,9 +1134,11 @@ html.sp-hi .buddy .bhd{animation:bDrop .66s both}html.sp-hi .buddy .bcl{animatio
 </nav></div>
 
 <div class="netb" id="netb" role="status" aria-live="polite"><i></i><span id="netbT"></span></div>
+<div class="bs" id="failSheet" role="dialog" aria-labelledby="failH"><div class="grab"></div><div class="failr"><img id="failPic" alt=""><div><h3 id="failH" data-i="failT">No answer yet</h3><p class="mut" id="failMsg"></p></div></div>
+  <button class="btn" id="failAgain" data-i="failAgain">Try again</button><button class="btn sec" id="failKeep" data-i="failKeep">Keep the photo, work it out later</button><button class="lnk2" id="failType" data-i="failType">Type it instead</button></div>
 <div class="bs" id="wgSheet" role="dialog" aria-label="Water goal">
   <div class="grab"></div><h3 data-i="wGoalT">Daily water goal</h3><p class="mut" data-i="wGoalS" style="margin:4px 0 14px">Most adults need 2.5 to 3.5 litres a day, more in the heat or when you train.</p>
-  <div class="wgpick"><button class="rbtn" data-wg="-0.25" aria-label="Less">−</button><div><b class="num" id="wgV">2.5</b><span>L</span></div><button class="rbtn" data-wg="0.25" aria-label="More">+</button></div>
+  <div class="wgpick"><button class="rbtn" data-wg="-0.25" aria-label="Less">−</button><div><b class="num" id="wgV">2.5</b><span data-i="LU">L</span></div><button class="rbtn" data-wg="0.25" aria-label="More">+</button></div>
   <div class="wgpre" id="wgPre"><button data-wgs="2">2 L</button><button data-wgs="2.5">2.5 L</button><button data-wgs="3">3 L</button><button data-wgs="3.5">3.5 L</button><button data-wgs="4">4 L</button></div>
   <label class="tgl"><span><b data-i="heatT">Adjust for heat and training</b><small class="mut" data-i="heatS">Adds water on hot days and on days you train.</small></span><input type="checkbox" id="heatTg"><i></i></label>
   <input id="heatCity" class="heatc" data-ip="heatCity" placeholder="Your city, e.g. Kuala Lumpur" hidden>
@@ -1288,6 +1290,8 @@ html.sp-hi .buddy .bhd{animation:bDrop .66s both}html.sp-hi .buddy .bcl{animatio
     <div class="score" id="rScore" hidden><div class="t"><span data-i="health">Health score</span><span class="num" id="rScoreV"></span></div><div class="bar"><i id="rScoreB"></i></div><div class="mut" id="rNote" style="font-size:13.5px;margin-top:8px"></div></div>
     <div class="sec-h" id="ingH" style="margin-top:18px"><h2 data-i="ingredients">Ingredients</h2></div>
     <div class="ings" id="rIngs"></div>
+    <button class="ingadd" id="ingAdd"><svg class="i"><use href="#i-plus"/></svg><span data-i="ingAdd">Add an ingredient</span></button>
+    <div class="ingfind" id="ingFind" hidden><div class="ifq"><svg class="i"><use href="#i-search"/></svg><input id="ingQ" autocomplete="off" enterkeyhint="search" data-ip="ingFindPh" placeholder="Search, e.g. 100 g rice"><button id="ingX" aria-label="Close"><svg class="i"><use href="#i-x"/></svg></button></div><div id="ingRes"></div></div>
     <div class="fix" id="fixBox" hidden><textarea id="fixTxt" data-ip="fixPh" placeholder="What's wrong? e.g. it was grilled, not fried, and a small portion"></textarea><button class="btn sec" id="fixGo" data-i="fixGo">Update estimate</button></div>
     <div class="msg" id="resMsg"></div>
   </div>
@@ -1473,7 +1477,7 @@ html.sp-hi .buddy .bhd{animation:bDrop .66s both}html.sp-hi .buddy .bcl{animatio
 <div id="cele" hidden><div class="cl-page"></div><div class="cl-seeds" id="clSeeds"></div><svg class="cl-pm" viewBox="0 0 120 124"><use href="#pProud"/></svg><div class="cl-stamp"><div><span id="clK"></span><b class="num" id="clV"></b><span id="clD"></span></div></div><div class="cl-tx"><h2 id="clT"></h2><p id="clS"></p></div><div class="cl-b"><button class="btn sec" id="clShare" data-i="share">Share</button><button class="btn" id="clOk" data-i="keepGoing">Keep going</button></div></div>
 <!-- SEARCH -->
 <div class="scr" id="searchScr" role="dialog" aria-label="Search foods">
-  <div class="hdr"><button class="rbtn" id="srBack" aria-label="Back"><svg class="i flip"><use href="#i-back"/></svg></button><div class="sbox"><svg class="i"><use href="#i-search"/></svg><input id="srQ" type="search" data-ip="searchPh" placeholder="Search foods, e.g. shawarma" autocomplete="off" enterkeyhint="search"></div></div>
+  <div class="hdr"><button class="rbtn" id="srBack" aria-label="Back"><svg class="i flip"><use href="#i-back"/></svg></button><div class="sbox"><svg class="i"><use href="#i-search"/></svg><input id="srQ" type="search" data-ip="searchPh" placeholder="Search foods, e.g. shawarma" autocomplete="off" enterkeyhint="search"><button id="srX" aria-label="Clear" hidden><svg class="i"><use href="#i-x"/></svg></button></div></div>
   <div class="body sres" id="srRes"></div>
 </div>
 
@@ -2243,7 +2247,27 @@ svg.gauge{transform:none!important;overflow:visible}
 .plat .h b,.bcomp .h b,.spend .h b{font-size:18px}
 .bcomp .chip{min-height:36px;padding:0 14px}
 .spb i{min-height:3px}
+/* ---- 23 Dec: ingredients that can be changed, quicker search, a photo that is not lost ---- */
+#srQ::-webkit-search-cancel-button{display:none}.sbox #srX{flex:none;width:36px;height:36px;margin-inline-end:-8px;display:grid;place-items:center;color:var(--mut)}.sbox #srX[hidden]{display:none}.sbox #srX svg{width:18px;height:18px}
+.sres .itr{display:flex;align-items:stretch;gap:8px;margin-bottom:8px}.sres .itr .it{margin:0;flex:1;min-width:0}
+.sres .srq{flex:none;width:52px;border-radius:16px;background:color-mix(in srgb,var(--acc) 12%,var(--card));color:var(--acc);display:grid;place-items:center;transition:transform .15s}.sres .srq:active{transform:scale(.93)}.sres .srq.done{background:var(--ok);color:#fff}
+.ing .it2{width:auto;height:auto;min-height:54px;border-radius:0;background:none;display:grid;align-content:center;justify-items:start;text-align:start;padding:9px 0;min-width:0}.ing .it2 b{overflow-wrap:anywhere}
+.ing{padding:0}.ing .rm{width:36px;height:36px;background:none;color:var(--mut);margin-inline-end:-8px}
+.ing .ckd,.ichk .ckd{width:14px;height:14px;color:var(--ok);stroke-width:3;margin-inline-end:5px;vertical-align:-1px;display:inline-block}
+.ichk{font-size:12.5px;line-height:1.5;margin:10px 0 0}
+.ied{grid-column:1/-1;display:grid;gap:12px;padding:4px 0 16px;animation:iedIn .22s var(--ease,ease-out)}@keyframes iedIn{from{opacity:0;transform:translateY(-6px)}}
+.ied .ctl{display:flex;align-items:center;justify-content:center;gap:18px}.ied .ctl button{width:48px;height:48px;font-size:22px;font-weight:600;background:var(--card2)}
+.ied label{display:flex;align-items:baseline;justify-content:center;gap:6px;min-width:112px;border-bottom:1.5px solid var(--ink);padding-bottom:3px}.ied label span{color:var(--mut);font-weight:600}
+.ied input{width:4ch;text-align:center;border:0;background:none;padding:0;font:400 32px/1.1 var(--serif);color:var(--ink);border-radius:0;min-height:0}.ied label .num{font:400 28px/1.2 var(--serif)}
+.ich{display:flex;flex-wrap:wrap;gap:6px;justify-content:center}.ich button{width:auto;height:38px;border-radius:19px;padding:0 13px;font-weight:700;font-size:14px;background:var(--card2)}.ich button.on{background:var(--ink);color:var(--card)}.ich [data-swap]{background:none;box-shadow:inset 0 0 0 1.5px var(--line)}
+.ingadd{display:flex;align-items:center;gap:8px;min-height:48px;padding:0 2px;font-weight:700;color:var(--acc)}.ingadd[hidden],.ingfind[hidden]{display:none}.ingadd svg{width:20px;height:20px}
+.ingfind{margin-top:12px;border:1.5px solid var(--ink);border-radius:14px;overflow:hidden;background:var(--card)}.ingfind .ifq{display:flex;align-items:center;gap:8px;padding:0 12px}.ingfind .ifq svg{flex:none;width:18px;height:18px;color:var(--mut)}.ingfind input{flex:1;min-width:0;border:0;background:none;padding:14px 0;border-radius:0}.ingfind input:focus,.ingfind input:focus-visible,.ied input:focus,.ied input:focus-visible{outline:none;box-shadow:none}.ingfind:focus-within{border-color:var(--acc)}.ied label:focus-within{border-color:var(--acc)}.ingfind .ifq button{flex:none;width:40px;height:44px;margin-inline-end:-10px;display:grid;place-items:center}
+.ingfind .rr{display:flex;justify-content:space-between;gap:12px;align-items:center;width:100%;text-align:start;min-height:48px;padding:8px 14px;border-top:1px solid var(--line);background:none;border-radius:0;margin:0}.ingfind .rr span{flex:none;color:var(--mut);font-size:13.5px}.ingfind .rr.ask b{color:var(--acc)}
+.failr{display:flex;gap:14px;align-items:center;margin:6px 0 16px}.failr img{width:84px;height:84px;border-radius:14px;object-fit:cover;flex:none}.failr h3{margin:0 0 4px}.failr p{margin:0}#failSheet .btn+.btn{margin-top:10px}.lnk2{display:block;margin:10px auto 0;min-height:44px;padding:0 16px;font-weight:700;color:var(--mut)}
+#prodScr .mslot{margin-top:14px}
+#res .photo.noimg{height:calc(env(safe-area-inset-top) + 92px)}
+:lang(ar) #res .ing b{font-family:Tajawal,sans-serif;font-weight:700;font-size:16.5px}
 </style>
-<script src="/app.js?v=938b4155"></script>
+<script src="/app.js?v=0c268a23"></script>
 </body>
 </html>

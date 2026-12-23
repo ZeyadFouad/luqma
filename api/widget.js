@@ -28,21 +28,21 @@ module.exports = async (req, res) => {
     const tz = typeof g.tz === 'string' && /^[A-Za-z_\/+\-]+$/.test(g.tz) ? g.tz : 'Asia/Kuala_Lumpur';
     const date = new Date().toLocaleDateString('en-CA', { timeZone: tz });
     const from = (() => { const x = new Date(date + 'T12:00:00Z'); x.setUTCDate(x.getUTCDate() - 60); return x.toISOString().slice(0, 10); })();
-    const meals = await P.rest(`items?user_id=eq.${uid}&col=eq.meals&data->>date=gte.${from}&select=data`);
+    const meals = await P.rest(`items?user_id=eq.${uid}&col=eq.meals&data->>date=gte.${from}&select=date:data->>date,at:data->at,name:data->>name,kcal:data->kcal,p:data->p,c:data->c,f:data->f`);   // never the photos
     const addD = (k, n) => { const x = new Date(k + 'T12:00:00Z'); x.setUTCDate(x.getUTCDate() + n); return x.toISOString().slice(0, 10); };
     const y1 = addD(date, -1), y2 = addD(date, -2);
     const days = await P.rest(`items?user_id=eq.${uid}&col=eq.days&id=in.(${date},${y1})&select=id,data`);
     const day = (days || []).find(r => r.id === date)?.data || {}, dayY = (days || []).find(r => r.id === y1)?.data || {};
-    const wos = await P.rest(`items?user_id=eq.${uid}&col=eq.workouts&data->>date=gte.${y2}&select=data`);
+    const wos = await P.rest(`items?user_id=eq.${uid}&col=eq.workouts&data->>date=gte.${y2}&select=date:data->>date,sets:data->sets`);
     const t = { kcal: 0, p: 0, c: 0, f: 0 }, dates = new Set(), byDay = {}, todays = [];
-    for (const { data: m } of meals || []) { if (!m?.date) continue; dates.add(m.date); byDay[m.date] = byDay[m.date] || { kcal: 0, p: 0 }; byDay[m.date].kcal += n(m.kcal); byDay[m.date].p += n(m.p);
+    for (const m of meals || []) { if (!m?.date) continue; dates.add(m.date); byDay[m.date] = byDay[m.date] || { kcal: 0, p: 0 }; byDay[m.date].kcal += n(m.kcal); byDay[m.date].p += n(m.p);
       if (m.date === date) { t.kcal += n(m.kcal); t.p += n(m.p); t.c += n(m.c); t.f += n(m.f); todays.push({ name: String(m.name || '').slice(0, 40), kcal: n(m.kcal), at: +m.at || 0 }); } }
     let streak = 0; const d = new Date(date + 'T12:00:00Z'); if (!dates.has(date)) d.setUTCDate(d.getUTCDate() - 1);
     while (dates.has(d.toISOString().slice(0, 10))) { streak++; d.setUTCDate(d.getUTCDate() - 1); }
     const goal = n(g.kcal) || 2000, burned = n(day.activeKcal) + (g.gymBurn !== false ? n(day.gymKcal) : 0);
     const budget = goal + (g.eatBurn === true ? burned : 0);
     // recovery score (same formula as the app)
-    const setsOn = k => (wos || []).reduce((a, { data: w }) => a + (w?.date === k ? n(w.sets) : 0), 0);
+    const setsOn = k => (wos || []).reduce((a, w) => a + (w?.date === k ? n(w.sets) : 0), 0);
     const load = setsOn(date) + 0.7 * setsOn(y1) + 0.35 * setsOn(y2), sm = day.sleepMin ? n(day.sleepMin) : null, stY = dayY.steps != null ? n(dayY.steps) : null;
     const ty = byDay[y1] || { kcal: 0, p: 0 }, pg = n(g.p) || 120, kg = n(g.kcal) || 2000;
     const sq = sleepScore(day), rc = (sq ? sq.score * .4 : sm == null ? 26 : Math.max(0, Math.min(1, (sm - 240) / 240)) * 40) + (35 - Math.max(0, Math.min(1, load / 40)) * 27)

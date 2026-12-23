@@ -41,7 +41,7 @@ function sleepFromSamples(from, to, kinds, date, tz) {
   let night = null;
   const say = {}; for (const x of S) say[x.v] = (say[x.v] || 0) + 1;
   for (const g of day) {
-    const cut = [...new Set(g.s.flatMap(x => [x.a, x.b]))].sort((x, y) => x - y), one = { awake: 0, rem: 0, core: 0, deep: 0, asleep: 0 }; seg = []; let first = null, last = null;
+    const cut = [...new Set(g.s.flatMap(x => [x.a, x.b]))].sort((x, y) => x - y), one = { awake: 0, rem: 0, core: 0, deep: 0, asleep: 0 }, seg = []; let first = null, last = null;
     for (let i = 0; i + 1 < cut.length; i++) {
       const on = new Set(g.s.filter(x => x.a <= cut[i] && x.b >= cut[i + 1]).map(x => x.k)), k = ['deep', 'rem', 'core', 'awake', 'asleep'].find(z => on.has(z)); if (!k) continue;
       one[k] += cut[i + 1] - cut[i]; const q = seg.at(-1); if (q && q[0] === k && Math.abs(q[2] - cut[i]) < .5) q[2] = cut[i + 1]; else seg.push([k, cut[i], cut[i + 1]]); if (k !== 'awake') { first ??= cut[i]; last = cut[i + 1]; }

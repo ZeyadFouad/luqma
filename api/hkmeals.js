@@ -20,13 +20,13 @@ module.exports = async (req, res) => {
     const uid = own[0].user_id;
     const since = new Date(Date.now() - 3 * 864e5).toISOString().slice(0, 10);
     const [meals, sent] = await Promise.all([
-      rest(`items?user_id=eq.${uid}&col=eq.meals&data->>date=gte.${since}&select=id,data`),
+      rest(`items?user_id=eq.${uid}&col=eq.meals&data->>date=gte.${since}&select=id,date:data->>date,at:data->at,name:data->>name,meal:data->>meal,kcal:data->kcal,p:data->p,c:data->c,f:data->f`),   // without the photo
       rest(`items?user_id=eq.${uid}&col=eq.sys&id=eq.hkexport&select=data`)
     ]);
     const done = new Set((sent?.[0]?.data?.ids) || []);
     const r = x => Math.max(0, Math.round(+x || 0));
-    const out = (meals || []).filter(m => m.data && !done.has(m.id) && +m.data.kcal > 0).map(m => {
-      const d = m.data, at = +d.at || Date.parse(d.date + 'T12:00:00Z');
+    const out = (meals || []).filter(m => m.date && !done.has(m.id) && +m.kcal > 0).map(m => {
+      const d = m, at = +d.at || Date.parse(d.date + 'T12:00:00Z');
       return { id: m.id, name: String(d.name || 'Meal').slice(0, 60), meal: d.meal || '', kcal: r(d.kcal), protein: r(d.p), carbs: r(d.c), fat: r(d.f), time: new Date(at).toISOString() };
     }).sort((a, b) => a.time < b.time ? -1 : 1).slice(0, 25);
     if (out.length && req.query?.peek !== '1') {

@@ -134,5 +134,49 @@
    "source": "/w/biscuit-2b.mp4",
    "destination": "https://d2ol7oe51mr4n9.cloudfront.net/user_3NpEMz4frmKMbY7sHyu4KqVIxG1/fe4fe9da-2374-47ab-9dd5-12cf7ddeacaf.mp4"
   }
+ ],
+ "headers": [
+  {
+   "source": "/(.*)",
+   "has": [
+    {
+     "type": "query",
+     "key": "v"
+    }
+   ],
+   "headers": [
+    {
+     "key": "Cache-Control",
+     "value": "public, max-age=31536000, immutable"
+    }
+   ]
+  },
+  {
+   "source": "/(.*)\\.woff2",
+   "headers": [
+    {
+     "key": "Cache-Control",
+     "value": "public, max-age=31536000, immutable"
+    }
+   ]
+  },
+  {
+   "source": "/bodies/(.*)\\.webp",
+   "headers": [
+    {
+     "key": "Cache-Control",
+     "value": "public, max-age=31536000, immutable"
+    }
+   ]
+  },
+  {
+   "source": "/w/(.*)\\.(webp|jpg|svg)",
+   "headers": [
+    {
+     "key": "Cache-Control",
+     "value": "public, max-age=31536000, immutable"
+    }
+   ]
+  }
  ]
 }

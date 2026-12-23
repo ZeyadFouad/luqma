@@ -1,6 +1,6 @@
 /* Rumanah's live face. Each sheet in /w holds the small pictures of a few expressions; they are played here on a canvas.
    Until the sheet has arrived the still picture under the canvas is shown.
-   new Face(canvas,'home' or 'chat'): play(name) shows an expression once, loop(name) until the next order, rest() blinks now and then. */
+   new Face(canvas,'home', 'chat' or 'hi': the last one is all of her, waving): play(name) shows an expression once, loop(name) until the next order, rest() blinks now and then. */
 (function(){
 'use strict';
 var P=1000/24,sheets={},SETS={ // "from-to:time", the time in 1/24 second for each picture
@@ -8,6 +8,7 @@ var P=1000/24,sheets={},SETS={ // "from-to:time", the time in 1/24 second for ea
   idle:'0:1',blink:'1-5:1',look:'6:3 7-9:2 10-11:4 12:3 13-19:1 20:2 21-23:4 24:1 25:2 26-28:1 29-30:2',laugh:'31-61:2',
   wink:'62-66:1 67-71:3 70-67:3 66-62:1',wow:'1-2:1 72-77:1 78-81:4 82-86:1 4-5:1 87:1',dizzy:'1-2:1 88-104:2 4-5:1 87:1',
   yawn:'1-2:1 105-131:2',yum:'1-2:1 120-123:1 122-120:1 121-123:1 122-121:1 120-131:2'}},
+ hi:{src:'/w/rm-hi-1.webp',w:264,h:276,c:6,a:{idle:'0:1',wave:'1-10:1 0:1 1-10:1 0:1 1-10:1 0:1'}},
  chat:{src:'/w/rm-chat-1.webp',w:264,h:295,c:11,a:{
   idle:'0:1',blink:'1-5:1',thinkIn:'6-14:2',think:'15:2 16-21:6 22:4 23:2 24-28:1 29-32:2 33-39:6 40:4',thinkOut:'41-50:2',
   talk:'51-58:1 57-52:1',sorryIn:'59-76:2',sorry:'77-90:1 91:6 92-94:1',sorryOut:'95-98:2 57:2 55:2 53:2 51:2 99-101:2'}}};
@@ -36,6 +37,6 @@ Face.prototype={
  play:function(n,then){return this.go(n,false,then)},
  loop:function(n){return this.go(n,true)},
  rest:function(){var f=this;clearTimeout(f.wait);cancelAnimationFrame(f.raf);f.now='rest';f.busy=false;if(f.im&&f.at!==0)f.draw(0);if(calm())return f;
-  f.wait=setTimeout(function(){if(!f.seen())return f.rest();var n=f.idle&&f.idle()||'blink';f.play(n,n==='blink'&&Math.random()<.2?function(){f.play('blink')}:null)},1700+Math.random()*3300);return f},
+  f.wait=setTimeout(function(){if(f.temp&&!f.cv.isConnected)return f.stop();if(!f.seen())return f.rest();var n=f.idle&&f.idle()||'blink';f.play(n,n==='blink'&&Math.random()<.2?function(){f.play('blink')}:null)},1700+Math.random()*3300);return f},
  stop:function(){clearTimeout(this.wait);cancelAnimationFrame(this.raf);this.now='';this.busy=false;return this}};
 window.Face=Face})();

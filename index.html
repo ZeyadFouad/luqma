@@ -1568,6 +1568,8 @@ body:has(.ob:not([hidden]))::before{display:none}
 .tabbar nav>button.fab,.fab{width:54px;height:54px;min-height:54px;border-radius:15px;margin-top:-18px;box-shadow:0 6px 14px color-mix(in srgb,var(--acc) 30%,transparent)}
 /* screens and sheets */
 .scr .hdr h3,.bs h3{font-family:var(--serif);font-weight:400;letter-spacing:0}
+/* the words over the food photo (Lunch, High confidence) sit on their own small card, so they can always be read */
+#resH:not(:empty){flex:none;margin-inline:auto;font:600 14px/1 "IBM Plex Sans",Tajawal,sans-serif;padding:9px 14px;border-radius:99px;background:var(--card);box-shadow:0 2px 10px rgb(21 24 41/.12)}
 :lang(ar) .scr .hdr h3,:lang(ar) .bs h3{font-family:Tajawal,sans-serif;font-weight:800}
 .btn{border-radius:14px}
 .chip,.pill{border-radius:10px}
